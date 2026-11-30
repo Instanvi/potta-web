@@ -234,6 +234,19 @@ const SaleTable = () => {
       ),
     },
     {
+      accessorKey: 'createdBy',
+      header: 'Cashier',
+      cell: ({ row: { original } }) => {
+        const id = (original as { createdBy?: string }).createdBy || '';
+        const short = id.length > 12 ? `${id.slice(0, 8)}…` : id || '—';
+        return (
+          <div className="max-w-[8rem] truncate font-mono text-xs" title={id || undefined}>
+            {short}
+          </div>
+        );
+      },
+    },
+    {
       accessorKey: 'notes',
       header: 'Memo',
       cell: ({ row: { original } }) => (
