@@ -333,8 +333,28 @@ function DetailSheet({
   );
 }
 
+type SyncResultRow = {
+  external_id?: string;
+  kind?: string;
+  status?: string;
+  transactionCollectId?: string;
+  journalEntryId?: string | null;
+  message?: string;
+};
+
+function resultRows(response: Record<string, unknown> | null): SyncResultRow[] {
+  if (!response) return [];
+  const rows = Array.isArray(response.rows)
+    ? response.rows
+    : Array.isArray(response.results)
+      ? response.results
+      : [];
+  return rows as SyncResultRow[];
+}
+
 function DetailBody({ data }: { data: SyncRequest }) {
   const tallies = summarizeDetailResponse(data.response);
+  const rows = resultRows(data.response);
   const [showRaw, setShowRaw] = useState(false);
   const errorMessage =
     data.status === 'FAILED'
@@ -373,6 +393,55 @@ function DetailBody({ data }: { data: SyncRequest }) {
               value={tallies.failed}
               tone={tallies.failed > 0 ? 'destructive' : 'default'}
             />
+          </div>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div>
+          <p className="mb-2 text-sm font-medium">Saved records</p>
+          <div className="max-h-72 space-y-2 overflow-auto">
+            {rows.map((row, index) => {
+              const tone =
+                row.status === 'failed'
+                  ? 'danger'
+                  : row.status === 'created' || row.status === 'updated'
+                    ? 'success'
+                    : 'neutral';
+              return (
+                <Panel key={`${row.external_id ?? 'row'}-${index}`} className="space-y-1 p-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge tone={tone}>
+                      {String(row.status ?? 'unknown')}
+                    </StatusBadge>
+                    {row.kind ? (
+                      <span className="text-xs text-muted-foreground">{row.kind}</span>
+                    ) : null}
+                  </div>
+                  <div className="grid gap-1 text-xs">
+                    <div>
+                      <span className="text-muted-foreground">External id </span>
+                      <Mono>{row.external_id || '—'}</Mono>
+                    </div>
+                    {row.transactionCollectId ? (
+                      <div>
+                        <span className="text-muted-foreground">Saved id </span>
+                        <Mono>{row.transactionCollectId}</Mono>
+                      </div>
+                    ) : null}
+                    {row.journalEntryId ? (
+                      <div>
+                        <span className="text-muted-foreground">Journal </span>
+                        <Mono>{row.journalEntryId}</Mono>
+                      </div>
+                    ) : null}
+                    {row.message ? (
+                      <p className="text-muted-foreground">{row.message}</p>
+                    ) : null}
+                  </div>
+                </Panel>
+              );
+            })}
           </div>
         </div>
       )}
