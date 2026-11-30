@@ -10,9 +10,11 @@ const TableOPS = () => {
   const context = useContext(ContextData);
   const items: LineItem[] = Array.isArray(context?.data) ? context.data : [];
 
-  const deleteItem = (productId: string) => {
+  const lineId = (item: LineItem) => item.lineKey ?? item.productId;
+
+  const deleteItem = (key: string) => {
     if (context?.data && Array.isArray(context.data)) {
-      context.setData(context.data.filter((item: LineItem) => item.productId !== productId));
+      context.setData(context.data.filter((item: LineItem) => lineId(item) !== key));
     }
   };
 
@@ -31,19 +33,17 @@ const TableOPS = () => {
     calculateTotalPrice();
   }, [context?.data, context?.orderSummary?.discount]);
 
-  const handleQuantityChange = (productId: string, change: number) => {
+  const handleQuantityChange = (key: string, change: number) => {
     if (context?.data && Array.isArray(context.data)) {
       context.setData((prevData: LineItem[]) => {
         if (!Array.isArray(prevData)) return prevData;
 
         return prevData.map((item: LineItem) => {
-          if (item.productId === productId) {
-            const newQuantity = item.quantity + change;
-            if (newQuantity < 1) return item;
-            if (item.stock != null && newQuantity > item.stock) return item;
-            return { ...item, quantity: newQuantity };
-          }
-          return item;
+          if (lineId(item) !== key) return item;
+          const newQuantity = item.quantity + change;
+          if (newQuantity < 1) return item;
+          if (item.stock != null && newQuantity > item.stock) return item;
+          return { ...item, quantity: newQuantity };
         });
       });
     }
@@ -75,11 +75,12 @@ const TableOPS = () => {
                 </tr>
               ) : (
                 items.map((item) => {
+                  const key = lineId(item);
                   const line = computeLine(item);
                   const discount = lineDiscount(item);
                   return (
                     <tr
-                      key={item.lineKey ?? item.productId}
+                      key={key}
                       className="h-[50px] border-b border-[#E0E0E0] bg-white"
                     >
                       <td className="px-3.5 py-2 align-middle">
@@ -94,7 +95,7 @@ const TableOPS = () => {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => handleQuantityChange(item.productId, -1)}
+                            onClick={() => handleQuantityChange(key, -1)}
                             disabled={item.quantity <= 1}
                             className="flex h-6 w-6 items-center justify-center rounded-[3px] bg-red-600 text-sm font-bold text-white hover:bg-[#CC0000] disabled:opacity-40"
                           >
@@ -105,7 +106,7 @@ const TableOPS = () => {
                           </span>
                           <button
                             type="button"
-                            onClick={() => handleQuantityChange(item.productId, 1)}
+                            onClick={() => handleQuantityChange(key, 1)}
                             className="flex h-6 w-6 items-center justify-center rounded-[3px] bg-[#006400] text-sm font-bold text-white hover:bg-[#228B22]"
                           >
                             +
@@ -122,7 +123,7 @@ const TableOPS = () => {
                         <button
                           type="button"
                           className="flex h-[30px] w-[30px] items-center justify-center rounded-full text-red-500 hover:bg-[#FFE6E6]"
-                          onClick={() => deleteItem(item.productId)}
+                          onClick={() => deleteItem(key)}
                           aria-label="Delete item"
                         >
                           <i className="ri-delete-bin-line text-lg" />

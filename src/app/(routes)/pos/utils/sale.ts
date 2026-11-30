@@ -159,6 +159,10 @@ export function buildSalePayload(input: {
       discountRate: Number(i.discountRate || 0),
       discountCap: Number(i.discountCap || 0),
       productId: i.productId,
+      ...(i.variationId ? { variationId: i.variationId } : {}),
+      ...(i.packagePriceId ? { packagePriceId: i.packagePriceId } : {}),
+      ...(i.unitId ? { unitId: i.unitId } : {}),
+      ...(i.modifierIds?.length ? { modifierIds: i.modifierIds } : {}),
     })),
   };
 }

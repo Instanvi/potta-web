@@ -15,6 +15,9 @@ export default function Page() {
         { key: 'status', label: 'Status' },
         { key: 'orderDate', label: 'Order date' },
         { key: 'total', label: 'Total' },
+        { key: 'createdBy', label: 'Created by' },
+        { key: 'fulfilledBy', label: 'Fulfilled by' },
+        { key: 'convertedBy', label: 'Converted by' },
       ]}
       fields={[
         { key: 'customerId', label: 'Customer', type: 'customer' },

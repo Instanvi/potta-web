@@ -215,6 +215,16 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
                     <p>{data.salePerson?.email || 'company@email.com'}</p>
                     <p>{data.salePerson?.address?.address || 'No address'}, {data.salePerson?.address?.city || ''}</p>
                     <p>{data.salePerson?.phone || 'No phone'}</p>
+                    <p className="pt-2 text-gray-600">
+                      Cashier:{' '}
+                      <span className="font-mono text-xs" title={data.createdBy || undefined}>
+                        {data.createdBy
+                          ? data.createdBy.length > 12
+                            ? `${data.createdBy.slice(0, 8)}…`
+                            : data.createdBy
+                          : '—'}
+                      </span>
+                    </p>
                   </div>
                 </div>
                 <div className="flex space-x-2">
