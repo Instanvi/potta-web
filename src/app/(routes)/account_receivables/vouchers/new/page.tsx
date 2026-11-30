@@ -9,7 +9,7 @@ import {
 } from 'react-hook-form';
 import { toast } from 'sonner';
 import VoucherTypeSelector, { VoucherType } from './components/left';
-import Policy from './components/policy.';
+import Policy from './components/policy';
 import Audience from './components/audience';
 import Scheduling from './components/scheduling';
 import Code from './components/code';
