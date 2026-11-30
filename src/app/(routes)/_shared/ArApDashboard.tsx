@@ -39,8 +39,20 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
   const invalid = !!range.from && !!range.to && range.from > range.to;
   const { data, isLoading, error, refetch } = useDashboardSummary(side, invalid ? {} : range);
 
-  const agingData = AGING_LABELS.map((b) => ({ label: b.label, amount: Number(data?.aging?.[b.key] ?? 0) }));
+  const totals = data?.totals;
+  const aging = data?.aging;
+  const top = Array.isArray(data?.top) ? data.top : [];
+  const recent = Array.isArray(data?.recent) ? data.recent : [];
+  const agingData = AGING_LABELS.map((b) => ({
+    label: b.label,
+    amount: Number(aging?.[b.key] ?? 0),
+  }));
   const totalOutstanding = agingData.reduce((s, b) => s + b.amount, 0);
+  const hasDashboard =
+    !!data &&
+    !!totals &&
+    typeof totals.open === 'number' &&
+    typeof totals.overdue === 'number';
 
   return (
     <div className="flex flex-col gap-5">
@@ -97,27 +109,36 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
         </div>
       ) : error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
-      ) : !data ? null : (
+      ) : !hasDashboard || !totals ? (
+        <EmptyState
+          title="Dashboard unavailable"
+          description="Receivables data did not load in the expected shape. Try refreshing."
+        />
+      ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard
               label={`Open ${copy.docs}`}
-              value={formatMoney(data.totals.open)}
-              hint={`${data.totals.openCount} open`}
+              value={formatMoney(totals.open)}
+              hint={`${totals.openCount ?? 0} open`}
             />
             <StatCard
               label="Overdue"
-              value={formatMoney(data.totals.overdue)}
-              hint={`${data.totals.overdueCount} past due`}
-              tone={data.totals.overdue > 0 ? 'destructive' : 'default'}
+              value={formatMoney(totals.overdue)}
+              hint={`${totals.overdueCount ?? 0} past due`}
+              tone={totals.overdue > 0 ? 'destructive' : 'default'}
             />
             <StatCard
               label="Paid in period"
-              value={formatMoney(data.totals.paidInPeriod)}
-              hint={`${data.totals.paidCountInPeriod} paid`}
+              value={formatMoney(totals.paidInPeriod)}
+              hint={`${totals.paidCountInPeriod ?? 0} paid`}
               tone="success"
             />
-            <StatCard label="Drafts" value={data.totals.draftCount} hint={`${copy.docs} not issued yet`} />
+            <StatCard
+              label="Drafts"
+              value={totals.draftCount ?? 0}
+              hint={`${copy.docs} not issued yet`}
+            />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -145,11 +166,11 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
 
             <Panel className="p-4">
               <p className="mb-3 text-sm font-medium">{copy.topTitle}</p>
-              {data.top.length === 0 ? (
+              {top.length === 0 ? (
                 <p className="py-16 text-center text-sm text-muted-foreground">No open balances.</p>
               ) : (
                 <ul className="divide-y divide-black/[0.06]">
-                  {data.top.map((t) => (
+                  {top.map((t) => (
                     <li key={t.referenceId} className="flex justify-between gap-3 py-2 text-sm">
                       <span className="truncate">{t.name}</span>
                       <span className="tabular-nums">{formatMoney(t.balance)}</span>
@@ -167,7 +188,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                 View all
               </Link>
             </div>
-            {data.recent.length === 0 ? (
+            {recent.length === 0 ? (
               <EmptyState title={`No ${copy.docs} yet`} />
             ) : (
               <table className="w-full text-sm">
@@ -182,7 +203,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/[0.06]">
-                  {data.recent.map((r) => (
+                  {recent.map((r) => (
                     <tr key={r.uuid}>
                       <td className="px-4 py-2">{r.code}</td>
                       <td className="px-4 py-2">{r.party ?? '—'}</td>
