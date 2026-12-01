@@ -1,11 +1,13 @@
 import React, { useContext } from 'react';
+import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import { buildHeldOrder, readHeldOrders, writeHeldOrders } from '../../../utils/heldOrders';
-import type { SaleLineItem } from '../../../utils/sale';
+import { getCartOpenedBy, setCartOpenedBy, type SaleLineItem } from '../../../utils/sale';
 
 const HoldOrderButton: React.FC = () => {
   const context = useContext(ContextData);
+  const { data: session } = useSession();
 
   const handleHold = () => {
     const items: SaleLineItem[] = Array.isArray(context?.data) ? context.data : [];
@@ -14,7 +16,13 @@ const HoldOrderButton: React.FC = () => {
       return;
     }
 
-    writeHeldOrders([...readHeldOrders(), buildHeldOrder(items)]);
+    const opener =
+      getCartOpenedBy() || (session?.user as { id?: string } | undefined)?.id || null;
+    writeHeldOrders([
+      ...readHeldOrders(),
+      buildHeldOrder(items, { openedBy: opener }),
+    ]);
+    setCartOpenedBy(null);
     context?.setData([]);
     toast.success('Order held');
   };

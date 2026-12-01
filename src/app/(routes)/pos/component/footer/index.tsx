@@ -4,17 +4,20 @@ import React, { useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import ConfirmDialog from '@/components/shared/ConfirmDialog';
+import { useSession } from 'next-auth/react';
 import {
   buildHeldOrder,
   readHeldOrders,
+  restoreHeldOrderToCart,
   subscribeHeldOrders,
   writeHeldOrders,
   type HeldOrder,
 } from '../../utils/heldOrders';
-import type { SaleLineItem } from '../../utils/sale';
+import { getCartOpenedBy, type SaleLineItem } from '../../utils/sale';
 
 const HeldOrders: React.FC = () => {
   const context = useContext(ContextData);
+  const { data: session } = useSession();
   const [heldOrders, setHeldOrders] = useState<HeldOrder[]>([]);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
@@ -34,10 +37,15 @@ const HeldOrders: React.FC = () => {
     let next = heldOrders.filter((o) => o.id !== order.id);
 
     if (currentItems.length > 0) {
-      next = [...next, buildHeldOrder(currentItems)];
+      const currentOpener =
+        getCartOpenedBy() ||
+        (session?.user as { id?: string } | undefined)?.id ||
+        null;
+      next = [...next, buildHeldOrder(currentItems, { openedBy: currentOpener })];
     }
 
     writeHeldOrders(next);
+    restoreHeldOrderToCart(order);
     context?.setData(order.items);
     toast.success(currentItems.length > 0 ? 'Orders swapped' : 'Held order restored');
   };

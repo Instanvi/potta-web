@@ -51,8 +51,32 @@ export type SalePayload = {
   receiptNumber?: string;
   paymentReference?: string;
   notes?: string;
+  /** Waiter / order-taker auth UUID; cashier is the session user on the API. */
+  openedBy?: string;
   lineItems: SaleLineItem[];
 };
+
+const CART_OPENED_BY_KEY = 'potta-cart-opened-by';
+
+export function getCartOpenedBy(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const v = sessionStorage.getItem(CART_OPENED_BY_KEY);
+    return v && v.trim() ? v.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCartOpenedBy(userId: string | null | undefined) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!userId) sessionStorage.removeItem(CART_OPENED_BY_KEY);
+    else sessionStorage.setItem(CART_OPENED_BY_KEY, userId);
+  } catch {
+    /* ignore */
+  }
+}
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -138,8 +162,10 @@ export function buildSalePayload(input: {
   notes?: string;
   receiptNumber?: string;
   saleDate?: string;
+  openedBy?: string | null;
 }): SalePayload {
   const totals = computeTotals(input.items, input.orderDiscount ?? 0);
+  const openedBy = input.openedBy ?? getCartOpenedBy();
   return {
     saleDate: input.saleDate ?? new Date().toISOString(),
     totalAmount: totals.total,
@@ -150,6 +176,7 @@ export function buildSalePayload(input: {
     ...(input.receiptNumber ? { receiptNumber: input.receiptNumber } : {}),
     ...(input.reference ? { paymentReference: input.reference } : {}),
     ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
+    ...(openedBy ? { openedBy } : {}),
     lineItems: input.items.map((i) => ({
       description: i.description,
       quantity: Number(i.quantity),

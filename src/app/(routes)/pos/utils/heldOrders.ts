@@ -1,5 +1,5 @@
 import type { SaleLineItem } from './sale';
-import { computeTotals } from './sale';
+import { computeTotals, getCartOpenedBy, setCartOpenedBy } from './sale';
 
 export const HELD_ORDERS_KEY = 'heldOrders';
 export const HELD_ORDERS_EVENT = 'potta-held-orders-changed';
@@ -9,6 +9,8 @@ export type HeldOrder = {
   items: SaleLineItem[];
   timestamp: string;
   total: number;
+  /** Auth user who opened/took the order (waiter). */
+  openedBy?: string | null;
 };
 
 export function readHeldOrders(): HeldOrder[] {
@@ -42,14 +44,24 @@ export function nextHeldOrderId(existing: HeldOrder[] = readHeldOrders()): strin
   return stamp + String(Math.floor(Math.random() * 90 + 10));
 }
 
-export function buildHeldOrder(items: SaleLineItem[], id?: string): HeldOrder {
+export function buildHeldOrder(
+  items: SaleLineItem[],
+  opts?: { id?: string; openedBy?: string | null },
+): HeldOrder {
   const totals = computeTotals(items, 0);
+  const openedBy = opts?.openedBy ?? getCartOpenedBy();
   return {
-    id: id ?? nextHeldOrderId(),
+    id: opts?.id ?? nextHeldOrderId(),
     items,
     timestamp: new Date().toISOString(),
     total: totals.total,
+    ...(openedBy ? { openedBy } : {}),
   };
+}
+
+/** Restore a held order into the cart and remember its opener for finalize. */
+export function restoreHeldOrderToCart(order: HeldOrder) {
+  setCartOpenedBy(order.openedBy ?? null);
 }
 
 export function subscribeHeldOrders(onChange: () => void) {

@@ -5,11 +5,14 @@ import { ContextData } from '@potta/components/providers/DataProvider';
 import { useCan } from '@/components/auth/can';
 import { useCreateSalesReceipt } from '@potta/app/(routes)/pos/sales/hooks/useCreateReceipt';
 import { ReceiptPrinter, type OrderData } from '../../print/receiptPrinter';
+import { useSession } from 'next-auth/react';
 import {
   PAYMENT_METHODS,
   apiErrorMessage,
   buildSalePayload,
   computeTotals,
+  getCartOpenedBy,
+  setCartOpenedBy,
   type PaymentMethod,
   type SaleLineItem,
   type SaleTender,
@@ -23,6 +26,7 @@ const paymentLabel = (method: PaymentMethod) =>
 /** Till checkout shared by the cash and other-payment panels: posts the sale, prints, resets the cart. */
 export function useCheckout() {
   const context = useContext(ContextData);
+  const { data: session } = useSession();
   const mutation = useCreateSalesReceipt();
   const { canAccess } = useCan();
   const canSell = canAccess('SalesReciept', 'create');
@@ -48,6 +52,10 @@ export function useCheckout() {
       toast.error('Add items to the cart first');
       return false;
     }
+    const openedBy =
+      getCartOpenedBy() ||
+      (session?.user as { id?: string } | undefined)?.id ||
+      undefined;
     const payload = buildSalePayload({
       items,
       orderDiscount,
@@ -55,6 +63,7 @@ export function useCheckout() {
       payments: input.payments,
       customerId: input.customerId,
       reference: input.reference,
+      openedBy,
     });
 
     try {
@@ -73,6 +82,7 @@ export function useCheckout() {
         timestamp: new Date().toISOString(),
       };
       setLastOrder(order);
+      setCartOpenedBy(null);
       context?.setData([]);
       context?.setOrderSummary?.(EMPTY_SUMMARY);
       toast.success(`Sale ${order.orderNumber} completed`);

@@ -52,6 +52,8 @@ type ResponseSalesReceipt = {
   branchId: string;
   createdAt: string;
   createdBy: string;
+  openedBy?: string | null;
+  openedAt?: string | null;
   updatedBy: string | null;
   deletedAt: string | null;
   updatedAt: string;
@@ -228,6 +230,23 @@ const SaleTable = () => {
         const short = id.length > 12 ? `${id.slice(0, 8)}…` : id || '—';
         return (
           <div className="max-w-[8rem] truncate font-mono text-xs" title={id || undefined}>
+            {short}
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: 'openedBy',
+      header: 'Opened by',
+      cell: ({ row: { original } }) => {
+        const cashier = original.createdBy || '';
+        const opener = original.openedBy || '';
+        if (!opener || opener === cashier) {
+          return <div className="text-muted-foreground">—</div>;
+        }
+        const short = opener.length > 12 ? `${opener.slice(0, 8)}…` : opener;
+        return (
+          <div className="max-w-[8rem] truncate font-mono text-xs" title={opener}>
             {short}
           </div>
         );

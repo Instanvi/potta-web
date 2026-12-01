@@ -99,6 +99,8 @@ interface ReceiptData {
   branchId: string;
   createdAt: string;
   createdBy: string;
+  openedBy?: string | null;
+  openedAt?: string | null;
   updatedBy: string | null;
   deletedAt: string | null;
   updatedAt: string;
@@ -225,6 +227,16 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
                           : '—'}
                       </span>
                     </p>
+                    {data.openedBy && data.openedBy !== data.createdBy ? (
+                      <p className="text-gray-600">
+                        Opened by:{' '}
+                        <span className="font-mono text-xs" title={data.openedBy}>
+                          {data.openedBy.length > 12
+                            ? `${data.openedBy.slice(0, 8)}…`
+                            : data.openedBy}
+                        </span>
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className="flex space-x-2">

@@ -153,6 +153,8 @@ export interface ReceiptData {
   branchId: string;
   createdAt: string;
   createdBy: string;
+  openedBy?: string | null;
+  openedAt?: string | null;
   updatedBy: string | null;
   deletedAt: string | null;
   updatedAt: string;
