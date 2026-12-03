@@ -75,8 +75,8 @@ export function TableSkeleton({
 }) {
   const widths = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/12', 'w-1/3', 'w-7/12'];
   return (
-    <div aria-busy="true" className={cn('overflow-hidden border border-black/10 bg-white', className)}>
-      <div className="flex items-center gap-6 border-b border-black/10 bg-[#ecf8f4] px-4 py-3">
+    <div aria-busy="true" className={cn('overflow-hidden border border-[#EEEEEE] bg-white', className)}>
+      <div className="flex items-center gap-6 border-b border-[#EEEEEE] bg-[#EEEEEE] px-4 py-3">
         {Array.from({ length: columns }).map((_, c) => (
           <Skeleton key={c} className="h-3 flex-1 bg-black/10" />
         ))}

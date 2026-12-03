@@ -157,7 +157,7 @@ const PurchaseOrderViewModal: React.FC<PurchaseOrderViewModalProps> = ({
                           <div className="border border-gray-200 overflow-hidden rounded-lg">
                             <div className="max-h-96 overflow-y-auto">
                               <table className="min-w-full">
-                                <thead className="bg-gray-50 sticky top-0">
+                                <thead className="bg-[#EEEEEE] sticky top-0">
                                   <tr>
                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b">
                                       #

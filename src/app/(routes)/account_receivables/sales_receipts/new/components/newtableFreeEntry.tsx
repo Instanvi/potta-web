@@ -117,7 +117,7 @@ export default function NewTableFreeEntry() {
       <div>
         <table className="min-w-full ">
           <thead>
-            <tr className="bg-gray-50">
+            <tr className="bg-[#EEEEEE]">
               <th className="px-6 py-3 text-left text-sm font-medium text-gray-500 uppercase tracking-wider w-5/12">
                 Name
               </th>

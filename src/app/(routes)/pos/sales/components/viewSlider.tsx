@@ -258,7 +258,7 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
   
               <table className="min-w-full h-40 mt-5 ">
                 <thead>
-                  <tr className="bg-gray-50">
+                  <tr className="bg-[#EEEEEE]">
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       ID
                     </th>

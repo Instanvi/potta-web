@@ -305,7 +305,7 @@ const TableAccount = () => {
 
       return (
         <React.Fragment key={account.uuid}>
-          <tr className="h-12 border-b border-black/[0.06] transition-colors hover:bg-black/[0.02]">
+          <tr className="h-12 border-b border-[#EEEEEE] transition-colors hover:bg-black/[0.02]">
             <td className="flex h-12 items-center truncate px-4 py-2">
               <div
                 style={{ paddingLeft: `${level * 24}px` }}
@@ -447,7 +447,7 @@ const TableAccount = () => {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-hidden rounded-[2px] border border-black/[0.08] bg-card">
+      <div className="flex flex-1 flex-col overflow-hidden rounded-[2px] border border-[#EEEEEE] bg-card">
         <div className="flex-shrink-0">
           <table className="w-full table-fixed">
             <colgroup>
@@ -458,7 +458,7 @@ const TableAccount = () => {
               <col style={{ width: '10%' }} />
             </colgroup>
             <thead className="bg-table-head">
-              <tr className="h-12 border-b border-black/10">
+              <tr className="h-12 border-b border-[#EEEEEE]">
                 <th className="px-4 text-left text-sm font-normal text-foreground">Account</th>
                 <th className="px-4 text-left text-sm font-normal text-foreground">Type</th>
                 <th className="px-4 text-left text-sm font-normal text-foreground">Initial balance</th>

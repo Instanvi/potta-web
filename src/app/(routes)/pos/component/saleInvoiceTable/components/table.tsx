@@ -55,7 +55,7 @@ const TableOPS = () => {
   return (
     <div className="flex h-full flex-col justify-between bg-white">
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
-        <div className="overflow-hidden border border-[#E0E0E0]">
+        <div className="overflow-hidden border border-[#EEEEEE]">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="h-[45px] bg-[#1E5B13] text-left text-white">
@@ -81,7 +81,7 @@ const TableOPS = () => {
                   return (
                     <tr
                       key={key}
-                      className="h-[50px] border-b border-[#E0E0E0] bg-white"
+                      className="h-[50px] border-b border-[#EEEEEE] bg-white"
                     >
                       <td className="px-3.5 py-2 align-middle">
                         <p className="line-clamp-2 text-sm text-gray-900">{item.description}</p>

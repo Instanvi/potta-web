@@ -311,13 +311,13 @@ export function DataTable<TData>({
           {showViewOptions && <DataTableViewOptions table={table} />}
         </div>
       )}
-      <div className="flex flex-col overflow-hidden rounded-[2px] border border-black/[0.08] bg-white">
+      <div className="flex flex-col overflow-hidden rounded-[2px] border border-[#EEEEEE] bg-white">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow
                 key={headerGroup.id}
-                className="border-t-0 border-b border-black/10 bg-table-head hover:bg-table-head"
+                className="border-t-0 border-b border-[#EEEEEE] bg-table-head hover:bg-table-head"
               >
                 {headerGroup.headers.map((header) => (
                   <TableHead
@@ -328,7 +328,7 @@ export function DataTable<TData>({
                         : undefined
                     }
                     className={cn(
-                      'h-11 bg-table-head px-4 text-sm font-normal tracking-normal text-black',
+                      'h-12 bg-table-head px-4 text-sm font-normal tracking-normal text-black',
                       header.column.getCanSort() && 'cursor-pointer select-none',
                       iconColIds.has(header.column.id) && ICON_COL,
                     )}
@@ -365,7 +365,7 @@ export function DataTable<TData>({
                 Array.from({ length: skeletonRows }).map((_, r) => (
                   <TableRow
                     key={`sk-${r}`}
-                    className="border-0 border-b border-black/[0.06] last:border-b-0 hover:bg-transparent"
+                    className="border-0 border-b border-[#EEEEEE] last:border-b-0 hover:bg-transparent"
                   >
                     {Array.from({ length: colCount }).map((_, c) => (
                       <TableCell key={c} className="px-4 py-3.5">
@@ -386,7 +386,7 @@ export function DataTable<TData>({
                   key={row.id}
                   data-state={row.getIsSelected() ? 'selected' : undefined}
                   className={cn(
-                    'border-0 border-b border-black/[0.06] transition-colors last:border-b-0 hover:bg-black/[0.02]',
+                    'border-0 border-b border-[#EEEEEE] transition-colors last:border-b-0 hover:bg-black/[0.02]',
                     onRowClick && 'cursor-pointer',
                     row.getIsSelected() && 'bg-muted hover:bg-muted'
                   )}

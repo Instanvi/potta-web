@@ -197,7 +197,7 @@ export function ReconcilePage() {
             <Panel className="overflow-hidden rounded-[2px] border border-black/[0.08] p-0 shadow-none">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-black/10 bg-table-head">
+                  <tr className="border-b border-[#EEEEEE] bg-table-head">
                     <th className="h-11 w-10 bg-table-head px-4" />
                     <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Date</th>
                     <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Description</th>
@@ -209,7 +209,7 @@ export function ReconcilePage() {
                   {lines.map((row) => {
                     const id = rowId(row);
                     return (
-                      <tr key={id} className="border-b border-black/10">
+                      <tr key={id} className="border-b border-[#EEEEEE]">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"

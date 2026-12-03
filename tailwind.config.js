@@ -56,7 +56,7 @@ module.exports = {
         },
         'main-bg': 'var(--main-bg)',
         field: 'var(--field-bg)',
-        'table-head': 'var(--brand-subtle)',
+        'table-head': 'var(--table-head)',
         primary: {
           DEFAULT: '#0B5D1E',
           foreground: '#FFFFFF',

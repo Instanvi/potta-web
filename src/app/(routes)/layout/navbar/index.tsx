@@ -38,7 +38,7 @@ export default function Navbar() {
   if (context?.layoutMode !== 'sidebar') return null;
 
   return (
-    <nav className="sticky top-0 z-20 w-full border-b border-black/[0.06] bg-background font-sans">
+    <nav className="sticky top-0 z-20 w-full border-b border-[#EEEEEE] bg-white font-sans">
       <div className="flex h-16 items-center justify-between px-3 md:px-4">
         <h1 className="text-start text-lg font-medium capitalize text-foreground">
           {getTitle(pathname, search)}

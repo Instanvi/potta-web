@@ -44,7 +44,7 @@ const ImprovedCustomNavbar = () => {
   const isHome = pathname === '/';
 
   return (
-    <nav className="sticky left-0 top-0 z-30 flex w-full items-center gap-6 border-b border-black/10 bg-white px-6 py-4 shadow-sm">
+    <nav className="sticky left-0 top-0 z-30 flex w-full items-center gap-6 border-b border-[#EEEEEE] bg-white px-6 py-4">
       {/* Logo */}
       <Link
         href="/"

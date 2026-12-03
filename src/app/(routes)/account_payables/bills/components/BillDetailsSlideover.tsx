@@ -221,7 +221,7 @@ const BillDetailsSlideover: React.FC<BillDetailsSlideoverProps> = ({ billId, onC
             ) : (
               <div className="overflow-x-auto border border-gray-200">
                 <table className="w-full text-sm">
-                  <thead className="bg-gray-50 text-left text-gray-500">
+                  <thead className="bg-[#EEEEEE] text-left text-gray-500">
                     <tr>
                       <th className="px-4 py-2 font-medium">Description</th>
                       <th className="px-4 py-2 text-right font-medium">Qty</th>
