@@ -315,9 +315,9 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
             <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Line items
             </h3>
-            <div className="overflow-x-auto border border-black/[0.08]">
+            <div className="overflow-x-auto border border-[#EEEEEE]">
               <table className="min-w-full text-sm">
-                <thead className="bg-gray-50 text-left text-muted-foreground">
+                <thead className="bg-[#EEEEEE] text-left text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium">Description</th>
                     <th className="px-3 py-2 text-right font-medium">Qty</th>

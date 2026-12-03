@@ -28,7 +28,7 @@ export function DataTablePagination<TData>({
   const end = Math.min((pageIndex + 1) * pageSize, totalRows);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-black/10 bg-card px-4 py-3 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 border-t border-[#EEEEEE] bg-card px-4 py-3 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-wrap items-center gap-2 text-sm font-normal text-muted-foreground">
         <span>Rows</span>
         <div className="inline-flex overflow-hidden rounded-[2px] border border-input bg-background">

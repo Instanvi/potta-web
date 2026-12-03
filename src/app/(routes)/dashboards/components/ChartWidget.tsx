@@ -124,7 +124,7 @@ export function ChartWidget({ widget, onChartTypeChange }: ChartWidgetProps) {
         <div className="mt-4 max-h-[280px] overflow-auto">
           <table className="w-full text-left text-[15px]">
             <thead>
-              <tr className="border-b border-black/10 text-sm text-muted-foreground">
+              <tr className="border-b border-[#EEEEEE] bg-[#EEEEEE] text-sm text-muted-foreground">
                 <th className="py-2 font-medium">Category</th>
                 <th className="py-2 text-right font-medium">Value</th>
                 <th className="py-2 text-right font-medium">Share</th>
@@ -132,7 +132,7 @@ export function ChartWidget({ widget, onChartTypeChange }: ChartWidgetProps) {
             </thead>
             <tbody>
               {chartData.map((row) => (
-                <tr key={row.name} className="border-b border-black/[0.04]">
+                <tr key={row.name} className="border-b border-[#EEEEEE]">
                   <td className="flex items-center gap-2 py-2.5">
                     <span
                       className="inline-block size-2.5 shrink-0 rounded-[2px]"

@@ -13,15 +13,15 @@ const ReportSection = ({ title, lines, total, totalLabel, hideZero }: Props) => 
     ([, value]) => !hideZero || Math.abs(Number(value)) >= 0.005
   );
   return (
-    <section className="overflow-hidden border-b border-black/[0.06] last:border-b-0">
-      <h3 className="bg-brand-subtle px-4 py-3 text-base font-semibold text-foreground">{title}</h3>
+    <section className="overflow-hidden border-b border-[#EEEEEE] last:border-b-0">
+      <h3 className="bg-[#EEEEEE] px-4 py-3 text-base font-semibold text-foreground">{title}</h3>
       {entries.length === 0 ? (
         <p className="px-4 py-3 text-sm text-muted-foreground">No balances</p>
       ) : (
         <table className="w-full text-sm">
           <tbody>
             {entries.map(([name, value]) => (
-              <tr key={name} className="border-b border-black/[0.06] hover:bg-black/[0.02]">
+              <tr key={name} className="border-b border-[#EEEEEE] hover:bg-black/[0.02]">
                 <td className="px-4 py-2.5 text-foreground">{name}</td>
                 <td className="px-4 py-2.5 text-right tabular-nums">{formatAmount(value)}</td>
               </tr>

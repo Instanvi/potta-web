@@ -192,7 +192,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
               <EmptyState title={`No ${copy.docs} yet`} />
             ) : (
               <table className="w-full text-sm">
-                <thead className="text-left text-xs text-muted-foreground">
+                <thead className="bg-[#EEEEEE] text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-2 font-normal">Number</th>
                     <th className="px-4 py-2 font-normal">{copy.party}</th>
@@ -202,7 +202,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                     <th className="px-4 py-2 text-right font-normal">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/[0.06]">
+                <tbody className="divide-y divide-[#EEEEEE]">
                   {recent.map((r) => (
                     <tr key={r.uuid}>
                       <td className="px-4 py-2">{r.code}</td>
