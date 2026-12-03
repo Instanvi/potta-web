@@ -16,16 +16,26 @@ import {
   EmptyState,
   ErrorState,
   PageContainer,
-  Tabs,
 } from '../../../_shared/states';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@potta/components/shadcn/select';
 
-/** GET /bank-accounts always forces is_active=true, so inactive accounts cannot be listed yet. */
-const TABS = [{ id: 'active' as const, label: 'Active accounts' }];
+/** "all" lists every account; the backend defaults to active when nothing is sent. */
+const STATUS_OPTIONS = [
+  { id: 'true', label: 'Active accounts' },
+  { id: 'false', label: 'Inactive accounts' },
+  { id: 'all', label: 'All accounts' },
+] as const;
 
 const BankAccountsPage = () => {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [activeTab, setActiveTab] = useState<'active'>('active');
+  const [status, setStatus] = useState<(typeof STATUS_OPTIONS)[number]['id']>('true');
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const deleteAccount = useDeleteBankAccount();
@@ -38,13 +48,14 @@ const BankAccountsPage = () => {
 
   const { page, limit, tableProps } = useServerPagination({
     pageSize: 8,
-    resetOn: [debouncedSearch],
+    resetOn: [debouncedSearch, status],
   });
 
   const { data, isLoading, isError, error, refetch } = useGetBankAccounts({
     page,
     limit,
     sortBy: 'createdAt:DESC',
+    is_active: status,
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
   });
   const accounts: any[] = Array.isArray(data?.data) ? data.data : [];
@@ -93,17 +104,36 @@ const BankAccountsPage = () => {
           rows={accounts}
         />
 
-        <Tabs tabs={TABS} value={activeTab} onChange={setActiveTab} />
+        <Select value={status} onValueChange={(value) => setStatus(value as typeof status)}>
+          <SelectTrigger className="mb-5 h-10 w-fit min-w-44 py-2">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent className="bg-white">
+            {STATUS_OPTIONS.map((option) => (
+              <SelectItem key={option.id} value={option.id}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {isError ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : !isLoading && accounts.length === 0 ? (
           <EmptyState
-            title={debouncedSearch ? 'No accounts match this search' : 'No bank accounts yet'}
+            title={
+              debouncedSearch
+                ? 'No accounts match this search'
+                : status === 'false'
+                  ? 'No inactive accounts'
+                  : 'No bank accounts yet'
+            }
             description={
               debouncedSearch
                 ? 'Clear the search to see all accounts.'
-                : 'Add a bank account or card to track its balance and transactions.'
+                : status === 'false'
+                  ? 'Deactivated accounts show up here.'
+                  : 'Add a bank account or card to track its balance and transactions.'
             }
           />
         ) : (
