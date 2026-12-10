@@ -102,6 +102,7 @@ const NewAdjustmentSheet = ({ open, setOpen }: { open: boolean; setOpen: (o: boo
         productId: product!.uuid,
         adjustmentType: type,
         quantityAdjustment: delta,
+        ...(isCount ? { countedQuantity: countedN } : {}),
         ...(isCost ? { costAdjustment: costN } : {}),
         reason: reason.trim(),
         ...(reference.trim() ? { referenceDocument: reference.trim() } : {}),
