@@ -21,8 +21,18 @@ export const salesApi = {
     search,
     saleFrom,
     saleTo,
+    userId,
+    createdBy,
+    openedBy,
+    salePersonId,
   }: Filters) => {
-    const body = paymentMethod ? { paymentMethod } : {};
+    const body: Record<string, string> = {};
+    if (paymentMethod) body.paymentMethod = paymentMethod;
+    if (userId) body.userId = userId;
+    if (createdBy) body.createdBy = createdBy;
+    if (openedBy) body.openedBy = openedBy;
+    if (salePersonId) body.salePersonId = salePersonId;
+
     const params: Record<string, string | number> = {
       page,
       limit,

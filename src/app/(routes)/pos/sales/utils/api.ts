@@ -12,10 +12,26 @@ export const salesApi = {
     );
     return result?.data;
   },
-  getAll: async ({ sortBy, sortOrder, ...filter }: Filters) => {
-    const result = await axios.post(`/sales-receipt/filter`, undefined, {
+  getAll: async ({
+    sortBy,
+    sortOrder,
+    paymentMethod,
+    userId,
+    createdBy,
+    openedBy,
+    salePersonId,
+    ...params
+  }: Filters) => {
+    const body: Record<string, string> = {};
+    if (paymentMethod) body.paymentMethod = paymentMethod;
+    if (userId) body.userId = userId;
+    if (createdBy) body.createdBy = createdBy;
+    if (openedBy) body.openedBy = openedBy;
+    if (salePersonId) body.salePersonId = salePersonId;
+
+    const result = await axios.post(`/sales-receipt/filter`, body, {
       params: {
-        ...filter,
+        ...params,
         ...(sortBy ? { sortBy: `${sortBy}:${sortOrder ?? 'DESC'}` } : {}),
       },
     });

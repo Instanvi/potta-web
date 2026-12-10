@@ -108,6 +108,7 @@ const SaleTable = () => {
   // Filter state
   const [searchValue, setSearchValue] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
+  const [userFilter, setUserFilter] = useState('all');
   const [dateRange, setDateRange] = useState<DateRangeValue>({});
   const [sortBy, setSortBy] = useState('createdAt:DESC');
 
@@ -121,7 +122,7 @@ const SaleTable = () => {
 
   const { page, limit, tableProps } = useServerPagination({
     pageSize: 20,
-    resetOn: [methodFilter, sortBy, debouncedSearch, saleFrom, saleTo],
+    resetOn: [methodFilter, userFilter, sortBy, debouncedSearch, saleFrom, saleTo],
   });
 
   const [sortColumn, sortOrder] = sortBy.split(':') as [
@@ -134,6 +135,7 @@ const SaleTable = () => {
     sortBy: sortColumn,
     sortOrder,
     paymentMethod: methodFilter !== 'all' ? methodFilter : undefined,
+    userId: userFilter !== 'all' ? userFilter : undefined,
     search: debouncedSearch || undefined,
     saleFrom,
     saleTo,
@@ -148,6 +150,39 @@ const SaleTable = () => {
   }));
   const methodLabel = (code?: string | null) =>
     paymentMethodDisplayLabel(code, orgPaymentMethods);
+
+  const methodOptions = [
+    { label: 'All Methods', value: 'all' },
+    ...(orgPaymentMethods.length > 0
+      ? orgPaymentMethods.map((m) => ({ label: m.name, value: m.code }))
+      : [
+          { label: 'Cash', value: 'CASH' },
+          { label: 'Mobile Money', value: 'MOBILE_MONEY' },
+          { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
+          { label: 'Credit Card', value: 'CREDIT_CARD' },
+          { label: 'Digital Wallet', value: 'DIGITAL_WALLET' },
+          { label: 'Credit', value: 'CREDIT' },
+          { label: 'Other', value: 'OTHER' },
+        ]),
+  ];
+
+  const userIds: string[] = Array.from(
+    new Set<string>(
+      ((data?.data ?? []) as Array<ResponseSalesReceipt & { openedBy?: string | null }>)
+        .flatMap((r) => [r.createdBy, r.openedBy])
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  );
+  if (userFilter !== 'all' && !userIds.includes(userFilter)) {
+    userIds.unshift(userFilter);
+  }
+  const userOptions = [
+    { label: 'All Users', value: 'all' },
+    ...userIds.map((id) => ({
+      label: id.length > 12 ? `${id.slice(0, 8)}…` : id,
+      value: id,
+    })),
+  ];
 
   const handleRowClick = (row: ResponseSalesReceipt) => {
     setOpenViewModal(row.uuid);
@@ -166,18 +201,17 @@ const SaleTable = () => {
     {
       key: 'method',
       label: 'Method',
-      options: [
-        { label: 'All Methods', value: 'all' },
-        { label: 'Cash', value: 'CASH' },
-        { label: 'Mobile Money', value: 'MOBILE_MONEY' },
-        { label: 'Bank Transfer', value: 'BANK_TRANSFER' },
-        { label: 'Credit Card', value: 'CREDIT_CARD' },
-        { label: 'Digital Wallet', value: 'DIGITAL_WALLET' },
-        { label: 'Credit', value: 'CREDIT' },
-        { label: 'Other', value: 'OTHER' },
-      ],
+      options: methodOptions,
       value: methodFilter,
       onChange: setMethodFilter,
+      selectClassName: 'min-w-[140px]',
+    },
+    {
+      key: 'user',
+      label: 'User',
+      options: userOptions,
+      value: userFilter,
+      onChange: setUserFilter,
       selectClassName: 'min-w-[140px]',
     },
     {

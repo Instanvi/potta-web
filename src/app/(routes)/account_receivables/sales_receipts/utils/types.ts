@@ -10,6 +10,10 @@ export type Filters = {
   /** Inclusive ISO bounds for `filter.saleDate=$btw:from,to`. */
   saleFrom?: string;
   saleTo?: string;
+  userId?: string;
+  createdBy?: string;
+  openedBy?: string;
+  salePersonId?: string;
 };
 // UUID Regex Pattern
 export const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

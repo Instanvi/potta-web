@@ -140,11 +140,14 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
   const setIsOpen = setControlledOpen ?? setLocalOpen;
 
   // Format date function
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return '—';
+    const d = new Date(dateString);
+    if (Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
     });
   };
 
@@ -156,15 +159,22 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
 
   // Calculate totals
   const calculateTotals = (lineItems: LineItem[] = []) => {
-    const subtotal = lineItems.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
-    const totalTax = lineItems.reduce((sum, item) => sum + item.taxAmount, 0);
-    const totalDiscount = lineItems.reduce((sum, item) => sum + (item.discountAmount || 0), 0);
+    const items = Array.isArray(lineItems) ? lineItems : [];
+    const subtotal = items.reduce(
+      (sum, item) => sum + Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0),
+      0,
+    );
+    const totalTax = items.reduce((sum, item) => sum + Number(item.taxAmount ?? 0), 0);
+    const totalDiscount = items.reduce((sum, item) => sum + Number(item.discountAmount ?? 0), 0);
     const total = subtotal + totalTax - totalDiscount;
-    
+
     return { subtotal, totalTax, totalDiscount, total };
   };
 
-  const { subtotal, totalTax, totalDiscount, total } = calculateTotals(data?.lineItems);
+  const { subtotal, totalTax } = calculateTotals(data?.lineItems);
+  const displayTax = totalTax > 0 ? totalTax : Number(data?.taxAmount ?? 0);
+  const displayTotal = Number(data?.totalAmount ?? 0);
+  const displayDiscount = Number(data?.discountAmount ?? 0);
   
   // Get currency symbol from salesperson data or default to XAF
   const currencySymbol = data?.salePerson?.currency === 'XAF' ? ' XAF' : ' XAF';
@@ -280,17 +290,17 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
                   </tr>
                 </thead>
                 <tbody>
-                  {data.lineItems.map((item, index) => {
-                    const price = item.unitPrice;
-                    const qty = item.quantity;
-                    const tax = item.taxAmount;
+                  {(data.lineItems ?? []).map((item, index) => {
+                    const price = Number(item.unitPrice ?? 0);
+                    const qty = Number(item.quantity ?? 0);
+                    const tax = Number(item.taxAmount ?? 0);
                     const itemTotal = price * qty;
                     const totalWithTax = itemTotal + tax;
-  
+
                     return (
                       <tr className='h-fit' key={item.uuid || index}>
                         <td className="border-b px-4 h-fit">{index + 1}</td>
-                        <td className="border-b px-4 h-fit">{item.description}</td>
+                        <td className="border-b px-4 h-fit">{item.description || '—'}</td>
                         <td className="border-b px-4 h-fit">{qty}</td>
                         <td className="border-b px-4 h-fit">
                           {price.toFixed(2)}
@@ -342,27 +352,27 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
                   <div className="mt-2 flex justify-between ">
                     <div className="w-1/2">Tax:</div>
                     <div className="w-1/2 text-right pr-20">
-                      {totalTax?.toFixed(2) || '0.00'}
+                      {displayTax.toFixed(2)}
                       {currencySymbol}
                     </div>
                   </div>
 
-                  {data.discountAmount > 0 && (
+                  {displayDiscount > 0 && (
                     <div className="mt-2 flex justify-between ">
                       <div className="w-1/2">Discount:</div>
                       <div className="w-1/2 text-right pr-20">
-                        {data.discountAmount.toFixed(2)}
+                        {displayDiscount.toFixed(2)}
                         {currencySymbol}
                       </div>
                     </div>
                   )}
-                  
+
                   {/* Horizontal Line */}
                   <hr className="my-4 border-t-2 border-gray-300" />
                   <div className="flex justify-between font-medium">
                     <div className="w-1/2">Total:</div>
                     <div className="w-1/2 text-right pr-20">
-                      {data.totalAmount.toFixed(2)}
+                      {displayTotal.toFixed(2)}
                       {currencySymbol}
                     </div>
                   </div>
