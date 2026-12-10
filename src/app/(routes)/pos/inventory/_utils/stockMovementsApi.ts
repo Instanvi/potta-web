@@ -65,6 +65,7 @@ export interface ProductAdjustment {
   adjustmentType: AdjustmentType;
   status: AdjustmentStatus;
   quantityAdjustment: number;
+  countedQuantity?: number | null;
   costAdjustment?: number | string | null;
   reason: string;
   notes?: string | null;
@@ -99,6 +100,7 @@ export interface CreateAdjustmentPayload {
   productId: string;
   adjustmentType: AdjustmentType;
   quantityAdjustment: number;
+  countedQuantity?: number;
   costAdjustment?: number;
   reason: string;
   notes?: string;
