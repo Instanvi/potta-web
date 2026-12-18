@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { ColumnDef, Table } from '@tanstack/react-table';
 import { RowActionMenu } from '@/components/row-action-menu';
 import { DataTable } from '@potta/components/ui/data-table';
@@ -37,8 +38,14 @@ const JournalEntriesTable = ({
   const { page, limit, tableProps } = useServerPagination({ pageSize: 20, resetOn: [term] });
   const { data, isLoading, error, refetch } = useGetJournalEntries({ page, limit, search: term });
   const { canAccess } = useCan();
-  const [viewId, setViewId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const [viewId, setViewId] = useState<string | null>(searchParams.get('id'));
   const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const id = searchParams.get('id');
+    if (id) setViewId(id);
+  }, [searchParams]);
 
   const rows = data?.data ?? [];
 

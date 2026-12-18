@@ -49,6 +49,7 @@ export const ROUTE_PERMISSIONS: { path: string; permission: PermissionCheck }[] 
   { path: '/pos/sync', permission: { resource: 'Transactions', action: 'view' } },
   { path: '/accounting', permission: { resource: 'Accounts', action: ['view', 'view-all', 'view-tree'] } },
   { path: '/accounting/journals', permission: { resource: 'JournalEntries', action: ['view', 'view-all'] } },
+  { path: '/accounting/transactions', permission: { resource: 'Transactions', action: ['view', 'view-all', 'create'] } },
   {
     path: '/accounting/ledger',
     permission: {

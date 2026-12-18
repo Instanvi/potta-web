@@ -34,4 +34,5 @@ export type RecordInvoicePaymentPayload = {
   paymentMethod: string;
   amount?: number;
   paymentReference?: string;
+  paymentAccountId?: string;
 };

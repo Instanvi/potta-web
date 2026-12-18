@@ -7,6 +7,7 @@ import PaymentMethodSelect from '@potta/components/payment-method-select';
 import { formatMoney } from '../../utils/format';
 import { usePayBill } from '../hooks';
 import { Bill } from '../utils/types';
+import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 
 interface Props {
   bill: Bill | null;
@@ -19,13 +20,20 @@ const PayBillModal = ({ bill, onClose }: Props) => {
   const [paymentMethod, setPaymentMethod] = useState('BANK_TRANSFER');
   const [paymentReference, setPaymentReference] = useState('');
   const [amount, setAmount] = useState('');
+  const [paymentAccountId, setPaymentAccountId] = useState('');
+  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
 
   useEffect(() => {
     if (!bill) return;
     setPaymentMethod((bill.paymentMethod || 'BANK_TRANSFER').trim() || 'BANK_TRANSFER');
     setPaymentReference('');
     setAmount(String(Number(bill.invoiceTotal ?? 0)));
+    setPaymentAccountId('');
   }, [bill]);
+
+  useEffect(() => {
+    void loadChartAccounts().then((rows) => setAccounts(cashAccounts(rows))).catch(() => setAccounts([]));
+  }, []);
 
   const amountNumber = Number(amount);
   const amountError =
@@ -52,6 +60,19 @@ const PayBillModal = ({ bill, onClose }: Props) => {
           onChange={setPaymentMethod}
           label="Payment method"
         />
+        <label className="block text-sm">
+          Cash / bank account
+          <select
+            className="mt-1 w-full rounded border px-3 py-2"
+            value={paymentAccountId}
+            onChange={(e) => setPaymentAccountId(e.target.value)}
+          >
+            <option value="">Default from payment method</option>
+            {accounts.map((a) => (
+              <option key={a.uuid} value={a.uuid}>{accountLabel(a)}</option>
+            ))}
+          </select>
+        </label>
         <Input
           type="text"
           name="paymentReference"
@@ -85,6 +106,7 @@ const PayBillModal = ({ bill, onClose }: Props) => {
                     paymentMethod,
                     amount: amountNumber,
                     paymentReference: paymentReference.trim() || undefined,
+                    paymentAccountId: paymentAccountId || undefined,
                   },
                 },
                 { onSuccess: onClose },

@@ -94,4 +94,5 @@ export interface CashbookEntryPayload {
   counterparty?: string;
   narration?: string;
   category: CashbookCategory;
+  categoryAccountId?: string;
 }

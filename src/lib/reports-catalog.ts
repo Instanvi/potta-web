@@ -17,6 +17,7 @@ export type ReportCategory = {
 export const DEFAULT_FAVOURITE_IDS = [
   'balance-sheet',
   'profit-and-loss',
+  'money-in-out',
   'ar-ageing-summary',
   'spend_summary',
 ] as const;
@@ -32,6 +33,8 @@ export const REPORT_CATEGORIES: ReportCategory[] = [
       { id: 'balance-sheet-detail', title: 'Balance Sheet Detail', href: '/reports/view/balance-sheet-detail', live: true },
       { id: 'balance-sheet-summary', title: 'Balance Sheet Summary', href: '/reports/view/balance-sheet-summary', live: true },
       { id: 'cash-flows', title: 'Operating Cash Flows (cashbook)', href: '/reports/view/cash-flows', live: true },
+      { id: 'money-in-out', title: 'Money in / Money out', href: '/reports/view/money-in-out', live: true },
+      { id: 'money-in-out-detail', title: 'Money in / Money out detail', href: '/reports/view/money-in-out-detail', live: true },
       { id: 'business-snapshot', title: 'Business Snapshot', href: '/reports/view/business-snapshot', live: true },
       { id: 'changes-in-equity', title: 'Statement of Changes in equity', href: '/reports/view/changes-in-equity', live: true },
       { id: 'profit-and-loss', title: 'Profit and Loss', href: '/reports/view/profit-and-loss', live: true },
@@ -198,6 +201,11 @@ export const REPORT_CATEGORIES: ReportCategory[] = [
       { id: 'trial-balance', title: 'Trial Balance', href: '/reports/view/trial-balance', live: true },
       { id: 'adjusted-trial-balance', title: 'Adjusted Trial Balance', href: '/reports/view/adjusted-trial-balance', live: false },
       { id: 'txn-detail-account', title: 'Transaction Detail by Account', href: '/reports/view/txn-detail-account', live: true },
+      { id: 'transaction-register', title: 'Transaction register', href: '/reports/view/transaction-register', live: true },
+      { id: 'account-activity', title: 'Account activity', href: '/reports/view/account-activity', live: true },
+      { id: 'expenses-by-account', title: 'Expenses by account', href: '/reports/view/expenses-by-account', live: true },
+      { id: 'income-by-account', title: 'Income by account', href: '/reports/view/income-by-account', live: true },
+      { id: 'expense-detail', title: 'Expense detail', href: '/reports/view/expense-detail', live: true },
       { id: 'txn-list-date', title: 'Transaction List by Date', href: '/reports/view/txn-list-date', live: true },
       { id: 'txn-list-splits', title: 'Transaction List with Splits', href: '/reports/view/txn-list-splits', live: true },
     ],

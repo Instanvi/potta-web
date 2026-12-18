@@ -7,7 +7,7 @@ import {
   CashbookPage,
 } from './types';
 
-const CASH_OR_BANK_PREFIXES = ['57', '52', '53'];
+const CASH_OR_BANK_PREFIXES = ['57', '52', '53', '55'];
 
 const flatten = (nodes: CashAccount[]): CashAccount[] =>
   nodes.flatMap((n) => [n, ...flatten(n.children ?? [])]);

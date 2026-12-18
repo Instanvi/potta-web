@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -20,6 +20,7 @@ import {
   useCreateCashbookEntry,
   useUpdateCashbookEntry,
 } from '../hooks';
+import { accountLabel, expenseAccounts, incomeAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 import {
   CashbookCategory,
   CashbookCurrency,
@@ -47,6 +48,7 @@ const schema = yup.object({
   reference: yup.string().default(''),
   counterparty: yup.string().default(''),
   narration: yup.string().default(''),
+  categoryAccountId: yup.string().default(''),
 });
 
 type FormValues = yup.InferType<typeof schema>;
@@ -64,6 +66,7 @@ const defaults = (entry?: CashbookEntry | null): FormValues => ({
   reference: entry?.reference ?? '',
   counterparty: entry?.counterparty ?? '',
   narration: entry?.narration ?? '',
+  categoryAccountId: '',
 });
 
 interface Props {
@@ -75,6 +78,10 @@ interface Props {
 const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
   const isEdit = !!entry;
   const { data: cashAccounts = [], isLoading: accountsLoading } = useCashAccounts();
+  const [chart, setChart] = useState<ChartAccount[]>([]);
+  useEffect(() => {
+    void loadChartAccounts().then(setChart).catch(() => setChart([]));
+  }, []);
   const createMutation = useCreateCashbookEntry();
   const updateMutation = useUpdateCashbookEntry();
   const pending = createMutation.isPending || updateMutation.isPending;
@@ -112,6 +119,7 @@ const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
       ...values,
       category: (values.category || undefined) as CashbookCategory,
       cashAccountId: values.cashAccountId || undefined,
+      categoryAccountId: values.categoryAccountId || undefined,
       reference: values.reference || undefined,
       counterparty: values.counterparty || undefined,
       narration: values.narration || undefined,
@@ -164,6 +172,27 @@ const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
                 bg="bg-white"
                 name="Select category"
                 error={errors.category?.message}
+              />
+            )}
+          />
+
+          <Controller
+            name="categoryAccountId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="Post to account (optional override)"
+                options={[
+                  { value: '', label: 'Use category default' },
+                  ...(direction === 'OUT' ? expenseAccounts(chart) : incomeAccounts(chart)).map((a) => ({
+                    value: a.uuid,
+                    label: accountLabel(a),
+                  })),
+                ]}
+                selectedValue={field.value ?? ''}
+                onChange={field.onChange}
+                bg="bg-white"
+                name="Select posting account"
               />
             )}
           />

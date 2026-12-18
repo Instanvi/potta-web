@@ -91,7 +91,7 @@ export function ReportExportMenu({
           }
           theme="lightBlue"
           color
-          disabled={disabled || busy || rows.length === 0}
+          disabled={disabled || busy || (rows.length === 0 && !totals)}
           icon={<i className="ri-download-2-line" />}
         />
       </DropdownMenuTrigger>

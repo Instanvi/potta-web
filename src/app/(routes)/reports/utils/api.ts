@@ -27,6 +27,7 @@ export type ReportRunParams = {
   search?: string;
   /** branch (default) or organization — must match backend ReportRunQueryDto.scope */
   scope?: 'branch' | 'organization';
+  accountId?: string;
 };
 
 export type ReportExportFormat = 'csv' | 'xlsx' | 'pdf';

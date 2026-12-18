@@ -1,5 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { ColumnDef, PaginationState } from '@tanstack/react-table';
 import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
 import { ListActionsMenu } from '@/components/list-actions-menu';
@@ -12,8 +13,10 @@ import { ErrorState, ListToolbar } from '../../../_shared/states';
 import { ExportButton } from '@/components/export-button';
 import { useGeneralLedger } from '../hooks';
 import { GeneralLedgerEntry } from '../utils/types';
+import axios from 'config/axios.config';
 
 const GeneralLedgerTab = () => {
+  const searchParams = useSearchParams();
   const [startDate, setStartDate] = useState(startOfMonth());
   const [endDate, setEndDate] = useState(today());
   const [search, setSearch] = useState('');
@@ -22,6 +25,15 @@ const GeneralLedgerTab = () => {
     pageIndex: 0,
     pageSize: 20,
   });
+
+  useEffect(() => {
+    const accountId = searchParams.get('accountId');
+    if (!accountId) return;
+    void axios.get(`/accounting/accounts/${accountId}`).then((res) => {
+      const code = res.data?.code ?? res.data?.data?.code;
+      if (code) setSearch(String(code));
+    }).catch(() => undefined);
+  }, [searchParams]);
 
   const { data, isLoading, isFetching, error, refetch } = useGeneralLedger({
     page: pagination.pageIndex + 1,

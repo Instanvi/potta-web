@@ -31,6 +31,7 @@ import { extractBooksRows, rowId } from '@/lib/books-api';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import axios from 'config/axios.config';
 import { cn } from '@/lib/utils';
+import { accountLabel, cashAccounts, expenseAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 
 type ExpenseRow = Record<string, unknown>;
 
@@ -48,6 +49,8 @@ const EMPTY_FORM = {
   status: 'pending',
   reference: '',
   notes: '',
+  expenseAccountId: '',
+  paymentAccountId: '',
 };
 
 function normalizeTx(row: ExpenseRow): ExpenseRow {
@@ -94,6 +97,8 @@ function formFromRow(row: ExpenseRow) {
     status: String(row.status ?? 'pending'),
     reference: String(row.reference ?? ''),
     notes: String(row.notes ?? ''),
+    expenseAccountId: String(row.expenseAccountId ?? ''),
+    paymentAccountId: String(row.paymentAccountId ?? ''),
   };
 }
 
@@ -111,6 +116,8 @@ function payloadFromForm(form: typeof EMPTY_FORM) {
     status: form.status || 'pending',
     reference: form.reference.trim() || undefined,
     notes: form.notes.trim() || undefined,
+    expenseAccountId: form.expenseAccountId || undefined,
+    paymentAccountId: form.paymentAccountId || undefined,
   };
 }
 
@@ -126,6 +133,11 @@ export function PayrollExpensesPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<ExpenseRow | null>(null);
+  const [chart, setChart] = useState<ChartAccount[]>([]);
+
+  useEffect(() => {
+    void loadChartAccounts().then(setChart).catch(() => setChart([]));
+  }, []);
 
   const fetchPage = useCallback(
     async (page: number, limit: number, withStatus: boolean) => {
@@ -526,6 +538,36 @@ export function PayrollExpensesPage() {
                   </select>
                 </label>
               </div>
+              <label className="block">
+                <span className={FIELD_LABEL}>Expense account</span>
+                <select
+                  value={form.expenseAccountId}
+                  onChange={(e) => setField('expenseAccountId', e.target.value)}
+                  className={FIELD_SELECT}
+                >
+                  <option value="">Default purchases (601)</option>
+                  {expenseAccounts(chart).map((account) => (
+                    <option key={account.uuid} value={account.uuid}>
+                      {accountLabel(account)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className={FIELD_LABEL}>Paid from</span>
+                <select
+                  value={form.paymentAccountId}
+                  onChange={(e) => setField('paymentAccountId', e.target.value)}
+                  className={FIELD_SELECT}
+                >
+                  <option value="">Default cash (571)</option>
+                  {cashAccounts(chart).map((account) => (
+                    <option key={account.uuid} value={account.uuid}>
+                      {accountLabel(account)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="block">
                 <span className={FIELD_LABEL}>Category</span>
                 <input

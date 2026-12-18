@@ -199,6 +199,7 @@ export const NAV_MODULES: NavModule[] = [
     items: [
       { title: 'Accounts', href: '/accounting', icon: Books, appIcon: APP_ICONS.budget, exact: true },
       { title: 'Journals', href: '/accounting/journals', icon: Notebook },
+      { title: 'Transactions', href: '/accounting/transactions', icon: Notebook },
       { title: 'Ledger', href: '/accounting/ledger', icon: BookOpen },
       { title: 'Cashbook', href: '/accounting/cashbook', icon: Coins, appIcon: APP_ICONS.money },
       { title: 'Bank transactions', href: '/accounting/bank-transactions', icon: Bank },

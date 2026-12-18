@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Button from '@potta/components/button';
@@ -10,6 +10,7 @@ import RootLayout from '../../../layout';
 import { PageContainer, PageHeader } from '../../../_shared/states';
 import useGetOneInvoice from '../../invoice/_hooks/useGetOneInvoice';
 import usePayInvoice from '../../invoice/_hooks/usePayInvoice';
+import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 
 const PAYABLE_STATUSES = ['APPROVED', 'OVERDUE'];
 
@@ -20,6 +21,12 @@ const PayNowPage = () => {
   const payMutation = usePayInvoice(invoiceId);
   const [paymentMethod, setPaymentMethod] = useState('CASH');
   const [paymentReference, setPaymentReference] = useState('');
+  const [paymentAccountId, setPaymentAccountId] = useState('');
+  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
+
+  useEffect(() => {
+    void loadChartAccounts().then((rows) => setAccounts(cashAccounts(rows))).catch(() => setAccounts([]));
+  }, []);
 
   const total = Number(invoice?.invoiceTotal ?? 0);
   const currency: string = invoice?.currency || '';
@@ -37,6 +44,7 @@ const PayNowPage = () => {
       paymentMethod,
       amount: total,
       paymentReference: paymentReference.trim() || undefined,
+      paymentAccountId: paymentAccountId || undefined,
     });
   };
 
@@ -89,6 +97,19 @@ const PayNowPage = () => {
                       onChange={setPaymentMethod}
                       label="Payment method"
                     />
+                    <label className="block text-sm">
+                      Cash / bank account
+                      <select
+                        className="mt-1 w-full rounded border px-3 py-2"
+                        value={paymentAccountId}
+                        onChange={(e) => setPaymentAccountId(e.target.value)}
+                      >
+                        <option value="">Default from payment method</option>
+                        {accounts.map((a) => (
+                          <option key={a.uuid} value={a.uuid}>{accountLabel(a)}</option>
+                        ))}
+                      </select>
+                    </label>
                     <Input
                       type="text"
                       name="paymentReference"

@@ -116,6 +116,9 @@ const SliderAccount: React.FC<SliderAccountProps> = ({
     if (!accountName.trim()) {
       return 'Account name is required';
     }
+    if (!account && !parentAccount) {
+      return 'Choose a parent account so the code stays in the right OHADA class';
+    }
     return null;
   };
 
@@ -219,9 +222,9 @@ const SliderAccount: React.FC<SliderAccountProps> = ({
           {!account && (
             <div className="mb-4">
               <SearchableSelect
-                label="Parent Account (Optional)"
+                label="Parent Account"
                 options={[
-                  { value: '', label: 'Create as Top Level Account' },
+                  { value: '', label: 'Select parent account' },
                   ...generateParentOptions(),
                 ]}
                 selectedValue={parentAccount || ''}

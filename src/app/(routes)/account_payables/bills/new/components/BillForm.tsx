@@ -1,5 +1,5 @@
 'use client';
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Controller,
@@ -39,6 +39,7 @@ import {
 import { usePreviewDownload } from '@potta/components/document-editor-split';
 import { Button as ShadcnButton } from '@/components/shadcn/button';
 import { apiOptionalText } from '@/lib/document-api-fields';
+import { accountLabel, expenseAccounts, loadChartAccounts } from '@/lib/chart-accounts';
 
 const CURRENCIES: { value: BillCurrency; label: string }[] = [
   { value: 'XAF', label: 'XAF (FCFA)' },
@@ -119,6 +120,15 @@ const BillForm = ({
   const issueDate = useWatch({ control, name: 'issueDate' });
   const lines = useWatch({ control, name: 'lineItems' }) ?? [];
   const expenseAccountCode = useWatch({ control, name: 'expenseAccountCode' });
+  const [expenseOptions, setExpenseOptions] = useState([{ value: '601', label: '601 · Purchases' }]);
+  useEffect(() => {
+    void loadChartAccounts()
+      .then((accounts) => {
+        const options = expenseAccounts(accounts).map((a) => ({ value: a.code, label: accountLabel(a) }));
+        if (options.length) setExpenseOptions(options);
+      })
+      .catch(() => undefined);
+  }, []);
   const { data: purchaseOrders = [], isFetching: ordersLoading } = usePurchaseOrderOptions(
     vendorId || undefined,
   );
@@ -318,14 +328,19 @@ const BillForm = ({
               />
             )}
           />
-          <Input
-            type="text"
+          <Controller
+            control={control}
             name="expenseAccountCode"
-            label="Expense account"
-            required
-            register={register}
-            errors={errors.expenseAccountCode}
-            inputClass="!bg-white"
+            render={({ field }) => (
+              <Select
+                label="Expense account"
+                required
+                options={expenseOptions}
+                selectedValue={field.value}
+                onChange={field.onChange}
+                bg="bg-white"
+              />
+            )}
           />
           <div className="sm:col-span-2 lg:col-span-3">
             <Controller

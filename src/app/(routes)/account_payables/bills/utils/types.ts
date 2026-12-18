@@ -121,4 +121,5 @@ export interface PayBillPayload {
   paymentMethod: string;
   amount?: number;
   paymentReference?: string;
+  paymentAccountId?: string;
 }

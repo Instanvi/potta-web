@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { ColumnDef } from '@tanstack/react-table';
 import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
 import { DataTableViewOptions } from '@potta/components/ui/data-table-view-options';
@@ -15,6 +16,14 @@ import { useReportRun } from '../hooks';
 import type { ReportColumn } from '../utils/api';
 import { ReportPageShell } from './ReportPageShell';
 import { loadReportScope } from '@/lib/reports-catalog';
+import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
+import { useRouter } from 'next/navigation';
+
+const ACCOUNT_REPORTS = new Set([
+  'account-activity',
+  'txn-detail-account',
+  'money-in-out-detail',
+]);
 
 function formatCell(value: unknown, type: ReportColumn['type']) {
   if (value == null || value === '') return '—';
@@ -41,10 +50,19 @@ export function ReportRunner({
   const [asOfDate, setAsOfDate] = useState(today());
   const [compareEnd, setCompareEnd] = useState(startOfMonth());
   const [search, setSearch] = useState('');
+  const searchParams = useSearchParams();
+  const [accountId, setAccountId] = useState(searchParams.get('accountId') || '');
+  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!ACCOUNT_REPORTS.has(reportId)) return;
+    void loadChartAccounts().then(setAccounts).catch(() => setAccounts([]));
+  }, [reportId]);
 
   const params = useMemo(() => {
     const scope = loadReportScope();
-    if (mode === 'asOf') return { asOfDate, search: search || undefined, scope };
+    if (mode === 'asOf') return { asOfDate, search: search || undefined, scope, accountId: accountId || undefined };
     if (mode === 'compare') {
       return {
         asOfDate,
@@ -53,6 +71,7 @@ export function ReportRunner({
         endDate: range.to,
         search: search || undefined,
         scope,
+        accountId: accountId || undefined,
       };
     }
     return {
@@ -61,8 +80,9 @@ export function ReportRunner({
       asOfDate: range.to || today(),
       search: search || undefined,
       scope,
+      accountId: accountId || undefined,
     };
-  }, [mode, asOfDate, compareEnd, range, search]);
+  }, [mode, asOfDate, compareEnd, range, search, accountId]);
 
   const { data, isLoading, error, refetch } = useReportRun(reportId, params);
 
@@ -119,7 +139,7 @@ export function ReportRunner({
                 columns={data?.columns ?? []}
                 rows={data?.rows ?? []}
                 totals={data?.totals}
-                disabled={!data?.rows?.length}
+                disabled={!data || (!data.rows?.length && !data.totals)}
               />
             </div>
           }
@@ -153,6 +173,18 @@ export function ReportRunner({
             onClear={() => setSearch('')}
             className="w-full max-w-sm"
           />
+          {ACCOUNT_REPORTS.has(reportId) ? (
+            <select
+              className="h-10 rounded border px-3 text-sm"
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+            >
+              <option value="">All accounts</option>
+              {(reportId === 'money-in-out-detail' ? cashAccounts(accounts) : accounts).map((a) => (
+                <option key={a.uuid} value={a.uuid}>{accountLabel(a)}</option>
+              ))}
+            </select>
+          ) : null}
         </ListToolbar>
 
         {data?.notes?.length ? (
@@ -164,15 +196,27 @@ export function ReportRunner({
         ) : error ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : !data?.rows?.length ? (
-          <EmptyState
-            variant="plain"
-            title={data?.notes?.length ? 'Report unavailable' : 'No rows'}
-            description={
-              data?.notes?.length
-                ? data.notes.join(' ')
-                : 'Nothing matched these filters. Pick another period, location, or organization scope and try again.'
-            }
-          />
+          <div className="space-y-3">
+            {data?.totals && Object.keys(data.totals).length > 0 ? (
+              <div className="flex flex-wrap gap-4 rounded-[2px] border border-black/[0.08] bg-white p-4 text-sm">
+                {Object.entries(data.totals).map(([k, v]) => (
+                  <div key={k}>
+                    <span className="text-muted-foreground">{k}: </span>
+                    <span className="font-medium tabular-nums">{formatAmount(v)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <EmptyState
+              variant="plain"
+              title={data?.notes?.length ? 'Nothing posted yet' : 'No rows'}
+              description={
+                data?.notes?.length
+                  ? data.notes.join(' ')
+                  : 'Nothing matched these filters. Pick another period, location, or organization scope and try again.'
+              }
+            />
+          </div>
         ) : (
           <div
             data-report-print
@@ -208,6 +252,10 @@ export function ReportRunner({
               storageKey={`report-${reportId}-table`}
               withRowSelection={false}
               onTableChange={onTableChange}
+              onRowClick={(row) => {
+                const id = String(row.accountId ?? '');
+                if (id) router.push(`/reports/view/account-activity?accountId=${id}`);
+              }}
             />
           </div>
         )}
