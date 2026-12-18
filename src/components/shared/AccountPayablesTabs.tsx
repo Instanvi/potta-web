@@ -45,23 +45,20 @@ export function AccountPayablesTabs({
       }}
       className={cn("w-full", className)}
     >
-      <TabsList className="h-auto w-full justify-start gap-3 rounded-none bg-[#EEF3F3] p-4">
+      <TabsList>
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.value}
             value={tab.value}
-            className={cn(
-              "rounded-none border-b-2 border-transparent px-3 py-2 text-2xl font-medium text-gray-500 data-[state=active]:border-green-700 data-[state=active]:bg-transparent data-[state=active]:text-green-700 data-[state=active]:shadow-none"
-            )}
           >
-            <span className="mr-2 text-[18px]">{tab.label}</span>
+            {tab.label}
             {typeof tab.count === "number" ? (
               <span
                 className={cn(
-                  "inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs",
+                  "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-medium tabular-nums",
                   activeTab === tab.value
-                    ? "bg-green-700 text-white"
-                    : "bg-gray-300 text-white"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-black/10 text-muted-foreground"
                 )}
               >
                 {tab.count}

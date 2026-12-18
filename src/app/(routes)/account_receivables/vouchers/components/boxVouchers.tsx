@@ -111,7 +111,7 @@ const VouchersBox: FC = () => {
   return (
     <div>
       <div className="flex flex-wrap items-start gap-3">
-        <Tabs tabs={periods} value={selectedPeriod} onChange={setSelectedPeriod} />
+        <Tabs variant="pills" tabs={periods} value={selectedPeriod} onChange={setSelectedPeriod} />
         {selectedPeriod === 'custom' && (
           <DateRangePicker
             className="w-auto min-w-[260px]"

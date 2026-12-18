@@ -159,7 +159,7 @@ export default function NotificationsPage() {
             <Tabs
               tabs={[
                 { id: 'all', label: 'All' },
-                { id: 'unread', label: unread > 0 ? `Unread (${unread})` : 'Unread' },
+                { id: 'unread', label: 'Unread', count: unread },
                 { id: 'read', label: 'Read' },
               ]}
               value={filter}

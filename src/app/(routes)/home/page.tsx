@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import axios from 'config/axios.config';
 import RootLayout from '../layout';
-import { ErrorState, PageContainer, Panel, StatCard } from '../_shared/states';
+import { ErrorState, PageContainer, Panel, StatCard, Tabs } from '../_shared/states';
 import { formatAmount, toDateInput } from '../_shared/format';
 import { DateRangePicker, type DateRangeValue } from '@potta/components/ui/date-picker';
 import { cn } from '@potta/lib/utils';
@@ -164,49 +164,27 @@ export default function HomePage() {
   return (
     <RootLayout>
       <PageContainer className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1 rounded-[2px] bg-brand-subtle p-1">
-            {(['collections', 'expense'] as Side[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSide(id)}
-                className={cn(
-                  'h-9 rounded-[2px] px-5 text-sm font-medium transition-colors',
-                  side === id ? 'bg-background text-primary shadow-sm' : 'text-muted-foreground hover:text-primary',
-                )}
-              >
-                {id === 'collections' ? 'Collections' : 'Expense'}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPreset(p.id)}
-                className={cn(
-                  'h-8 rounded-full border px-3.5 text-xs font-medium transition-colors',
-                  preset === p.id
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-black/[0.08] bg-white text-foreground hover:border-primary/40',
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
-            <DateRangePicker
-              className="w-auto min-w-[200px]"
-              placeholder="Custom"
-              clearable
-              value={preset === 'custom' ? custom : {}}
-              onChange={(v) => {
-                setCustom(v);
-                setPreset(v.from ? 'custom' : 'month');
-              }}
-            />
-          </div>
+        <Tabs<Side>
+          className="mb-0"
+          tabs={[
+            { id: 'collections', label: 'Collections', count: data?.collections.count },
+            { id: 'expense', label: 'Expense', count: data?.expense.count },
+          ]}
+          value={side}
+          onChange={setSide}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Tabs<Preset> variant="pills" tabs={PRESETS} value={preset} onChange={setPreset} />
+          <DateRangePicker
+            className="w-auto min-w-[200px]"
+            placeholder="Custom"
+            clearable
+            value={preset === 'custom' ? custom : {}}
+            onChange={(v) => {
+              setCustom(v);
+              setPreset(v.from ? 'custom' : 'month');
+            }}
+          />
         </div>
 
         {query.error ? (

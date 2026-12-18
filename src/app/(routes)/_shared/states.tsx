@@ -152,34 +152,83 @@ export const PageHeader = ({
   );
 };
 
-/** Segmented control (payroll segmented-control). */
+export type TabItem<T extends string> = { id: T; label: string; count?: number };
+
+/**
+ * Page tabs. `underline` (default): mint bar, green underline and count badge on the active tab.
+ * `pills`: rounded chips for period pickers (Today, This week, ...).
+ */
 export const Tabs = <T extends string>({
   tabs,
   value,
   onChange,
+  variant = 'underline',
+  className,
 }: {
-  tabs: { id: T; label: string }[];
+  tabs: TabItem<T>[];
   value: T;
   onChange: (id: T) => void;
-}) => (
-  <div className="mb-5 flex w-fit gap-1 rounded-[2px] bg-brand-subtle p-1">
-    {tabs.map((tab) => (
-      <button
-        key={tab.id}
-        type="button"
-        onClick={() => onChange(tab.id)}
-        className={cn(
-          'h-9 rounded-[2px] px-4 text-sm font-medium transition-colors',
-          value === tab.id
-            ? 'bg-background text-primary shadow-sm'
-            : 'text-muted-foreground hover:text-primary'
-        )}
-      >
-        {tab.label}
-      </button>
-    ))}
-  </div>
-);
+  variant?: 'underline' | 'pills';
+  className?: string;
+}) => {
+  if (variant === 'pills') {
+    return (
+      <div role="tablist" className={cn('flex flex-wrap items-center gap-2', className)}>
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={value === tab.id}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              'h-8 rounded-full border px-3.5 text-xs font-medium transition-colors',
+              value === tab.id
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-black/[0.08] bg-white text-foreground hover:border-primary/40',
+            )}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div role="tablist" className={cn('mb-5 flex w-full overflow-x-auto bg-brand-subtle', className)}>
+      {tabs.map((tab) => {
+        const on = value === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(tab.id)}
+            className={cn(
+              '-mb-px flex h-14 shrink-0 items-center gap-2 border-b-2 px-6 text-base transition-colors',
+              on
+                ? 'border-primary font-medium text-primary'
+                : 'border-transparent text-muted-foreground hover:text-primary',
+            )}
+          >
+            {tab.label}
+            {typeof tab.count === 'number' && (
+              <span
+                className={cn(
+                  'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-medium tabular-nums',
+                  on ? 'bg-primary text-primary-foreground' : 'bg-black/10 text-muted-foreground',
+                )}
+              >
+                {tab.count}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
 const STATUS_TONES: Record<string, string> = {
   success: 'border-success/60 bg-background text-success',

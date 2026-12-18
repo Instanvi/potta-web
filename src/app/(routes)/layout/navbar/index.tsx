@@ -8,6 +8,7 @@ import { NotificationBell } from '@potta/components/shell/notification-bell';
 import { getActiveModule, getActiveNavItem } from '@/lib/navigation';
 
 const TITLE_OVERRIDES: { path: string; title: string }[] = [
+  { path: '/home', title: 'Dashboard' },
   { path: '/pos/sales/new', title: 'New Sale' },
   { path: '/account_receivables/invoice/new', title: 'New Invoice' },
   { path: '/account_receivables/recurring/new', title: 'New Recurring Invoice' },
@@ -16,33 +17,37 @@ const TITLE_OVERRIDES: { path: string; title: string }[] = [
   { path: '/account_receivables/vouchers/new', title: 'New Voucher' },
   { path: '/account_payables/purchase/new', title: 'New Purchase Order' },
   { path: '/settings', title: 'Settings' },
-  { path: '/settings/audit-logs', title: 'Audit log · Settings' },
+  { path: '/settings/audit-logs', title: 'Audit log' },
   { path: '/notifications', title: 'Notifications' },
 ];
 
-function getTitle(pathname: string, search: string): string {
+function getHeading(pathname: string, search: string): { title: string; section?: string } {
   const override = TITLE_OVERRIDES.find((t) => pathname === t.path);
-  if (override) return override.title;
-  const module = getActiveModule(pathname);
-  if (!module) return pathname.split('/')[1]?.replace(/[_-]/g, ' ') ?? '';
-  const item = getActiveNavItem(pathname, module.items, search);
-  return item ? `${item.title} · ${module.title}` : module.title;
+  if (override) return { title: override.title };
+  const navModule = getActiveModule(pathname);
+  if (!navModule) return { title: pathname.split('/')[1]?.replace(/[_-]/g, ' ') ?? '' };
+  const item = getActiveNavItem(pathname, navModule.items, search);
+  return item ? { title: item.title, section: navModule.title } : { title: navModule.title };
 }
 
-/** Top bar (payroll dashboard-header): page title on the left, location and notifications on the right. */
+/** Top bar: page title (with its module beside it) on the left, location and notifications on the right. */
 export default function Navbar() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const context = useContext(ContextData);
 
   if (context?.layoutMode !== 'sidebar') return null;
+  const heading = getHeading(pathname, search);
 
   return (
     <nav className="sticky top-0 z-20 w-full border-b border-[#EEEEEE] bg-white font-sans">
       <div className="flex h-16 items-center justify-between px-3 md:px-4">
-        <h1 className="text-start text-lg font-medium capitalize text-foreground">
-          {getTitle(pathname, search)}
-        </h1>
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h1 className="truncate text-xl font-medium text-foreground first-letter:uppercase">{heading.title}</h1>
+          {heading.section && (
+            <span className="hidden truncate text-sm text-muted-foreground sm:inline">{heading.section}</span>
+          )}
+        </div>
 
         <div className="flex items-center gap-2">
           <LocationSwitcher />
