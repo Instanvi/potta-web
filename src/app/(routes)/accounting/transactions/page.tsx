@@ -1,225 +1,469 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import RootLayout from '../../layout';
-import { EmptyState, ErrorState, ListToolbar, PageContainer, PageHeader } from '../../_shared/states';
-import { Button } from '@/components/shadcn/button';
-import { FIELD_INPUT, FIELD_LABEL, FIELD_SELECT } from '@/lib/field-styles';
-import { accountLabel, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { ColumnDef } from '@tanstack/react-table';
 import axios from 'config/axios.config';
-import { formatAmount, today } from '../../_shared/format';
+import RootLayout from '../../layout';
+import {
+  ErrorState,
+  ListToolbar,
+  PageContainer,
+  StatusBadge,
+} from '../../_shared/states';
+import { apiErrorMessage, formatAmount, today } from '../../_shared/format';
+import Button from '@potta/components/button';
+import Input from '@potta/components/input';
+import SearchSelect, {
+  type Option as SelectOption,
+} from '@potta/components/search-select';
+import DynamicFilter from '@potta/components/dynamic-filter';
+import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
+import {
+  DateRangePicker,
+  type DateRangeValue,
+} from '@potta/components/ui/date-picker';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@potta/components/ui/sheet';
+import {
+  ListActionsMenu,
+  ListActionItem,
+} from '@/components/list-actions-menu';
+import {
+  useServerPagination,
+  type ListMeta,
+} from '@/hooks/use-server-pagination';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { exportRows } from '@/lib/export-file';
+import { accountLabel, loadChartAccounts } from '@/lib/chart-accounts';
 import useGetAllCustomers from '@potta/app/(routes)/customers/hooks/useGetAllCustomers';
 import useGetAllVendors from '@potta/app/(routes)/vendors/hooks/useGetAllVendors';
 
 type TxnRow = {
   uuid: string;
+  transactionId?: string;
   date: string;
   description: string;
   amount: number;
-  debitAccountId: string;
-  creditAccountId: string;
-  debitAccount: string;
-  creditAccount: string;
+  debitAccountId: string | null;
+  creditAccountId: string | null;
+  debitAccount: string | null;
+  creditAccount: string | null;
   journalEntryId?: string;
   status: string;
+  transactionType?: string;
 };
 
-const EMPTY = {
+type Option = { value: string; label: string };
+const asOption = (o: SelectOption | null): Option | null =>
+  o ? { value: String(o.value), label: o.label } : null;
+
+const STATUS_TONE: Record<
+  string,
+  'success' | 'warning' | 'danger' | 'neutral'
+> = {
+  COMPLETED: 'success',
+  POSTED: 'success',
+  PENDING: 'warning',
+  FAILED: 'danger',
+  REVERSED: 'neutral',
+};
+
+const humanize = (value?: string) =>
+  value
+    ? value
+        .toLowerCase()
+        .replace(/_/g, ' ')
+        .replace(/^\w/, (c) => c.toUpperCase())
+    : '—';
+
+const EMPTY_FORM = {
   transactionDate: today(),
   amount: '',
   description: '',
-  debitAccountId: '',
-  creditAccountId: '',
-  customerId: '',
-  vendorId: '',
+  debit: null as Option | null,
+  credit: null as Option | null,
+  customer: null as Option | null,
+  vendor: null as Option | null,
 };
 
-export default function TransactionsPage() {
-  const [rows, setRows] = useState<TxnRow[]>([]);
-  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<unknown>(null);
-  const [form, setForm] = useState(EMPTY);
-  const [saving, setSaving] = useState(false);
+function RecordTransactionSheet({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState(() => ({
+    ...EMPTY_FORM,
+    transactionDate: today(),
+  }));
+  const chart = useQuery({
+    queryKey: ['chart-accounts'],
+    queryFn: loadChartAccounts,
+    enabled: open,
+  });
   const customers = useGetAllCustomers({ page: 1, limit: 100 });
   const vendors = useGetAllVendors({ page: 1, limit: 100 });
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [tx, chart] = await Promise.all([
-        axios.get('/accounting/transactions', { params: { page: 1, limit: 100 } }),
-        loadChartAccounts(),
-      ]);
-      setRows(tx.data?.data ?? []);
-      setAccounts(chart);
-    } catch (e) {
-      setError(e);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  const options = useMemo(
-    () => accounts.map((a) => ({ value: a.uuid, label: accountLabel(a) })),
-    [accounts],
+  const accountOptions = useMemo<Option[]>(
+    () =>
+      (chart.data ?? []).map((a) => ({
+        value: a.uuid,
+        label: accountLabel(a),
+      })),
+    [chart.data]
+  );
+  const customerOptions = useMemo<Option[]>(
+    () =>
+      (customers.data?.data ?? []).map((c) => ({
+        value: c.uuid,
+        label:
+          `${c.firstName ?? ''} ${c.lastName ?? ''}`.trim() ||
+          c.customerId ||
+          c.uuid,
+      })),
+    [customers.data]
+  );
+  const vendorOptions = useMemo<Option[]>(
+    () =>
+      (vendors.data?.data ?? []).map((v) => ({ value: v.uuid, label: v.name })),
+    [vendors.data]
   );
 
-  const save = async () => {
-    if (!form.debitAccountId || !form.creditAccountId) {
-      toast.error('Choose debit and credit accounts');
-      return;
-    }
-    if (!Number(form.amount)) {
-      toast.error('Enter an amount');
-      return;
-    }
-    setSaving(true);
-    try {
-      await axios.post('/accounting/transactions', {
+  const save = useMutation({
+    mutationFn: () =>
+      axios.post('/accounting/transactions', {
         transactionDate: form.transactionDate,
         amount: Number(form.amount),
-        currency: 'XAF',
-        transactionType: 'EXPENSE_REPORT',
-        description: form.description || 'Recorded transaction',
-        paymentMethod: 'CASH',
-        debitAccountId: form.debitAccountId,
-        creditAccountId: form.creditAccountId,
-        customerId: form.customerId || undefined,
-        vendorId: form.vendorId || undefined,
-      });
+        description: form.description.trim() || 'Recorded transaction',
+        debitAccountId: form.debit?.value,
+        creditAccountId: form.credit?.value,
+        customerId: form.customer?.value || undefined,
+        vendorId: form.vendor?.value || undefined,
+      }),
+    onSuccess: () => {
       toast.success('Transaction posted to the ledger');
-      setForm({ ...EMPTY, transactionDate: today() });
-      await load();
-    } catch (e: any) {
-      toast.error(e?.response?.data?.message || 'Could not record transaction');
-    } finally {
-      setSaving(false);
-    }
+      void queryClient.invalidateQueries({
+        queryKey: ['recorded-transactions'],
+      });
+      onClose();
+    },
+    onError: (e) =>
+      toast.error(apiErrorMessage(e, 'Could not record transaction')),
+  });
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.debit || !form.credit)
+      return void toast.error('Choose the debit and credit accounts');
+    if (form.debit.value === form.credit.value)
+      return void toast.error('Debit and credit accounts must differ');
+    if (!(Number(form.amount) > 0))
+      return void toast.error('Enter an amount greater than zero');
+    save.mutate();
   };
 
   return (
-    <RootLayout>
-      <PageContainer>
-        <PageHeader
-          title="Transactions"
-          description="Record money movements as a debit and a credit to ledger accounts."
-        />
-        <div className="mb-6 grid gap-3 rounded-[2px] border border-black/[0.08] bg-white p-4 md:grid-cols-2">
-          <label className="block">
-            <span className={FIELD_LABEL}>Date</span>
-            <input type="date" className={FIELD_INPUT} value={form.transactionDate} onChange={(e) => setForm({ ...form, transactionDate: e.target.value })} />
-          </label>
-          <label className="block">
-            <span className={FIELD_LABEL}>Amount</span>
-            <input type="number" className={FIELD_INPUT} value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
-          </label>
-          <label className="block md:col-span-2">
-            <span className={FIELD_LABEL}>Description</span>
-            <input className={FIELD_INPUT} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          </label>
-          <label className="block">
-            <span className={FIELD_LABEL}>Debit account</span>
-            <select className={FIELD_SELECT} value={form.debitAccountId} onChange={(e) => setForm({ ...form, debitAccountId: e.target.value })}>
-              <option value="">Select account</option>
-              {options.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className={FIELD_LABEL}>Credit account</span>
-            <select className={FIELD_SELECT} value={form.creditAccountId} onChange={(e) => setForm({ ...form, creditAccountId: e.target.value })}>
-              <option value="">Select account</option>
-              {options.map((o) => (
-                <option key={`c-${o.value}`} value={o.value}>{o.label}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className={FIELD_LABEL}>Customer (optional)</span>
-            <select className={FIELD_SELECT} value={form.customerId} onChange={(e) => setForm({ ...form, customerId: e.target.value })}>
-              <option value="">None</option>
-              {(customers.data?.data ?? []).map((c) => (
-                <option key={c.uuid} value={c.uuid}>{`${c.firstName ?? ''} ${c.lastName ?? ''}`.trim() || c.customerId || c.uuid}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className={FIELD_LABEL}>Vendor (optional)</span>
-            <select className={FIELD_SELECT} value={form.vendorId} onChange={(e) => setForm({ ...form, vendorId: e.target.value })}>
-              <option value="">None</option>
-              {(vendors.data?.data ?? []).map((v) => (
-                <option key={v.uuid} value={v.uuid}>{v.name}</option>
-              ))}
-            </select>
-          </label>
-          <div className="md:col-span-2">
-            <Button type="button" onClick={() => void save()} disabled={saving}>
-              {saving ? 'Posting…' : 'Record transaction'}
-            </Button>
+    <Sheet open={open} onOpenChange={(value) => !value && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full overflow-y-auto rounded-none sm:max-w-lg"
+      >
+        <SheetHeader>
+          <SheetTitle>Record transaction</SheetTitle>
+        </SheetHeader>
+        <form onSubmit={submit} className="mt-6 space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              type="date"
+              name="transactionDate"
+              label="Date"
+              required
+              value={form.transactionDate}
+              onchange={(e) =>
+                setForm({ ...form, transactionDate: e.target.value })
+              }
+            />
+            <Input
+              type="number"
+              name="amount"
+              label="Amount (XAF)"
+              required
+              min={0}
+              value={form.amount}
+              onchange={(e) => setForm({ ...form, amount: e.target.value })}
+            />
           </div>
-        </div>
+          <Input
+            type="text"
+            name="description"
+            label="Description"
+            placeholder="What was this for?"
+            value={form.description}
+            onchange={(e) => setForm({ ...form, description: e.target.value })}
+          />
+          <SearchSelect
+            label="Debit account (money goes to)"
+            required
+            options={accountOptions}
+            value={form.debit}
+            onChange={(o) => setForm({ ...form, debit: asOption(o) })}
+            placeholder={
+              chart.isLoading ? 'Loading accounts…' : 'Search accounts'
+            }
+            isClearable
+          />
+          <SearchSelect
+            label="Credit account (money comes from)"
+            required
+            options={accountOptions}
+            value={form.credit}
+            onChange={(o) => setForm({ ...form, credit: asOption(o) })}
+            placeholder={
+              chart.isLoading ? 'Loading accounts…' : 'Search accounts'
+            }
+            isClearable
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <SearchSelect
+              label="Customer (optional)"
+              options={customerOptions}
+              value={form.customer}
+              onChange={(o) => setForm({ ...form, customer: asOption(o) })}
+              isClearable
+            />
+            <SearchSelect
+              label="Vendor (optional)"
+              options={vendorOptions}
+              value={form.vendor}
+              onChange={(o) => setForm({ ...form, vendor: asOption(o) })}
+              isClearable
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            A customer posts to their receivable sub-ledger, a vendor to their
+            payable sub-ledger.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              text="Cancel"
+              type="button"
+              theme="gray"
+              color
+              onClick={onClose}
+            />
+            <Button
+              text="Post transaction"
+              type="submit"
+              isLoading={save.isPending}
+              disabled={save.isPending}
+            />
+          </div>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
-        <ListToolbar />
-        {error ? (
-          <ErrorState error={error} onRetry={() => void load()} />
-        ) : loading ? (
-          <p className="text-sm text-muted-foreground">Loading transactions…</p>
-        ) : !rows.length ? (
-          <EmptyState variant="plain" title="No transactions yet" description="Record a debit and credit to start the register." />
+export default function TransactionsPage() {
+  const router = useRouter();
+  const [creating, setCreating] = useState(false);
+  const [sheetKey, setSheetKey] = useState(0);
+  const [search, setSearch] = useState('');
+  const [range, setRange] = useState<DateRangeValue>({});
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const from = range.from || undefined;
+  const to = range.from ? range.to || range.from : undefined;
+  const { page, limit, tableProps } = useServerPagination({
+    pageSize: 20,
+    resetOn: [debouncedSearch, from, to],
+  });
+
+  const list = useQuery({
+    queryKey: ['recorded-transactions', page, limit, debouncedSearch, from, to],
+    queryFn: async () => {
+      const res = await axios.get<{ data: TxnRow[]; meta: ListMeta }>(
+        '/accounting/transactions',
+        {
+          params: {
+            page,
+            limit,
+            search: debouncedSearch || undefined,
+            from,
+            to,
+          },
+        }
+      );
+      return res.data;
+    },
+  });
+  const rows = list.data?.data ?? [];
+  const { table, onTableChange } = useDataTableHandle<TxnRow>();
+
+  const accountLink = (id: string | null, label: string | null) =>
+    !id ? (
+      <span className="text-muted-foreground">—</span>
+    ) : (
+      <Link
+        href={`/reports/view/account-activity?accountId=${id}`}
+        onClick={(e) => e.stopPropagation()}
+        className="text-primary hover:underline"
+      >
+        {label}
+      </Link>
+    );
+
+  const columns: ColumnDef<TxnRow>[] = [
+    {
+      accessorKey: 'date',
+      header: 'Date',
+      cell: ({ row: { original } }) =>
+        new Date(original.date).toLocaleDateString(),
+    },
+    {
+      accessorKey: 'description',
+      header: 'Description',
+      cell: ({ row: { original } }) => (
+        <div className="max-w-[18rem] truncate" title={original.description}>
+          {original.description || '—'}
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'transactionType',
+      header: 'Type',
+      cell: ({ row: { original } }) => humanize(original.transactionType),
+    },
+    {
+      accessorKey: 'debitAccount',
+      header: 'Debit',
+      cell: ({ row: { original } }) =>
+        accountLink(original.debitAccountId, original.debitAccount),
+    },
+    {
+      accessorKey: 'creditAccount',
+      header: 'Credit',
+      cell: ({ row: { original } }) =>
+        accountLink(original.creditAccountId, original.creditAccount),
+    },
+    {
+      accessorKey: 'amount',
+      header: 'Amount',
+      cell: ({ row: { original } }) => (
+        <span className="tabular-nums">
+          XAF {formatAmount(original.amount)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row: { original } }) => (
+        <StatusBadge tone={STATUS_TONE[original.status] ?? 'neutral'}>
+          {humanize(original.status)}
+        </StatusBadge>
+      ),
+    },
+  ];
+
+  return (
+    <RootLayout>
+      <PageContainer className="flex min-h-0 flex-col gap-4">
+        <ListToolbar
+          actions={
+            <>
+              <ListActionsMenu table={table}>
+                <ListActionItem
+                  label="Export"
+                  icon={<i className="ri-upload-2-line mr-2" />}
+                  disabled={!rows.length}
+                  onSelect={() =>
+                    void exportRows({
+                      filename: 'transactions',
+                      rows,
+                      columns: [
+                        {
+                          key: 'date',
+                          header: 'Date',
+                          value: (r) => new Date(r.date).toLocaleDateString(),
+                        },
+                        { key: 'description', header: 'Description' },
+                        {
+                          key: 'transactionType',
+                          header: 'Type',
+                          value: (r) => humanize(r.transactionType),
+                        },
+                        { key: 'debitAccount', header: 'Debit account' },
+                        { key: 'creditAccount', header: 'Credit account' },
+                        { key: 'amount', header: 'Amount' },
+                        { key: 'status', header: 'Status' },
+                      ],
+                    })
+                  }
+                />
+              </ListActionsMenu>
+              <Button
+                text="Record transaction"
+                icon={<i className="ri-add-line" />}
+                theme="default"
+                type="button"
+                onClick={() => {
+                  setSheetKey((k) => k + 1);
+                  setCreating(true);
+                }}
+              />
+            </>
+          }
+        >
+          <DynamicFilter
+            searchValue={search}
+            onSearchChange={(e) => setSearch(e.target.value)}
+            onSearchClear={() => setSearch('')}
+            searchPlaceholder="Search by description or reference..."
+            filters={[]}
+            className="p-0"
+          />
+          <DateRangePicker
+            className="w-auto min-w-[220px]"
+            placeholder="Date: all"
+            clearable
+            value={range}
+            onChange={setRange}
+          />
+        </ListToolbar>
+
+        {list.error ? (
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
         ) : (
-          <div className="overflow-x-auto rounded-[2px] border border-black/[0.08] bg-white">
-            <table className="min-w-full text-sm">
-              <thead className="bg-muted/40 text-left">
-                <tr>
-                  <th className="p-3">Date</th>
-                  <th className="p-3">Description</th>
-                  <th className="p-3 text-right">Amount</th>
-                  <th className="p-3">Debit</th>
-                  <th className="p-3">Credit</th>
-                  <th className="p-3">Journal</th>
-                  <th className="p-3">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.uuid} className="border-t border-black/[0.06]">
-                    <td className="p-3">{String(row.date).slice(0, 10)}</td>
-                    <td className="p-3">{row.description}</td>
-                    <td className="p-3 text-right tabular-nums">{formatAmount(row.amount)}</td>
-                    <td className="p-3">
-                      <Link className="text-primary hover:underline" href={`/reports/view/account-activity?accountId=${row.debitAccountId}`}>
-                        {row.debitAccount}
-                      </Link>
-                    </td>
-                    <td className="p-3">
-                      <Link className="text-primary hover:underline" href={`/reports/view/account-activity?accountId=${row.creditAccountId}`}>
-                        {row.creditAccount}
-                      </Link>
-                    </td>
-                    <td className="p-3">
-                      {row.journalEntryId ? (
-                        <Link className="text-primary hover:underline" href={`/accounting/journals?id=${row.journalEntryId}`}>
-                          {row.journalEntryId.slice(0, 8)}
-                        </Link>
-                      ) : '—'}
-                    </td>
-                    <td className="p-3">{row.status}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            onTableChange={onTableChange}
+            columns={columns}
+            data={rows}
+            isLoading={list.isLoading}
+            onRowClick={(row) =>
+              row.journalEntryId &&
+              router.push(`/accounting/journals?id=${row.journalEntryId}`)
+            }
+            emptyMessage="No transactions yet. Record a debit and credit to start the register."
+            storageKey="recorded-transactions-table"
+            {...tableProps(list.data?.meta, rows.length)}
+          />
         )}
       </PageContainer>
+      <RecordTransactionSheet
+        key={sheetKey}
+        open={creating}
+        onClose={() => setCreating(false)}
+      />
     </RootLayout>
   );
 }

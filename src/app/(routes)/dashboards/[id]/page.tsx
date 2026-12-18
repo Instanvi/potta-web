@@ -73,8 +73,8 @@ export default function DashboardDetailPage() {
               title={data.name}
               description={
                 editing
-                  ? 'Edit the layout, then save. Home will use this if it is your default.'
-                  : `${data.widgetCount} widgets${data.isDefault ? ' · Home default' : ''}`
+                  ? 'Edit the layout, then save.'
+                  : `${data.widgetCount} widgets${data.isDefault ? ' · Default' : ''}`
               }
               actions={
                 <div className="flex flex-wrap gap-2">

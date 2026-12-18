@@ -101,7 +101,7 @@ export default function DashboardsListPage() {
         ) : !data?.items.length ? (
           <EmptyState
             title="No dashboards yet"
-            description="Create one, or customize the built-in overview from Home."
+            description="Create a dashboard with the widgets you want to track."
           />
         ) : (
           <ul className="divide-y divide-black/[0.08] rounded-[2px] border border-black/[0.08] bg-white">
@@ -113,7 +113,7 @@ export default function DashboardsListPage() {
                   </Link>
                   <p className="text-xs text-muted-foreground">
                     {d.widgetCount} widget{d.widgetCount === 1 ? '' : 's'}
-                    {d.isDefault ? ' · Home default' : ''}
+                    {d.isDefault ? ' · Default' : ''}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

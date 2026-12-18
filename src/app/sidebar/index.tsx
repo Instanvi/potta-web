@@ -212,10 +212,10 @@ const Sidebars = () => {
     leaveTimer.current = setTimeout(() => closeIfUnpinned(), 180);
   };
 
-  const top = modules.filter((m) => m.placement !== 'bottom');
+  // The Potta logo opens the dashboards module, so it gets no separate rail button.
+  const homeModule = modules.find((m) => m.id === 'dashboards');
+  const top = modules.filter((m) => m.placement !== 'bottom' && m.id !== 'dashboards');
   const bottom = modules.filter((m) => m.placement === 'bottom');
-  // Home already is the dashboard. The links panel would only repeat Home and All dashboards.
-  const hidePanel = pathname === '/home';
 
   return (
     <aside
@@ -224,9 +224,25 @@ const Sidebars = () => {
       onMouseLeave={handleMouseLeave}
     >
       <div className="flex w-14 shrink-0 flex-col items-center gap-2 py-3">
-        <Link href="/" aria-label="Potta" className="mb-2 flex size-10 items-center justify-center rounded-md">
-          <img src="/icons/Potta.svg" alt="Potta" className="size-8 object-contain" />
-        </Link>
+        {homeModule ? (
+          <button
+            type="button"
+            title={homeModule.title}
+            aria-label="Potta home"
+            aria-pressed={homeModule.id === highlightedId}
+            onClick={() => select(homeModule)}
+            className={cn(
+              'mb-2 flex size-10 items-center justify-center rounded-md transition-colors',
+              homeModule.id === highlightedId ? 'bg-brand-subtle' : 'hover:bg-brand-subtle',
+            )}
+          >
+            <img src="/icons/Potta.svg" alt="Potta" className="size-8 object-contain" />
+          </button>
+        ) : (
+          <Link href="/" aria-label="Potta" className="mb-2 flex size-10 items-center justify-center rounded-md">
+            <img src="/icons/Potta.svg" alt="Potta" className="size-8 object-contain" />
+          </Link>
+        )}
         <nav aria-label="Modules" className="flex flex-1 flex-col items-center gap-2">
           {top.map((m) => (
             <RailButton
@@ -278,7 +294,7 @@ const Sidebars = () => {
         </div>
       </div>
 
-      {!collapsed && active && !hidePanel && (
+      {!collapsed && active && (
         <div
           className="flex min-w-0 flex-col border-l border-black/[0.06]"
           style={{ width: SIDEBAR_PANEL_WIDTH }}

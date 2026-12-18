@@ -1,5 +1,4 @@
 'use client';
-import { Check } from '@phosphor-icons/react';
 import React, { useMemo, useState } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { MoreVertical } from 'lucide-react';
@@ -158,20 +157,6 @@ const InvoiceTable = () => {
           {original.invoiceTotal.toLocaleString(undefined, {
             maximumFractionDigits: 2,
           })}
-        </div>
-      ),
-    },
-    {
-      id: 'resolution',
-      header: 'Resolution',
-      cell: () => (
-        <div className="flex justify-center border-r pr-4">
-          <div className="flex w-full items-center gap-3 border border-primary/40 bg-brand-subtle px-3 py-2 text-primary">
-            <div className="flex size-4 items-center justify-center rounded-full bg-primary text-white">
-              <Check size={20} weight="bold" />
-            </div>
-            Closed
-          </div>
         </div>
       ),
     },

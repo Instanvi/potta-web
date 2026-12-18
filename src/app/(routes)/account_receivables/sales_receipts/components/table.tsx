@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { DateRangePicker, DateRangeValue } from '@potta/components/ui/date-picker';
 import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { ErrorState, ListToolbar } from '../../../_shared/states';
+import { ErrorState, ListToolbar, StatusBadge } from '../../../_shared/states';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { exportRows } from '@/lib/export-file';
 import { sendPartyDocument } from '@/lib/document-send';
@@ -302,19 +302,12 @@ const SaleTable = () => {
     {
       id: 'resolution',
       header: 'Resolution',
-      cell: () => {
-        const status = 'Closed';
-        return (
-          <div className="border-r pr-4 flex justify-center">
-            <div className="flex w-full items-center gap-3 border border-primary/40 bg-brand-subtle px-3 py-2 text-primary">
-              <div className="flex size-4 items-center justify-center rounded-full bg-primary text-white">
-                <Check size={20} weight="bold" />
-              </div>
-              {status}
-            </div>
-          </div>
-        );
-      },
+      cell: () => (
+        <StatusBadge tone="success">
+          <Check size={12} weight="bold" />
+          Paid
+        </StatusBadge>
+      ),
     },
     {
       id: 'actions',

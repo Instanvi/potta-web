@@ -3,6 +3,7 @@ import { APP_ICONS } from '@/components/app-icon';
 import {
   ArrowUUpLeft,
   ArrowsClockwise,
+  ArrowsLeftRight,
   Bank,
   Bell,
   BookOpen,
@@ -187,7 +188,6 @@ export const NAV_MODULES: NavModule[] = [
       },
       { title: 'Item receipts', href: '/inventory/receipts', icon: Tray },
       { title: 'Shipments', href: '/inventory/shipments', icon: Truck },
-      { title: 'Sales orders', href: '/account_receivables/sales-orders', icon: ShoppingCart },
     ],
   },
   {
@@ -199,7 +199,7 @@ export const NAV_MODULES: NavModule[] = [
     items: [
       { title: 'Accounts', href: '/accounting', icon: Books, appIcon: APP_ICONS.budget, exact: true },
       { title: 'Journals', href: '/accounting/journals', icon: Notebook },
-      { title: 'Transactions', href: '/accounting/transactions', icon: Notebook },
+      { title: 'Transactions', href: '/accounting/transactions', icon: ArrowsLeftRight },
       { title: 'Ledger', href: '/accounting/ledger', icon: BookOpen },
       { title: 'Cashbook', href: '/accounting/cashbook', icon: Coins, appIcon: APP_ICONS.money },
       { title: 'Bank transactions', href: '/accounting/bank-transactions', icon: Bank },
