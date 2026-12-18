@@ -5,6 +5,7 @@ import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
 import { ListActionsMenu } from '@/components/list-actions-menu';
 import Search from '@potta/components/search';
 import { DatePicker } from '@potta/components/ui/date-picker';
+import { BooksBalanceBar } from '../../../_shared/BooksBalanceBar';
 import { formatAmount, today } from '../../../_shared/format';
 import { ErrorState, ListToolbar, LoadingState, StatCard } from '../../../_shared/states';
 import { ExportButton } from '@/components/export-button';
@@ -117,6 +118,10 @@ const AgingTab = ({ type }: { type: SubLedgerKind }) => {
         />
       </ListToolbar>
 
+      <p className="text-sm text-muted-foreground">
+        Balances as of {asOfDate}, by how long unpaid.
+      </p>
+
       {isLoading ? (
         <LoadingState />
       ) : error ? (
@@ -124,7 +129,11 @@ const AgingTab = ({ type }: { type: SubLedgerKind }) => {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Total outstanding" value={formatAmount(totals.balance)} />
+            <StatCard
+              label="Total outstanding"
+              value={formatAmount(totals.balance)}
+              size="lg"
+            />
             <StatCard label="Current" value={formatAmount(totals.current)} />
             <StatCard
               label="Over 90 days"
@@ -140,21 +149,18 @@ const AgingTab = ({ type }: { type: SubLedgerKind }) => {
             pageSize={20}
             pageSizeOptions={[10, 20, 50, 100]}
             onRowClick={setSelected}
-          
-          storageKey="aging-table"
-        />
-          <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-[2px] border border-black/[0.08] bg-brand-subtle px-4 py-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
-            {BUCKETS.map((b) => (
-              <div key={b.key} className="flex flex-col">
-                <span className="text-muted-foreground">{b.label}</span>
-                <span className="font-medium tabular-nums">{formatAmount(totals[b.key])}</span>
-              </div>
-            ))}
-            <div className="flex flex-col">
-              <span className="text-muted-foreground">Total balance</span>
-              <span className="font-semibold tabular-nums">{formatAmount(totals.balance)}</span>
-            </div>
-          </div>
+            storageKey="aging-table"
+          />
+          <BooksBalanceBar
+            items={BUCKETS.map((b) => ({
+              label: b.label,
+              value: formatAmount(totals[b.key]),
+            }))}
+            total={{
+              label: 'Total balance',
+              value: formatAmount(totals.balance),
+            }}
+          />
         </>
       )}
 

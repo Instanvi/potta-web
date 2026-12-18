@@ -9,8 +9,9 @@ import {
   SheetTitle,
 } from '@potta/components/ui/sheet';
 import { Can } from '@/components/auth/can';
+import { BooksBalanceBar } from '../../../_shared/BooksBalanceBar';
 import { formatAmount, formatDate } from '../../../_shared/format';
-import { EmptyState, ErrorState, LoadingState, StatCard } from '../../../_shared/states';
+import { EmptyState, ErrorState, LoadingState } from '../../../_shared/states';
 import {
   useSubLedgerBalance,
   useSubLedgerIdForReference,
@@ -78,14 +79,25 @@ const Transactions = ({ type, row }: { type: SubLedgerKind; row: AgingRow }) => 
   const entries = tx.data ?? [];
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-4">
-        <StatCard
-          label="Current balance"
-          value={formatAmount(balance.data?.currentBalance ?? row.currentBalance)}
-        />
-        <StatCard label="Last transaction" value={formatDate(balance.data?.lastTransactionDate)} />
-      </div>
-      <DataTable columns={columns} data={entries} emptyMessage="No transactions" withRowSelection={false} pageSize={10} 
+      <BooksBalanceBar
+        className="mb-4"
+        items={[
+          {
+            label: 'Last transaction',
+            value: formatDate(balance.data?.lastTransactionDate) || '—',
+          },
+        ]}
+        total={{
+          label: 'Current balance',
+          value: formatAmount(balance.data?.currentBalance ?? row.currentBalance),
+        }}
+      />
+      <DataTable
+        columns={columns}
+        data={entries}
+        emptyMessage="No transactions"
+        withRowSelection={false}
+        pageSize={10}
         storageKey="sub-ledger-table"
       />
     </div>

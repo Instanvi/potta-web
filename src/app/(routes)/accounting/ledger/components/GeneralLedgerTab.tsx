@@ -6,8 +6,9 @@ import { ListActionsMenu } from '@/components/list-actions-menu';
 import Search from '@potta/components/search';
 import Select from '@potta/components/select';
 import { DateRangePicker, DateRangeValue } from '@potta/components/ui/date-picker';
+import { BooksBalanceBar } from '../../../_shared/BooksBalanceBar';
 import { formatAmount, formatDate, startOfMonth, today } from '../../../_shared/format';
-import { ErrorState, ListToolbar, StatCard } from '../../../_shared/states';
+import { ErrorState, ListToolbar } from '../../../_shared/states';
 import { ExportButton } from '@/components/export-button';
 import { useGeneralLedger } from '../hooks';
 import { GeneralLedgerEntry } from '../utils/types';
@@ -176,11 +177,22 @@ const GeneralLedgerTab = () => {
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label="Entries in period" value={data?.meta?.totalItems ?? rows.length} />
-            <StatCard label="Debit (this page)" value={formatAmount(pageTotals.debit)} />
-            <StatCard label="Credit (this page)" value={formatAmount(pageTotals.credit)} />
-          </div>
+          <BooksBalanceBar
+            items={[
+              {
+                label: 'Debit (this page)',
+                value: formatAmount(pageTotals.debit),
+              },
+              {
+                label: 'Credit (this page)',
+                value: formatAmount(pageTotals.credit),
+              },
+            ]}
+            total={{
+              label: 'Entries in period',
+              value: data?.meta?.totalItems ?? rows.length,
+            }}
+          />
           <DataTable
             onTableChange={onTableChange}
             columns={columns}
@@ -198,9 +210,8 @@ const GeneralLedgerTab = () => {
             onPaginationChange={setPagination}
             pageSize={pagination.pageSize}
             pageSizeOptions={[20, 50, 100]}
-          
-          storageKey="general-ledger-table"
-        />
+            storageKey="general-ledger-table"
+          />
         </>
       )}
     </div>

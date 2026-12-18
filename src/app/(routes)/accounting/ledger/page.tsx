@@ -8,10 +8,22 @@ import GeneralLedgerTab from './components/GeneralLedgerTab';
 
 type Tab = 'general' | 'AR' | 'AP';
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'general', label: 'General ledger' },
-  { id: 'AR', label: 'Receivables aging' },
-  { id: 'AP', label: 'Payables aging' },
+const TABS: { id: Tab; label: string; blurb: string }[] = [
+  {
+    id: 'general',
+    label: 'General ledger',
+    blurb: 'Posted account activity for the selected location and date range.',
+  },
+  {
+    id: 'AR',
+    label: 'Receivables aging',
+    blurb: 'Customers who owe you, split by how long the balance has been unpaid.',
+  },
+  {
+    id: 'AP',
+    label: 'Payables aging',
+    blurb: 'Vendors you owe, split by how long the balance has been unpaid.',
+  },
 ];
 
 const NoAccess = () => (
@@ -20,12 +32,13 @@ const NoAccess = () => (
 
 const LedgerPage = () => {
   const [tab, setTab] = useState<Tab>('general');
+  const active = TABS.find((t) => t.id === tab) ?? TABS[0];
 
   return (
     <RootLayout>
       <PageContainer>
-        
         <Tabs tabs={TABS} value={tab} onChange={setTab} />
+        <p className="-mt-2 mb-5 text-sm text-muted-foreground">{active.blurb}</p>
         {tab === 'general' ? (
           <Can resource="Ledger" action="view-entries" fallback={<NoAccess />}>
             <GeneralLedgerTab />

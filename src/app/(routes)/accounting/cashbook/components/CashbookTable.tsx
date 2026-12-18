@@ -10,6 +10,7 @@ import { DateRangePicker } from '@potta/components/ui/date-picker';
 import Select from '@potta/components/select';
 import { Can, useCan } from '@/components/auth/can';
 import ConfirmModal from '../../../_shared/ConfirmModal';
+import { BooksBalanceBar } from '../../../_shared/BooksBalanceBar';
 import { formatAmount, formatDate, startOfMonth, today } from '../../../_shared/format';
 import { ErrorState, StatCard, StatusBadge } from '../../../_shared/states';
 import { ExportButton } from '@/components/export-button';
@@ -263,27 +264,37 @@ const CashbookTable = () => {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Money in (this page)" value={formatAmount(totals.in)} tone="success" />
-        <StatCard label="Money out (this page)" value={formatAmount(totals.out)} tone="destructive" />
-        <StatCard label="Net" value={formatAmount(totals.in - totals.out)} />
+        <StatCard
+          label="Money out (this page)"
+          value={formatAmount(totals.out)}
+          tone={totals.out > 0 ? 'destructive' : 'default'}
+        />
       </div>
+      <BooksBalanceBar
+        items={[
+          { label: 'Money in', value: formatAmount(totals.in) },
+          { label: 'Money out', value: formatAmount(totals.out) },
+        ]}
+        total={{
+          label: 'Net',
+          value: formatAmount(totals.in - totals.out),
+        }}
+      />
 
       {error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
-        <>
-          <DataTable
-            columns={columns}
-            data={rows}
-            isLoading={isLoading}
-            emptyMessage="No cashbook entries"
-            pageSizeOptions={[20, 50, 100]}
-            {...tableProps(data?.meta, rows.length)}
-          
+        <DataTable
+          columns={columns}
+          data={rows}
+          isLoading={isLoading}
+          emptyMessage="No cashbook entries"
+          pageSizeOptions={[20, 50, 100]}
+          {...tableProps(data?.meta, rows.length)}
           storageKey="cashbook-table"
         />
-        </>
       )}
 
       <CashbookEntrySheet
