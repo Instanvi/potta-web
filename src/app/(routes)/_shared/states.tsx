@@ -195,7 +195,7 @@ export const Tabs = <T extends string>({
     );
   }
   return (
-    <div role="tablist" className={cn('mb-5 flex w-full overflow-x-auto bg-brand-subtle', className)}>
+    <div role="tablist" className={cn('mb-5 flex w-full flex-wrap bg-brand-subtle', className)}>
       {tabs.map((tab) => {
         const on = value === tab.id;
         return (
@@ -206,7 +206,7 @@ export const Tabs = <T extends string>({
             aria-selected={on}
             onClick={() => onChange(tab.id)}
             className={cn(
-              '-mb-px flex h-14 shrink-0 items-center gap-2 border-b-2 px-6 text-base transition-colors',
+              'flex h-12 items-center gap-2 whitespace-nowrap border-b-2 px-5 text-sm transition-colors',
               on
                 ? 'border-primary font-medium text-primary'
                 : 'border-transparent text-muted-foreground hover:text-primary',

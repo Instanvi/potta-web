@@ -17,6 +17,7 @@ import {
   Panel,
   StatCard,
   StatusBadge,
+  Tabs,
 } from '../../../_shared/states';
 import { useSyncRequest, useSyncRequests } from '../hooks';
 import {
@@ -235,39 +236,21 @@ const SyncActivityPanel = () => {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Pending" value={counts.PENDING} />
-        <StatCard label="Ongoing" value={counts.PROCESSING} />
-        <StatCard
-          label="Failed"
-          value={counts.FAILED}
-          tone={counts.FAILED > 0 ? 'destructive' : 'default'}
-        />
-        <StatCard label="Success" value={counts.SUCCEEDED} tone="success" />
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => {
-          const active = statusFilter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => {
-                setStatusFilter(f.id);
-                setPageIndex(0);
-              }}
-              className={
-                active
-                  ? 'h-8 rounded-[2px] border border-foreground bg-foreground px-3 text-xs font-medium text-background'
-                  : 'h-8 rounded-[2px] border border-input bg-background px-3 text-xs font-medium text-foreground hover:bg-accent'
-              }
-            >
-              {f.label}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        className="mb-0"
+        tabs={FILTERS.map((f) => ({
+          ...f,
+          count:
+            f.id === 'ALL'
+              ? counts.PENDING + counts.PROCESSING + counts.FAILED + counts.SUCCEEDED
+              : counts[f.id],
+        }))}
+        value={statusFilter}
+        onChange={(id) => {
+          setStatusFilter(id);
+          setPageIndex(0);
+        }}
+      />
 
       {listQuery.error ? (
         <ErrorState error={listQuery.error} onRetry={() => listQuery.refetch()} />

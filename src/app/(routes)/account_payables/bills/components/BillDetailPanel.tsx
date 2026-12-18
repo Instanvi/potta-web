@@ -323,7 +323,7 @@ export function BillDetailPanel({ billId }: { billId: string }) {
             ) : (
               <div className="overflow-x-auto border border-[#EEEEEE]">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#EEEEEE] text-left text-muted-foreground">
+                  <thead className="bg-table-head text-left text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2 font-medium">Description</th>
                       <th className="px-3 py-2 text-right font-medium">Qty</th>

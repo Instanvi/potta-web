@@ -192,7 +192,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
               <EmptyState title={`No ${copy.docs} yet`} />
             ) : (
               <table className="w-full text-sm">
-                <thead className="bg-[#EEEEEE] text-left text-xs text-muted-foreground">
+                <thead className="bg-table-head text-left text-xs text-muted-foreground">
                   <tr>
                     <th className="px-4 py-2 font-normal">Number</th>
                     <th className="px-4 py-2 font-normal">{copy.party}</th>
