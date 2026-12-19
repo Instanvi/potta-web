@@ -22,6 +22,15 @@ import {
   ListToolbar,
   PageHeader,
 } from '../../../_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '../../../_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '../../../_shared/useEntitySummary';
 import { ExportButton } from '@/components/export-button';
 import { sendPartyDocument } from '@/lib/document-send';
 import type { DocumentChannel } from '@/components/document-channel-menu';
@@ -56,6 +65,14 @@ const CreditNotesView = () => {
     pageSize: 10,
   });
   const [status, setStatus] = useState<string>('all');
+  const period = useOverviewPeriod('all');
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    total: SummaryBucket;
+    draft: SummaryBucket;
+    pending: SummaryBucket;
+    approved: SummaryBucket;
+    refunded: SummaryBucket;
+  }>('/credit-note/summary', period.range);
   const filter = {
     page: pagination.pageIndex + 1,
     limit: pagination.pageSize,
@@ -228,10 +245,39 @@ const CreditNotesView = () => {
   const rows = data?.data ?? [];
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
       <PageHeader
         title="Credit notes"
         description="Credits issued to customers against invoices."
+      />
+      <EntityOverview
+        title="Credit notes overview"
+        variant="banner"
+        period={period}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Total credit notes',
+            value: formatXaf(summary?.total?.amount),
+            hint: `${summary?.total?.count ?? 0} credit notes`,
+          },
+          {
+            label: 'Pending',
+            value: formatXaf(summary?.pending?.amount),
+            hint: `${summary?.pending?.count ?? 0} pending`,
+          },
+          {
+            label: 'Approved',
+            value: formatXaf(summary?.approved?.amount),
+            hint: `${summary?.approved?.count ?? 0} approved`,
+            tone: 'success',
+          },
+          {
+            label: 'Refunded',
+            value: formatXaf(summary?.refunded?.amount),
+            hint: `${summary?.refunded?.count ?? 0} refunded`,
+          },
+        ]}
       />
       <ListToolbar
         actions={
@@ -410,7 +456,7 @@ const CreditNotesView = () => {
             .finally(() => setSending(false));
         }}
       />
-    </>
+    </div>
   );
 };
 

@@ -57,8 +57,8 @@ const TableOPS = () => {
       <div className="min-h-0 flex-1 overflow-y-auto p-2.5">
         <div className="overflow-hidden border border-[#EEEEEE]">
           <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="h-[45px] bg-[#1E5B13] text-left text-white">
+            <thead className="bg-table-head">
+              <tr className="h-[45px] border-b border-[#EEEEEE] bg-table-head text-left text-black">
                 <th className="px-3.5 font-bold">Name</th>
                 <th className="px-2 font-bold">Quantity</th>
                 <th className="px-2 font-bold">Price</th>

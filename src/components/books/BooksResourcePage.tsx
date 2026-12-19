@@ -5,6 +5,15 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import RootLayout from '@/app/(routes)/layout';
 import { ErrorState, ListToolbar, PageContainer } from '@/app/(routes)/_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '@/app/(routes)/_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '@/app/(routes)/_shared/useEntitySummary';
 import { BooksListTable } from '@/components/books/books-list-table';
 import { Button } from '@/components/shadcn/button';
 import {
@@ -82,6 +91,17 @@ export type BooksResourcePageProps = {
   listParams?: Record<string, unknown>;
   /** Override CRUD client (e.g. projects mapped onto `/project`). */
   api?: BooksResourceClient;
+  /** Optional summary endpoint + card definitions for the top overview banner. */
+  summary?: {
+    endpoint: string;
+    title?: string;
+    cards: Array<{
+      key: string;
+      label: string;
+      noun?: string;
+      tone?: 'default' | 'success' | 'destructive';
+    }>;
+  };
 };
 
 export function BooksResourcePage({
@@ -95,8 +115,14 @@ export function BooksResourcePage({
   documentKind,
   listParams,
   api = booksApi,
+  summary,
 }: BooksResourcePageProps) {
   const newLabel = createLabel ?? `New ${title}`;
+  const period = useOverviewPeriod('all');
+  const summaryQuery = useEntitySummary<Record<string, SummaryBucket>>(
+    summary?.endpoint ?? '',
+    summary ? period.range : undefined,
+  );
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [searchApplied, setSearchApplied] = useState('');
@@ -269,7 +295,26 @@ export function BooksResourcePage({
 
   return (
     <RootLayout>
-      <PageContainer>
+      <PageContainer className="flex flex-col gap-4">
+        {summary && (
+          <EntityOverview
+            title={summary.title ?? `${title} overview`}
+            variant="banner"
+            period={period}
+            isLoading={summaryQuery.isLoading}
+            columns={summary.cards.length <= 2 ? 2 : summary.cards.length === 3 ? 3 : 4}
+            stats={summary.cards.map((card) => {
+              const bucket = summaryQuery.data?.[card.key];
+              const count = bucket?.count ?? 0;
+              return {
+                label: card.label,
+                value: formatXaf(bucket?.amount),
+                hint: card.noun ? `${count} ${card.noun}` : `${count}`,
+                tone: card.tone,
+              };
+            })}
+          />
+        )}
         <ListToolbar
           actions={
             <>

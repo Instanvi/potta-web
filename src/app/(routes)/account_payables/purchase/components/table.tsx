@@ -19,6 +19,15 @@ import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { ErrorState, ListToolbar } from '../../../_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '../../../_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '../../../_shared/useEntitySummary';
 import { exportRows } from '@/lib/export-file';
 import { sendPartyDocument } from '@/lib/document-send';
 import type { DocumentChannel } from '@/components/document-channel-menu';
@@ -74,6 +83,13 @@ const InvoiceTable = () => {
     channel: DocumentChannel;
   } | null>(null);
   const [sending, setSending] = useState(false);
+  const period = useOverviewPeriod('all');
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    total: SummaryBucket;
+    pending: SummaryBucket;
+    approved: SummaryBucket;
+    shipped: SummaryBucket;
+  }>('/purchase-order/summary', period.range);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const debouncedSearch = useDebouncedValue(searchValue.trim(), 300);
@@ -396,6 +412,35 @@ const InvoiceTable = () => {
 
   return (
     <div ref={containerRef}>
+      <EntityOverview
+        title="Purchase orders overview"
+        variant="banner"
+        period={period}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Total orders',
+            value: formatXaf(summary?.total?.amount),
+            hint: `${summary?.total?.count ?? 0} orders`,
+          },
+          {
+            label: 'Pending',
+            value: formatXaf(summary?.pending?.amount),
+            hint: `${summary?.pending?.count ?? 0} pending`,
+          },
+          {
+            label: 'Approved',
+            value: formatXaf(summary?.approved?.amount),
+            hint: `${summary?.approved?.count ?? 0} approved`,
+            tone: 'success',
+          },
+          {
+            label: 'Shipped',
+            value: formatXaf(summary?.shipped?.amount),
+            hint: `${summary?.shipped?.count ?? 0} shipped`,
+          },
+        ]}
+      />
       <ListToolbar
         actions={
           <>

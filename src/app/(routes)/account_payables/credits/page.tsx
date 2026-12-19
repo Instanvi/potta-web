@@ -10,6 +10,16 @@ export default function Page() {
       createLabel="New Supplier Credit"
       createHref="/account_payables/credits/new"
       documentKind="supplier_credit"
+      summary={{
+        endpoint: '/supplier-credit/summary',
+        title: 'Supplier credits overview',
+        cards: [
+          { key: 'total', label: 'Total credits', noun: 'credits' },
+          { key: 'pending', label: 'Pending', noun: 'pending' },
+          { key: 'approved', label: 'Approved', noun: 'approved', tone: 'success' },
+          { key: 'applied', label: 'Applied', noun: 'applied' },
+        ],
+      }}
       columns={[
         { key: 'vendorId', label: 'Vendor' },
         { key: 'creditAmount', label: 'Amount' },

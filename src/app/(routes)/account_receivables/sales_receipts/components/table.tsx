@@ -6,6 +6,12 @@ import { DateRangePicker, DateRangeValue } from '@potta/components/ui/date-picke
 import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ErrorState, ListToolbar, StatusBadge } from '../../../_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '../../../_shared/EntityOverview';
+import { useEntitySummary } from '../../../_shared/useEntitySummary';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { exportRows } from '@/lib/export-file';
 import { sendPartyDocument } from '@/lib/document-send';
@@ -110,6 +116,18 @@ const SaleTable = () => {
   const [methodFilter, setMethodFilter] = useState('all');
   const [userFilter, setUserFilter] = useState('all');
   const [dateRange, setDateRange] = useState<DateRangeValue>({});
+  const period = useOverviewPeriod('all');
+  const saleDateBtw =
+    period.range.from && period.range.to
+      ? `$btw:${new Date(`${period.range.from}T00:00:00`).toISOString()},${new Date(`${period.range.to}T23:59:59.999`).toISOString()}`
+      : undefined;
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    salesCount: number;
+    totalAmount: number;
+    taxAmount: number;
+    discountAmount: number;
+    averageAmount: number;
+  }>('/sales-receipt/summary', undefined, { 'filter.saleDate': saleDateBtw });
   const [sortBy, setSortBy] = useState('createdAt:DESC');
 
   const debouncedSearch = useDebouncedValue(searchValue.trim(), 300);
@@ -407,6 +425,35 @@ const SaleTable = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <EntityOverview
+        title="Sales receipts overview"
+        variant="banner"
+        period={period}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Total sales',
+            value: formatXaf(summary?.totalAmount),
+            hint: `${summary?.salesCount ?? 0} receipts`,
+            tone: 'success',
+          },
+          {
+            label: 'Receipts',
+            value: summary?.salesCount ?? 0,
+            hint: 'Total transactions',
+          },
+          {
+            label: 'Average sale',
+            value: formatXaf(summary?.averageAmount),
+            hint: 'Per receipt',
+          },
+          {
+            label: 'Tax collected',
+            value: formatXaf(summary?.taxAmount),
+            hint: `Discount ${formatXaf(summary?.discountAmount)}`,
+          },
+        ]}
+      />
       <ListToolbar
         actions={
           <div className="flex flex-wrap items-center gap-2">

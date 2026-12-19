@@ -10,6 +10,16 @@ export default function Page() {
       createLabel="New Estimate"
       createHref="/account_receivables/estimates/new"
       documentKind="estimate"
+      summary={{
+        endpoint: '/estimate/summary',
+        title: 'Estimates overview',
+        cards: [
+          { key: 'total', label: 'Total estimates', noun: 'estimates' },
+          { key: 'sent', label: 'Sent', noun: 'sent' },
+          { key: 'accepted', label: 'Accepted', noun: 'accepted', tone: 'success' },
+          { key: 'converted', label: 'Converted', noun: 'converted' },
+        ],
+      }}
       columns={[
         { key: 'customerId', label: 'Customer' },
         { key: 'status', label: 'Status' },

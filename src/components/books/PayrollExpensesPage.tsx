@@ -5,6 +5,15 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { toast } from 'sonner';
 import RootLayout from '@/app/(routes)/layout';
 import { ErrorState, ListToolbar, PageContainer, StatusBadge } from '@/app/(routes)/_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '@/app/(routes)/_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '@/app/(routes)/_shared/useEntitySummary';
 import { formatMoney } from '@/app/(routes)/account_payables/utils/format';
 import { DataTable, useDataTableHandle } from '@/components/ui/data-table';
 import { ListActionsMenu, ListActionItem } from '@/components/list-actions-menu';
@@ -128,6 +137,13 @@ export function PayrollExpensesPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const { table, onTableChange } = useDataTableHandle<ExpenseRow>();
+  const period = useOverviewPeriod('all');
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    total: SummaryBucket;
+    posted: SummaryBucket;
+    pending: SummaryBucket;
+    failed: SummaryBucket;
+  }>('/expense/transactions/summary', period.range);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<ExpenseRow | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -387,7 +403,37 @@ export function PayrollExpensesPage() {
 
   return (
     <RootLayout>
-      <PageContainer className="bg-white">
+      <PageContainer className="bg-white flex flex-col gap-4">
+        <EntityOverview
+          title="Expenses overview"
+          variant="banner"
+          period={period}
+          isLoading={summaryLoading}
+          stats={[
+            {
+              label: 'Total expenses',
+              value: formatXaf(summary?.total?.amount),
+              hint: `${summary?.total?.count ?? 0} transactions`,
+            },
+            {
+              label: 'Posted',
+              value: formatXaf(summary?.posted?.amount),
+              hint: `${summary?.posted?.count ?? 0} posted`,
+              tone: 'success',
+            },
+            {
+              label: 'Pending',
+              value: formatXaf(summary?.pending?.amount),
+              hint: `${summary?.pending?.count ?? 0} pending`,
+            },
+            {
+              label: 'Failed',
+              value: formatXaf(summary?.failed?.amount),
+              hint: `${summary?.failed?.count ?? 0} failed`,
+              tone: (summary?.failed?.count ?? 0) > 0 ? 'destructive' : 'default',
+            },
+          ]}
+        />
         <ListToolbar
           actions={
             <>

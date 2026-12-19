@@ -8,6 +8,15 @@ export default function Page() {
       resourcePath="ap-payments"
       title="AP payment"
       createLabel="New AP Payment"
+      summary={{
+        endpoint: '/ap-payments/summary',
+        title: 'AP payments overview',
+        cards: [
+          { key: 'total', label: 'Total paid', noun: 'payments' },
+          { key: 'applied', label: 'Applied to bills', noun: 'applied', tone: 'success' },
+          { key: 'unapplied', label: 'Unapplied', noun: 'unapplied' },
+        ],
+      }}
       columns={[
         { key: 'paymentDate', label: 'Date' },
         { key: 'amount', label: 'Amount' },

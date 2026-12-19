@@ -25,6 +25,15 @@ import {
 } from '@potta/components/shadcn/dropdown';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { ErrorState, ListToolbar } from '../../../_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '../../../_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '../../../_shared/useEntitySummary';
 import { Skeleton } from '@potta/components/ui/loaders';
 import { IFilter } from '../_utils/types';
 import useGetAllInvoice from '../_hooks/useGetAllInvoice';
@@ -139,6 +148,13 @@ const InvoiceTable = () => {
   const selectedId = searchParams.get('id');
 
   const [searchValue, setSearchValue] = useState('');
+  const period = useOverviewPeriod('all');
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    paid: SummaryBucket;
+    pendingApproval: SummaryBucket;
+    accepted: SummaryBucket;
+    outstanding: SummaryBucket;
+  }>('/invoice/summary', period.range);
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'createdAt', desc: true },
   ]);
@@ -563,6 +579,36 @@ const InvoiceTable = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 bg-white p-4 md:p-5">
+      <EntityOverview
+        title="Invoices overview"
+        variant="banner"
+        period={period}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Paid',
+            value: formatXaf(summary?.paid?.amount),
+            hint: `${summary?.paid?.count ?? 0} paid`,
+            tone: 'success',
+          },
+          {
+            label: 'Pending approval',
+            value: formatXaf(summary?.pendingApproval?.amount),
+            hint: `${summary?.pendingApproval?.count ?? 0} issued`,
+          },
+          {
+            label: 'Accepted',
+            value: formatXaf(summary?.accepted?.amount),
+            hint: `${summary?.accepted?.count ?? 0} approved`,
+          },
+          {
+            label: 'Outstanding',
+            value: formatXaf(summary?.outstanding?.amount),
+            hint: `${summary?.outstanding?.count ?? 0} overdue`,
+            tone: (summary?.outstanding?.amount ?? 0) > 0 ? 'destructive' : 'default',
+          },
+        ]}
+      />
       <ListToolbar
         actions={
           <>

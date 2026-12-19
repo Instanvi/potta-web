@@ -1,0 +1,177 @@
+'use client';
+
+import { ReactNode, useState } from 'react';
+import { DateRangePicker, type DateRangeValue } from '@potta/components/ui/date-picker';
+import { Skeleton } from '@potta/components/ui/loaders';
+import { cn } from '@potta/lib/utils';
+import { formatAmount, toDateInput } from './format';
+import { Panel, StatCard } from './states';
+import type { OverviewDateRange } from './useEntitySummary';
+
+export type OverviewPreset = 'all' | 'yesterday' | 'today' | 'week' | 'month' | 'custom';
+
+const PRESETS: { id: Exclude<OverviewPreset, 'custom'>; label: string }[] = [
+  { id: 'all', label: 'All time' },
+  { id: 'yesterday', label: 'Yesterday' },
+  { id: 'today', label: 'Today' },
+  { id: 'week', label: 'This week' },
+  { id: 'month', label: 'This month' },
+];
+
+export function computePresetRange(preset: Exclude<OverviewPreset, 'custom'>): OverviewDateRange {
+  if (preset === 'all') return {};
+  const now = new Date();
+  if (preset === 'yesterday') {
+    const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const d = toDateInput(y);
+    return { from: d, to: d };
+  }
+  const start = new Date(now);
+  if (preset === 'week') start.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  if (preset === 'month') start.setDate(1);
+  return { from: toDateInput(start), to: toDateInput(now) };
+}
+
+export function useOverviewPeriod(initial: Exclude<OverviewPreset, 'custom'> = 'all') {
+  const [preset, setPreset] = useState<OverviewPreset>(initial);
+  const [customRange, setCustomRange] = useState<DateRangeValue>({});
+  const range: OverviewDateRange =
+    preset === 'custom'
+      ? {
+          from: customRange.from ? String(customRange.from) : undefined,
+          to: customRange.to ? String(customRange.to) : undefined,
+        }
+      : computePresetRange(preset);
+
+  return {
+    preset,
+    setPreset,
+    customRange,
+    setCustomRange,
+    range,
+  };
+}
+
+export interface OverviewStat {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  tone?: 'default' | 'success' | 'destructive';
+}
+
+export const formatXaf = (amount: number | undefined | null) =>
+  `XAF ${formatAmount(Number(amount ?? 0))}`;
+
+interface EntityOverviewProps {
+  title?: string;
+  stats: OverviewStat[];
+  isLoading?: boolean;
+  /** Optional period filter bar; pass return value of `useOverviewPeriod()`. */
+  period?: ReturnType<typeof useOverviewPeriod>;
+  /** Highlight banner surface (matches Invoices Overview style). */
+  variant?: 'banner' | 'cards';
+  columns?: 2 | 3 | 4;
+  className?: string;
+}
+
+export function EntityOverview({
+  title,
+  stats,
+  isLoading,
+  period,
+  variant = 'cards',
+  columns,
+  className,
+}: EntityOverviewProps) {
+  const colCount = columns ?? (stats.length <= 2 ? 2 : stats.length === 3 ? 3 : 4);
+  const gridClass =
+    colCount === 2
+      ? 'grid-cols-1 sm:grid-cols-2'
+      : colCount === 3
+        ? 'grid-cols-1 sm:grid-cols-3'
+        : 'grid-cols-2 lg:grid-cols-4';
+
+  const periodBar = period ? (
+    <div className="flex flex-wrap items-center gap-2">
+      {PRESETS.map((p) => {
+        const active = period.preset === p.id;
+        return (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => period.setPreset(p.id)}
+            className={cn(
+              'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+              active
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-black/[0.08] bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground',
+            )}
+          >
+            {p.label}
+          </button>
+        );
+      })}
+      <DateRangePicker
+        valueType="string"
+        placeholder="Custom"
+        clearable
+        className="w-auto min-w-[200px]"
+        value={period.preset === 'custom' ? period.customRange : {}}
+        onChange={(next) => {
+          period.setCustomRange(next);
+          if (next.from || next.to) {
+            period.setPreset('custom');
+          } else {
+            period.setPreset('all');
+          }
+        }}
+      />
+    </div>
+  ) : null;
+
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-3',
+        variant === 'banner' &&
+          'rounded-[2px] border border-black/[0.06] bg-brand-subtle/60 p-4 md:p-5',
+        className,
+      )}
+    >
+      {(title || periodBar) && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {title ? (
+            <h2 className="text-sm font-medium text-foreground">{title}</h2>
+          ) : (
+            <span />
+          )}
+          {periodBar}
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className={cn('grid gap-3', gridClass)} aria-busy="true">
+          {Array.from({ length: colCount }).map((_, i) => (
+            <Panel key={i} className="p-4">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="mt-3 h-7 w-32" />
+              <Skeleton className="mt-2 h-3 w-16" />
+            </Panel>
+          ))}
+        </div>
+      ) : (
+        <div className={cn('grid gap-3', gridClass)}>
+          {stats.map((stat) => (
+            <StatCard
+              key={stat.label}
+              label={stat.label}
+              value={stat.value}
+              hint={stat.hint}
+              tone={stat.tone}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -29,6 +29,11 @@ import { Can } from '@/components/auth/can';
 import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ErrorState } from '../../_shared/states';
+import { EntityOverview, formatXaf } from '../../_shared/EntityOverview';
+import {
+  type PartySummaryBucket,
+  useEntitySummary,
+} from '../../_shared/useEntitySummary';
 
 export const PhoneFlag = ({ phoneNumber }: { phoneNumber: string }) => {
   const phoneNumberObj = parsePhoneNumberFromString(phoneNumber);
@@ -235,6 +240,13 @@ const TableComponents = () => {
     isKYCVerified: kycFilter === 'all' ? undefined : kycFilter === 'verified',
   };
   const { data: vendor, isLoading, error, refetch } = useGetAllVendors(filter);
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    totalCount: number;
+    activeCount: number;
+    verifiedCount: number;
+    outstanding: PartySummaryBucket;
+    overdue: PartySummaryBucket;
+  }>('/vendor/summary');
 
   // Function to refresh vendor data
   const handleRefreshVendors = () => {
@@ -247,7 +259,24 @@ const TableComponents = () => {
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
+      <EntityOverview
+        columns={2}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Outstanding payables',
+            value: formatXaf(summary?.outstanding?.amount),
+            hint: `from ${summary?.outstanding?.partyCount ?? 0} vendors`,
+          },
+          {
+            label: 'Overdue payables',
+            value: formatXaf(summary?.overdue?.amount),
+            hint: `from ${summary?.overdue?.partyCount ?? 0} vendors`,
+            tone: (summary?.overdue?.amount ?? 0) > 0 ? 'destructive' : 'default',
+          },
+        ]}
+      />
       <Filter
         table={table}
         searchValue={searchValue}

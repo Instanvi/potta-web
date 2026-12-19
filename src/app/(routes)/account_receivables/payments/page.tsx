@@ -8,6 +8,15 @@ export default function Page() {
       resourcePath="ar-payments"
       title="AR payment"
       createLabel="New AR Payment"
+      summary={{
+        endpoint: '/ar-payments/summary',
+        title: 'AR payments overview',
+        cards: [
+          { key: 'total', label: 'Total received', noun: 'payments' },
+          { key: 'applied', label: 'Applied to invoices', noun: 'applied', tone: 'success' },
+          { key: 'unapplied', label: 'Unapplied', noun: 'unapplied' },
+        ],
+      }}
       columns={[
         { key: 'paymentDate', label: 'Date' },
         { key: 'amount', label: 'Amount' },

@@ -13,6 +13,11 @@ import { UpdateCustomerPayload } from '../utils/validations';
 import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ErrorState } from '../../_shared/states';
+import { EntityOverview, formatXaf } from '../../_shared/EntityOverview';
+import {
+  type PartySummaryBucket,
+  useEntitySummary,
+} from '../../_shared/useEntitySummary';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -188,6 +193,12 @@ const TableComponents = () => {
     search: debouncedSearch || undefined,
   };
   const { data: customer, isLoading, error, refetch } = useGetAllCustomers(filter);
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    totalCount: number;
+    activeCount: number;
+    outstanding: PartySummaryBucket;
+    overdue: PartySummaryBucket;
+  }>('/customer/summary');
 
   const handleRowClick = (row: any) => {
     setOpenViewModal(row.uuid);
@@ -195,7 +206,24 @@ const TableComponents = () => {
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
+      <EntityOverview
+        columns={2}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Outstanding payments',
+            value: formatXaf(summary?.outstanding?.amount),
+            hint: `from ${summary?.outstanding?.partyCount ?? 0} customers`,
+          },
+          {
+            label: 'Overdue payments',
+            value: formatXaf(summary?.overdue?.amount),
+            hint: `from ${summary?.overdue?.partyCount ?? 0} customers`,
+            tone: (summary?.overdue?.amount ?? 0) > 0 ? 'destructive' : 'default',
+          },
+        ]}
+      />
       <Filter
         table={table}
         searchValue={searchValue}

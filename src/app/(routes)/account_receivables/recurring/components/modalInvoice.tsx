@@ -66,8 +66,8 @@ const InvoiceModal: FC<IInvoiceModal> = ({open,onClose}) => {
                   </div>
                   <div className="mt-2 p-4">
                     <table className="w-full table-auto border-collapse">
-                      <thead>
-                      <tr className="border-b">
+                      <thead className="bg-table-head">
+                      <tr className="border-b bg-table-head">
                         <th className="px-4 py-2 text-left">Description</th>
                         <th className="px-4 py-2 text-left">Rate</th>
                         <th className="px-4 py-2 text-left">Qty</th>

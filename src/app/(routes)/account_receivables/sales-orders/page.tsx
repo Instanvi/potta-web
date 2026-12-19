@@ -10,6 +10,16 @@ export default function Page() {
       createLabel="New Sales Order"
       createHref="/account_receivables/sales-orders/new"
       documentKind="sales_order"
+      summary={{
+        endpoint: '/sales-order/summary',
+        title: 'Sales orders overview',
+        cards: [
+          { key: 'total', label: 'Total orders', noun: 'orders' },
+          { key: 'open', label: 'Open', noun: 'open' },
+          { key: 'fulfilled', label: 'Fulfilled', noun: 'fulfilled', tone: 'success' },
+          { key: 'converted', label: 'Converted', noun: 'converted' },
+        ],
+      }}
       columns={[
         { key: 'customerId', label: 'Customer' },
         { key: 'status', label: 'Status' },
