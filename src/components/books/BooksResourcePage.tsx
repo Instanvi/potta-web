@@ -91,6 +91,8 @@ export type BooksResourcePageProps = {
   listParams?: Record<string, unknown>;
   /** Override CRUD client (e.g. projects mapped onto `/project`). */
   api?: BooksResourceClient;
+  /** Omit RootLayout/PageContainer wrapper when embedded inside a tabbed page. */
+  embedded?: boolean;
   /** Optional summary endpoint + card definitions for the top overview banner. */
   summary?: {
     endpoint: string;
@@ -115,6 +117,7 @@ export function BooksResourcePage({
   documentKind,
   listParams,
   api = booksApi,
+  embedded = false,
   summary,
 }: BooksResourcePageProps) {
   const newLabel = createLabel ?? `New ${title}`;
@@ -293,9 +296,8 @@ export function BooksResourcePage({
     void runAction(act);
   };
 
-  return (
-    <RootLayout>
-      <PageContainer className="flex flex-col gap-4">
+  const content = (
+    <div className="flex flex-col gap-4">
         {summary && (
           <EntityOverview
             title={summary.title ?? `${title} overview`}
@@ -569,7 +571,14 @@ export function BooksResourcePage({
             if (pendingAction) void runAction(pendingAction);
           }}
         />
-      </PageContainer>
+    </div>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <RootLayout>
+      <PageContainer>{content}</PageContainer>
     </RootLayout>
   );
 }
