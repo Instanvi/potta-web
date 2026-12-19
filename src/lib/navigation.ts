@@ -142,13 +142,6 @@ export const NAV_MODULES: NavModule[] = [
     matchPrefixes: ['/account_payables', '/vendors'],
     items: [
       {
-        title: 'Overview',
-        href: '/account_payables',
-        icon: ChartPieSlice,
-        appIcon: APP_ICONS.analytics,
-        exact: true,
-      },
-      {
         title: 'Expense transactions',
         href: '/account_payables/transactions',
         icon: ListBullets,

@@ -16,6 +16,15 @@ import { booksApi, extractBooksRows, rowId } from '@/lib/books-api';
 import axios from 'config/axios.config';
 import { cn } from '@/lib/utils';
 import { useBooksLabelMaps } from '@/hooks/use-books-label-maps';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '@/app/(routes)/_shared/EntityOverview';
+import {
+  type SummaryBucket,
+  useEntitySummary,
+} from '@/app/(routes)/_shared/useEntitySummary';
 
 export type HubTab = {
   id: string;
@@ -24,6 +33,16 @@ export type HubTab = {
   path: string;
   listMode?: 'filter' | 'get';
   columns: { key: string; label: string; type?: string }[];
+  summary?: {
+    endpoint: string;
+    title: string;
+    cards: Array<{
+      key: string;
+      label: string;
+      noun?: string;
+      tone?: 'default' | 'success' | 'destructive';
+    }>;
+  };
 };
 
 export function BooksTransactionsHub({
@@ -41,6 +60,11 @@ export function BooksTransactionsHub({
   const { table, onTableChange } = useDataTableHandle<Record<string, unknown>>();
 
   const active = tabs.find((t) => t.id === tab) ?? tabs[0];
+  const period = useOverviewPeriod('all');
+  const summaryQuery = useEntitySummary<Record<string, SummaryBucket>>(
+    active?.summary?.endpoint ?? '',
+    active?.summary ? period.range : undefined,
+  );
 
   const load = useCallback(async () => {
     if (!active) return;
@@ -98,12 +122,31 @@ export function BooksTransactionsHub({
 
   return (
     <RootLayout>
-      <PageContainer>
+      <PageContainer className="flex flex-col gap-4">
         <Tabs
           tabs={tabs.map((t) => ({ id: t.id, label: t.label }))}
           value={tab}
           onChange={setTab}
         />
+        {active?.summary && (
+          <EntityOverview
+            title={active.summary.title}
+            variant="banner"
+            period={period}
+            isLoading={summaryQuery.isLoading}
+            columns={active.summary.cards.length <= 2 ? 2 : active.summary.cards.length === 3 ? 3 : 4}
+            stats={active.summary.cards.map((card) => {
+              const bucket = summaryQuery.data?.[card.key];
+              const count = bucket?.count ?? 0;
+              return {
+                label: card.label,
+                value: formatXaf(bucket?.amount),
+                hint: card.noun ? `${count} ${card.noun}` : `${count}`,
+                tone: card.tone,
+              };
+            })}
+          />
+        )}
         <ListToolbar
           actions={
             <>

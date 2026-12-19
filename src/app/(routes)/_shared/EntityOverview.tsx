@@ -132,31 +132,60 @@ export function EntityOverview({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3',
-        variant === 'banner' &&
-          'rounded-[2px] border border-black/[0.06] bg-brand-subtle/60 p-4 md:p-5',
+        'flex flex-col gap-4',
+        variant === 'banner' && 'rounded-[2px] bg-[#E8F3FF] px-6 py-5',
         className,
       )}
     >
       {(title || periodBar) && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {title ? (
-            <h2 className="text-sm font-medium text-foreground">{title}</h2>
-          ) : (
-            <span />
-          )}
+        <div className="flex flex-col gap-3">
+          {title && <h2 className="text-base font-medium text-foreground">{title}</h2>}
           {periodBar}
         </div>
       )}
 
       {isLoading ? (
-        <div className={cn('grid gap-3', gridClass)} aria-busy="true">
-          {Array.from({ length: colCount }).map((_, i) => (
-            <Panel key={i} className="p-4">
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="mt-3 h-7 w-32" />
-              <Skeleton className="mt-2 h-3 w-16" />
-            </Panel>
+        <div className={cn('grid gap-4', gridClass)} aria-busy="true">
+          {Array.from({ length: colCount }).map((_, i) =>
+            variant === 'banner' ? (
+              <div key={i} className="space-y-2 py-1">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-7 w-32" />
+              </div>
+            ) : (
+              <Panel key={i} className="p-4">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="mt-3 h-7 w-32" />
+                <Skeleton className="mt-2 h-3 w-16" />
+              </Panel>
+            ),
+          )}
+        </div>
+      ) : variant === 'banner' ? (
+        <div className={cn('grid gap-6 pt-1', gridClass)}>
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium text-foreground">{stat.label}</span>
+                {stat.hint !== undefined && stat.hint !== null && (
+                  <span className="rounded-full bg-[#d1fae5] px-2 py-0.5 text-[11px] font-medium text-[#0b5d1e]">
+                    {stat.hint}
+                  </span>
+                )}
+              </div>
+              <p
+                className={cn(
+                  'text-2xl font-semibold tabular-nums tracking-tight',
+                  stat.tone === 'destructive'
+                    ? 'text-destructive'
+                    : stat.tone === 'success'
+                      ? 'text-primary'
+                      : 'text-foreground',
+                )}
+              >
+                {stat.value}
+              </p>
+            </div>
           ))}
         </div>
       ) : (

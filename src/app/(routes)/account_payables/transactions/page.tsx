@@ -18,6 +18,16 @@ export default function Page() {
             { key: 'total', label: 'Total' },
             { key: 'dueDate', label: 'Due' },
           ],
+          summary: {
+            endpoint: '/bills/summary',
+            title: 'Bills overview',
+            cards: [
+              { key: 'paid', label: 'Paid', noun: 'paid', tone: 'success' },
+              { key: 'pendingApproval', label: 'Pending approval', noun: 'issued' },
+              { key: 'accepted', label: 'Accepted', noun: 'approved' },
+              { key: 'outstanding', label: 'Outstanding', noun: 'overdue', tone: 'destructive' },
+            ],
+          },
         },
         {
           id: 'expenses',
@@ -30,6 +40,16 @@ export default function Page() {
             { key: 'amount', label: 'Amount' },
             { key: 'status', label: 'Status' },
           ],
+          summary: {
+            endpoint: '/expense/transactions/summary',
+            title: 'Expenses overview',
+            cards: [
+              { key: 'total', label: 'Total expenses', noun: 'transactions' },
+              { key: 'posted', label: 'Posted', noun: 'posted', tone: 'success' },
+              { key: 'pending', label: 'Pending', noun: 'pending' },
+              { key: 'failed', label: 'Failed', noun: 'failed', tone: 'destructive' },
+            ],
+          },
         },
         {
           id: 'payments',
@@ -41,6 +61,15 @@ export default function Page() {
             { key: 'vendorId', label: 'Vendor' },
             { key: 'billId', label: 'Bill' },
           ],
+          summary: {
+            endpoint: '/ap-payments/summary',
+            title: 'AP payments overview',
+            cards: [
+              { key: 'total', label: 'Total paid', noun: 'payments' },
+              { key: 'applied', label: 'Applied to bills', noun: 'applied', tone: 'success' },
+              { key: 'unapplied', label: 'Unapplied', noun: 'unapplied' },
+            ],
+          },
         },
         {
           id: 'credits',
@@ -52,6 +81,16 @@ export default function Page() {
             { key: 'status', label: 'Status' },
             { key: 'issueDate', label: 'Issue date' },
           ],
+          summary: {
+            endpoint: '/supplier-credit/summary',
+            title: 'Supplier credits overview',
+            cards: [
+              { key: 'total', label: 'Total credits', noun: 'credits' },
+              { key: 'pending', label: 'Pending', noun: 'pending' },
+              { key: 'approved', label: 'Approved', noun: 'approved', tone: 'success' },
+              { key: 'applied', label: 'Applied', noun: 'applied' },
+            ],
+          },
         },
       ]}
     />
