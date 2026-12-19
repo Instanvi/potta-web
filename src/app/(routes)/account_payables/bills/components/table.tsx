@@ -33,6 +33,7 @@ import { useBills } from '../hooks';
 import { Bill, BillStatus } from '../utils/types';
 import { BillDetailPanel, BillPreviewPanel } from './BillDetailPanel';
 import BillStatusBadge from './BillStatusBadge';
+import PayBillModal from './PayBillModal';
 
 const statusOptions = [
   { label: 'All statuses', value: 'all' },
@@ -55,6 +56,7 @@ export function BillsTable() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [vendorId, setVendorId] = useState('');
+  const [toPay, setToPay] = useState<Bill | null>(null);
   const period = useOverviewPeriod('all');
   const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
     paid: SummaryBucket;
@@ -220,6 +222,33 @@ export function BillsTable() {
         cell: ({ row: { original } }) => (
           <BillStatusBadge status={original.status} />
         ),
+      },
+      {
+        id: 'actions',
+        enableHiding: false,
+        header: '',
+        cell: ({ row: { original } }) => {
+          const canPay =
+            original.status === 'APPROVED' || original.status === 'OVERDUE';
+          if (!canPay) return null;
+          return (
+            <div
+              className="flex justify-end"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Can resource="Bill" action="pay">
+                <button
+                  type="button"
+                  onClick={() => setToPay(original)}
+                  className="inline-flex items-center gap-1 rounded-[2px] border border-primary/30 bg-brand-subtle px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <i className="ri-bank-card-line" />
+                  Pay
+                </button>
+              </Can>
+            </div>
+          );
+        },
       },
     ],
     []
@@ -418,6 +447,7 @@ export function BillsTable() {
           totalRows={data?.meta?.total}
         />
       )}
+      <PayBillModal bill={toPay} onClose={() => setToPay(null)} />
     </div>
   );
 }

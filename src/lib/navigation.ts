@@ -148,7 +148,6 @@ export const NAV_MODULES: NavModule[] = [
         appIcon: APP_ICONS.transactions,
       },
       { title: 'Bills', href: '/account_payables/bills', icon: Invoice, appIcon: APP_ICONS.bills },
-      { title: 'Bill payments', href: '/account_payables/payments', icon: Wallet },
       { title: 'Expenses', href: '/account_payables/expenses', icon: Receipt },
       { title: 'Supplier credits', href: '/account_payables/credits', icon: Tray },
       {

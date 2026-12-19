@@ -52,26 +52,6 @@ export default function Page() {
           },
         },
         {
-          id: 'payments',
-          label: 'AP payments',
-          path: 'ap-payments',
-          columns: [
-            { key: 'paymentDate', label: 'Date' },
-            { key: 'amount', label: 'Amount' },
-            { key: 'vendorId', label: 'Vendor' },
-            { key: 'billId', label: 'Bill' },
-          ],
-          summary: {
-            endpoint: '/ap-payments/summary',
-            title: 'AP payments overview',
-            cards: [
-              { key: 'total', label: 'Total paid', noun: 'payments' },
-              { key: 'applied', label: 'Applied to bills', noun: 'applied', tone: 'success' },
-              { key: 'unapplied', label: 'Unapplied', noun: 'unapplied' },
-            ],
-          },
-        },
-        {
           id: 'credits',
           label: 'Credits',
           path: 'supplier-credit',
