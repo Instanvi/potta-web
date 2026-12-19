@@ -140,7 +140,7 @@ export function EntityOverview({
       className={cn(
         'flex flex-col gap-4',
         variant === 'banner' &&
-          '-mx-5 -mt-5 bg-[#E8F3FF] px-5 py-6 md:-mx-6 md:-mt-6 md:px-6',
+          '-mx-5 -mt-5 bg-[#E6F4FF] px-5 py-6 md:-mx-6 md:-mt-6 md:px-6',
         className,
       )}
     >

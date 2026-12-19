@@ -22,7 +22,7 @@ export const ListToolbar = ({
   actions?: ReactNode;
   className?: string;
 }) => (
-  <div className={cn('flex flex-col gap-3 md:flex-row md:items-center md:justify-between', className)}>
+  <div className={cn('flex w-full max-w-[1280px] flex-col gap-3 md:flex-row md:items-center md:justify-between', className)}>
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">{children}</div>
     {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">{actions}</div>}
   </div>

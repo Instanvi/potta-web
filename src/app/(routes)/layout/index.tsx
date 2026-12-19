@@ -1,8 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import ImprovedCustomNavbar from '../../../components/improved-custom-navbar';
 import Sidebars from '@potta/app/sidebar';
-import Navbar from './navbar';
 import { Suspense, useContext } from 'react';
 import { ContextData } from '../../../components/providers/DataProvider';
 import React from 'react';
@@ -34,13 +32,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
           <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${contentPad}`}>
             <div className="relative mx-0 flex min-h-0 min-w-0 flex-1 flex-col">
-              {useSidebar ? (
-                <Suspense fallback={null}>
-                  <Navbar />
-                </Suspense>
-              ) : (
-                <ImprovedCustomNavbar />
-              )}
               <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[var(--main-bg)]">{children}</main>
             </div>
           </div>

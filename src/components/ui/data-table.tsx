@@ -304,7 +304,7 @@ export function DataTable<TData>({
   const colCount = Math.max(resolvedColumns.length, 1);
 
   return (
-    <div className={cn('mt-4 flex flex-col gap-2', className)}>
+    <div className={cn('mt-4 flex w-full max-w-[1280px] flex-col gap-2', className)}>
       {showToolbar && (
         <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
           {toolbar}
