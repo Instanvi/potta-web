@@ -10,6 +10,16 @@ export default function Page() {
       createLabel="New Item Receipt"
       createHref="/inventory/receipts/new"
       documentKind="item_receipt"
+      summary={{
+        endpoint: '/item-receipt/summary',
+        title: 'Item receipts overview',
+        cards: [
+          { key: 'total', label: 'Total receipts', noun: 'receipts', countOnly: true },
+          { key: 'draft', label: 'Draft', noun: 'draft', countOnly: true },
+          { key: 'posted', label: 'Posted', noun: 'posted', tone: 'success', countOnly: true },
+          { key: 'void', label: 'Void', noun: 'void', countOnly: true },
+        ],
+      }}
       columns={[
         { key: 'purchaseOrderId', label: 'PO' },
         { key: 'vendorId', label: 'Vendor' },

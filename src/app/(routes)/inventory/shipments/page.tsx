@@ -10,6 +10,16 @@ export default function Page() {
       createLabel="New Shipment"
       createHref="/inventory/shipments/new"
       documentKind="shipment"
+      summary={{
+        endpoint: '/shipment/summary',
+        title: 'Shipments overview',
+        cards: [
+          { key: 'total', label: 'Total shipments', noun: 'shipments', countOnly: true },
+          { key: 'packed', label: 'Packed', noun: 'packed', countOnly: true },
+          { key: 'shipped', label: 'Shipped', noun: 'shipped', countOnly: true },
+          { key: 'delivered', label: 'Delivered', noun: 'delivered', tone: 'success', countOnly: true },
+        ],
+      }}
       columns={[
         { key: 'shipDate', label: 'Ship date' },
         { key: 'status', label: 'Status' },

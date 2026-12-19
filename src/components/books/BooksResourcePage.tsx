@@ -102,6 +102,7 @@ export type BooksResourcePageProps = {
       label: string;
       noun?: string;
       tone?: 'default' | 'success' | 'destructive';
+      countOnly?: boolean;
     }>;
   };
 };
@@ -310,7 +311,7 @@ export function BooksResourcePage({
               const count = bucket?.count ?? 0;
               return {
                 label: card.label,
-                value: formatXaf(bucket?.amount),
+                value: card.countOnly ? count : formatXaf(bucket?.amount),
                 hint: card.noun ? `${count} ${card.noun}` : `${count}`,
                 tone: card.tone,
               };

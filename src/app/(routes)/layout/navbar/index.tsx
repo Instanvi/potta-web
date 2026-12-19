@@ -9,6 +9,11 @@ import { getActiveModule, getActiveNavItem } from '@/lib/navigation';
 
 const TITLE_OVERRIDES: { path: string; title: string }[] = [
   { path: '/home', title: 'Dashboard' },
+  { path: '/inventory/overview', title: 'Trade Overview' },
+  { path: '/account_receivables', title: 'Receivables Overview' },
+  { path: '/account_receivables/transactions', title: 'Sales Transactions' },
+  { path: '/account_payables/transactions', title: 'Expense Transactions' },
+  { path: '/pos/sales', title: 'Sales' },
   { path: '/pos/sales/new', title: 'New Sale' },
   { path: '/account_receivables/invoice/new', title: 'New Invoice' },
   { path: '/account_receivables/recurring/new', title: 'New Recurring Invoice' },

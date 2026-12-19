@@ -261,6 +261,8 @@ const TableComponents = () => {
   return (
     <div className="flex flex-col gap-4">
       <EntityOverview
+        title="Vendors overview"
+        variant="banner"
         columns={2}
         isLoading={summaryLoading}
         stats={[
