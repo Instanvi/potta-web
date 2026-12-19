@@ -35,30 +35,7 @@ function getHeading(pathname: string, search: string): { title: string; section?
   return item ? { title: item.title, section: navModule.title } : { title: navModule.title };
 }
 
-/** Top bar: page title (with its module beside it) on the left, location and notifications on the right. */
+/** Top bar intentionally hidden so page content and overview banners sit flush at the top. */
 export default function Navbar() {
-  const pathname = usePathname();
-  const search = useSearchParams().toString();
-  const context = useContext(ContextData);
-
-  if (context?.layoutMode !== 'sidebar') return null;
-  const heading = getHeading(pathname, search);
-
-  return (
-    <nav className="sticky top-0 z-20 w-full border-b border-[#EEEEEE] bg-white font-sans">
-      <div className="flex h-16 items-center justify-between px-3 md:px-4">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h1 className="truncate text-xl font-medium text-foreground first-letter:uppercase">{heading.title}</h1>
-          {heading.section && (
-            <span className="hidden truncate text-sm text-muted-foreground sm:inline">{heading.section}</span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <LocationSwitcher />
-          <NotificationBell />
-        </div>
-      </div>
-    </nav>
-  );
+  return null;
 }

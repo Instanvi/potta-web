@@ -115,7 +115,13 @@ export function EntityOverview({
         valueType="string"
         placeholder="Custom"
         clearable
-        className="w-auto min-w-[200px]"
+        className="w-auto"
+        triggerClassName={cn(
+          'h-auto w-auto rounded-full border px-3 py-1 text-xs font-medium shadow-none',
+          period.preset === 'custom'
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'border-black/[0.08] bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground',
+        )}
         value={period.preset === 'custom' ? period.customRange : {}}
         onChange={(next) => {
           period.setCustomRange(next);
@@ -133,7 +139,8 @@ export function EntityOverview({
     <div
       className={cn(
         'flex flex-col gap-4',
-        variant === 'banner' && 'rounded-[2px] bg-[#E8F3FF] px-6 py-5',
+        variant === 'banner' &&
+          '-mx-5 -mt-5 bg-[#E8F3FF] px-5 py-6 md:-mx-6 md:-mt-6 md:px-6',
         className,
       )}
     >

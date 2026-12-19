@@ -64,6 +64,7 @@ interface BaseDatePickerProps {
   fromYear?: number;
   toYear?: number;
   className?: string;
+  triggerClassName?: string;
   id?: string;
   name?: string;
   align?: 'start' | 'center' | 'end';
@@ -91,6 +92,7 @@ export function DatePicker(props: DatePickerProps) {
     fromYear = CURRENT_YEAR - 100,
     toYear = CURRENT_YEAR + 10,
     className,
+    triggerClassName,
     id,
     name,
     align = 'start',
@@ -227,6 +229,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     fromYear = CURRENT_YEAR - 20,
     toYear = CURRENT_YEAR + 5,
     className,
+    triggerClassName,
     id,
     align = 'start',
     presets = true,
@@ -267,7 +270,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       <FieldLabel label={label} required={required} htmlFor={id} />
       <Popover open={open} onOpenChange={(o) => !disabled && setOpen(o)}>
         <PopoverTrigger asChild>
-          <button id={id} type="button" disabled={disabled} className={triggerClass(!!from, error, disabled)}>
+          <button id={id} type="button" disabled={disabled} className={cn(triggerClass(!!from, error, disabled), triggerClassName)}>
             <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate">{text}</span>
             {clearable && from && !disabled && (
