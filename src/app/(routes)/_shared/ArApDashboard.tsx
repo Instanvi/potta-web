@@ -1,15 +1,13 @@
 'use client';
-import { useState } from 'react';
 import Link from 'next/link';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { DateRangePicker } from '@potta/components/ui/date-picker';
 import { useDashboardSummary } from '../account_payables/hooks';
 import { DashboardSide } from '../account_payables/utils/types';
 import { formatCompact, formatMoney } from '../account_payables/utils/format';
-import { formatDate, startOfMonth, today } from './format';
-import { EmptyState, ErrorState, Panel, StatCard, StatusBadge } from './states';
+import { formatDate } from './format';
+import { EmptyState, ErrorState, Panel, StatusBadge } from './states';
+import { EntityOverview, useOverviewPeriod } from './EntityOverview';
 import { Skeleton } from '@potta/components/ui/loaders';
-import { Button } from '@/components/shadcn/button';
 
 const COPY: Record<DashboardSide, { party: string; docs: string; listHref: string; topTitle: string }> = {
   ar: { party: 'Customer', docs: 'invoices', listHref: '/account_receivables/invoice', topTitle: 'Top customers owing' },
@@ -35,7 +33,8 @@ const statusTone = (status: string) => {
 /** Receivables / payables overview from GET /accounting/dashboard/{ar|ap}. */
 const ArApDashboard = ({ side }: { side: DashboardSide }) => {
   const copy = COPY[side];
-  const [range, setRange] = useState<{ from?: string; to?: string }>({ from: startOfMonth(), to: today() });
+  const period = useOverviewPeriod('month');
+  const range = period.range;
   const invalid = !!range.from && !!range.to && range.from > range.to;
   const { data, isLoading, error, refetch } = useDashboardSummary(side, invalid ? {} : range);
 
@@ -56,34 +55,40 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end gap-3">
-        <DateRangePicker label="Paid in period" className="w-72" value={range} onChange={setRange} />
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-10 shrink-0"
-          onClick={() => void refetch()}
-          disabled={isLoading}
-          aria-label="Refresh dashboard"
-          title="Refresh"
-        >
-          <i className={`ri-refresh-line text-base ${isLoading ? 'animate-spin' : ''}`} />
-        </Button>
-      </div>
+      <EntityOverview
+        title={side === 'ar' ? 'Receivables overview' : 'Payables overview'}
+        variant="banner"
+        period={period}
+        isLoading={isLoading}
+        stats={[
+          {
+            label: `Open ${copy.docs}`,
+            value: formatMoney(totals?.open ?? 0),
+            hint: `${totals?.openCount ?? 0} open`,
+          },
+          {
+            label: 'Overdue',
+            value: formatMoney(totals?.overdue ?? 0),
+            hint: `${totals?.overdueCount ?? 0} past due`,
+            tone: (totals?.overdue ?? 0) > 0 ? 'destructive' : 'default',
+          },
+          {
+            label: 'Paid in period',
+            value: formatMoney(totals?.paidInPeriod ?? 0),
+            hint: `${totals?.paidCountInPeriod ?? 0} paid`,
+            tone: 'success',
+          },
+          {
+            label: 'Drafts',
+            value: totals?.draftCount ?? 0,
+            hint: `${totals?.draftCount ?? 0} not issued`,
+          },
+        ]}
+      />
       {invalid ? (
         <p className="text-sm text-destructive">The start date must be before the end date.</p>
       ) : isLoading ? (
-        <div className="flex flex-col gap-5" aria-busy="true">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Panel key={i} className="p-4">
-                <Skeleton className="h-3 w-20" />
-                <Skeleton className="mt-3 h-8 w-28" />
-                <Skeleton className="mt-2 h-3 w-16" />
-              </Panel>
-            ))}
-          </div>
+        <div className="flex w-full max-w-[1280px] flex-col gap-5" aria-busy="true">
           <div className="grid gap-4 lg:grid-cols-3">
             <Panel className="p-4 lg:col-span-2">
               <Skeleton className="mb-3 h-4 w-16" />
@@ -115,32 +120,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
           description="Receivables data did not load in the expected shape. Try refreshing."
         />
       ) : (
-        <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard
-              label={`Open ${copy.docs}`}
-              value={formatMoney(totals.open)}
-              hint={`${totals.openCount ?? 0} open`}
-            />
-            <StatCard
-              label="Overdue"
-              value={formatMoney(totals.overdue)}
-              hint={`${totals.overdueCount ?? 0} past due`}
-              tone={totals.overdue > 0 ? 'destructive' : 'default'}
-            />
-            <StatCard
-              label="Paid in period"
-              value={formatMoney(totals.paidInPeriod)}
-              hint={`${totals.paidCountInPeriod ?? 0} paid`}
-              tone="success"
-            />
-            <StatCard
-              label="Drafts"
-              value={totals.draftCount ?? 0}
-              hint={`${copy.docs} not issued yet`}
-            />
-          </div>
-
+        <div className="flex w-full max-w-[1280px] flex-col gap-5">
           <div className="grid gap-4 lg:grid-cols-3">
             <Panel className="p-4 lg:col-span-2">
               <div className="mb-3 flex items-baseline justify-between">
@@ -219,7 +199,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
               </table>
             )}
           </Panel>
-        </>
+        </div>
       )}
     </div>
   );
