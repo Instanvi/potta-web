@@ -138,15 +138,15 @@ export function EntityOverview({
   return (
     <div
       className={cn(
-        'flex flex-col gap-4',
+        'flex flex-col gap-5',
         variant === 'banner' &&
-          '-mx-5 -mt-5 bg-[#E6F4FF] px-5 py-6 md:-mx-6 md:-mt-6 md:px-6',
+          '-mx-5 -mt-5 min-h-[220px] justify-between bg-[#E6F4FF] px-6 py-8 md:-mx-6 md:-mt-6 md:px-8 md:py-9',
         className,
       )}
     >
       {(title || periodBar) && (
-        <div className="flex flex-col gap-3">
-          {title && <h2 className="text-base font-medium text-foreground">{title}</h2>}
+        <div className="flex flex-col gap-4">
+          {title && <h2 className="text-lg font-medium text-foreground">{title}</h2>}
           {periodBar}
         </div>
       )}
@@ -169,7 +169,7 @@ export function EntityOverview({
           )}
         </div>
       ) : variant === 'banner' ? (
-        <div className={cn('grid gap-6 pt-1', gridClass)}>
+        <div className={cn('grid gap-6 pt-3', gridClass)}>
           {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
