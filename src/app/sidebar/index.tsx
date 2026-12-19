@@ -216,6 +216,7 @@ const Sidebars = () => {
   const homeModule = modules.find((m) => m.id === 'dashboards');
   const top = modules.filter((m) => m.placement !== 'bottom' && m.id !== 'dashboards');
   const bottom = modules.filter((m) => m.placement === 'bottom');
+  const showPanel = !collapsed && !!active && active.id !== 'dashboards';
 
   return (
     <aside
@@ -223,7 +224,7 @@ const Sidebars = () => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div className="flex w-14 shrink-0 flex-col items-center gap-2 py-3">
+      <div className="flex w-14 shrink-0 flex-col items-center gap-2 bg-[#F9F9F9] py-3">
         {homeModule ? (
           <button
             type="button"
@@ -294,9 +295,9 @@ const Sidebars = () => {
         </div>
       </div>
 
-      {!collapsed && active && (
+      {showPanel && (
         <div
-          className="flex min-w-0 flex-col border-l border-black/[0.06]"
+          className="flex min-w-0 flex-col border-l border-black/[0.06] bg-white"
           style={{ width: SIDEBAR_PANEL_WIDTH }}
         >
           <div className="shrink-0 border-b border-black/[0.06] px-3 py-4">

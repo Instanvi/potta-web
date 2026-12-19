@@ -22,6 +22,12 @@ import { ListActionsMenu, ListActionItem } from '@/components/list-actions-menu'
 import { useServerPagination } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { ErrorState, ListToolbar, StatusBadge } from '../../../_shared/states';
+import {
+  EntityOverview,
+  formatXaf,
+  useOverviewPeriod,
+} from '../../../_shared/EntityOverview';
+import { useEntitySummary } from '../../../_shared/useEntitySummary';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { exportRows } from '@/lib/export-file';
 import { sendPartyDocument } from '@/lib/document-send';
@@ -119,6 +125,22 @@ const SaleTable = () => {
   const [userFilter, setUserFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
   const [sortBy, setSortBy] = useState('createdAt:DESC');
+  const period = useOverviewPeriod('all');
+  const summarySaleDateBtw =
+    period.range.from && period.range.to
+      ? `$btw:${new Date(`${period.range.from}T00:00:00`).toISOString()},${new Date(`${period.range.to}T23:59:59.999`).toISOString()}`
+      : undefined;
+  const { data: summary, isLoading: summaryLoading } = useEntitySummary<{
+    salesCount: number;
+    totalAmount: number;
+    taxAmount: number;
+    discountAmount: number;
+    averageAmount: number;
+    byPaymentMethod: Array<{ paymentMethod: string; count: number; totalAmount: number }>;
+  }>('/sales-receipt/summary', undefined, { 'filter.saleDate': summarySaleDateBtw });
+  const cashTotal =
+    summary?.byPaymentMethod?.find((m) => m.paymentMethod?.toUpperCase() === 'CASH')
+      ?.totalAmount ?? 0;
   const search = useDebouncedValue(searchValue.trim(), 300);
 
   const { page, limit, tableProps } = useServerPagination({
@@ -439,6 +461,35 @@ const SaleTable = () => {
 
   return (
     <div className="flex flex-col gap-4">
+      <EntityOverview
+        title="Sales overview"
+        variant="banner"
+        period={period}
+        isLoading={summaryLoading}
+        stats={[
+          {
+            label: 'Gross sales',
+            value: formatXaf(summary?.totalAmount),
+            hint: `${summary?.salesCount ?? 0} receipts`,
+            tone: 'success',
+          },
+          {
+            label: 'Cash',
+            value: formatXaf(cashTotal),
+            hint: 'Cash receipts',
+          },
+          {
+            label: 'Average sale',
+            value: formatXaf(summary?.averageAmount),
+            hint: 'Per receipt',
+          },
+          {
+            label: 'Tax collected',
+            value: formatXaf(summary?.taxAmount),
+            hint: `Discount ${formatXaf(summary?.discountAmount)}`,
+          },
+        ]}
+      />
       <ListToolbar
         className="items-center"
         actions={

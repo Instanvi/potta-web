@@ -1,4 +1,5 @@
 'use client';
+import { usePathname } from 'next/navigation';
 import ImprovedCustomNavbar from '../../../components/improved-custom-navbar';
 import Sidebars from '@potta/app/sidebar';
 import Navbar from './navbar';
@@ -7,9 +8,11 @@ import { ContextData } from '../../../components/providers/DataProvider';
 import React from 'react';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const context = useContext(ContextData);
   const useSidebar = context?.layoutMode === 'sidebar';
-  const railOnly = !!context?.toggle;
+  const isDashboard = pathname === '/home' || pathname.startsWith('/dashboards');
+  const railOnly = !!context?.toggle || isDashboard;
   // Rail is 56px; rail plus the links panel is 264px.
   const contentPad = useSidebar
     ? railOnly
