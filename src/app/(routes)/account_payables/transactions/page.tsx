@@ -25,7 +25,7 @@ export default function Page() {
               { key: 'paid', label: 'Paid', noun: 'paid', tone: 'success' },
               { key: 'pendingApproval', label: 'Pending approval', noun: 'issued' },
               { key: 'accepted', label: 'Accepted', noun: 'approved' },
-              { key: 'outstanding', label: 'Outstanding', noun: 'overdue', tone: 'destructive' },
+              { key: 'outstanding', label: 'Outstanding', noun: 'unpaid', tone: 'destructive' },
             ],
           },
         },

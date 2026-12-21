@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useDashboardSummary } from '../account_payables/hooks';
 import { DashboardSide } from '../account_payables/utils/types';
-import { formatCompact, formatMoney } from '../account_payables/utils/format';
+import { formatCompact } from '../account_payables/utils/format';
+import { formatXaf } from './EntityOverview';
 import { formatDate } from './format';
 import { EmptyState, ErrorState, Panel, StatusBadge } from './states';
 import { EntityOverview, useOverviewPeriod } from './EntityOverview';
@@ -63,18 +64,18 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
         stats={[
           {
             label: `Open ${copy.docs}`,
-            value: formatMoney(totals?.open ?? 0),
+            value: formatXaf(totals?.open ?? 0),
             hint: `${totals?.openCount ?? 0} open`,
           },
           {
             label: 'Overdue',
-            value: formatMoney(totals?.overdue ?? 0),
+            value: formatXaf(totals?.overdue ?? 0),
             hint: `${totals?.overdueCount ?? 0} past due`,
             tone: (totals?.overdue ?? 0) > 0 ? 'destructive' : 'default',
           },
           {
             label: 'Paid in period',
-            value: formatMoney(totals?.paidInPeriod ?? 0),
+            value: formatXaf(totals?.paidInPeriod ?? 0),
             hint: `${totals?.paidCountInPeriod ?? 0} paid`,
             tone: 'success',
           },
@@ -125,7 +126,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
             <Panel className="p-4 lg:col-span-2">
               <div className="mb-3 flex items-baseline justify-between">
                 <p className="text-sm font-medium">Aging</p>
-                <p className="text-xs text-muted-foreground">Outstanding {formatMoney(totalOutstanding)}</p>
+                <p className="text-xs text-muted-foreground">Outstanding {formatXaf(totalOutstanding)}</p>
               </div>
               {totalOutstanding === 0 ? (
                 <p className="py-16 text-center text-sm text-muted-foreground">Nothing outstanding.</p>
@@ -136,7 +137,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                       <YAxis tickFormatter={(v) => formatCompact(Number(v))} tick={{ fontSize: 12 }} width={48} />
-                      <Tooltip formatter={(v) => formatMoney(Number(v))} />
+                      <Tooltip formatter={(v) => formatXaf(Number(v))} />
                       <Bar dataKey="amount" name="Amount" fill="#005D1F" />
                     </BarChart>
                   </ResponsiveContainer>
@@ -153,7 +154,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                   {top.map((t) => (
                     <li key={t.referenceId} className="flex justify-between gap-3 py-2 text-sm">
                       <span className="truncate">{t.name}</span>
-                      <span className="tabular-nums">{formatMoney(t.balance)}</span>
+                      <span className="tabular-nums">{formatXaf(t.balance)}</span>
                     </li>
                   ))}
                 </ul>
@@ -192,7 +193,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
                       <td className="px-4 py-2">
                         <StatusBadge tone={statusTone(r.status)}>{r.status}</StatusBadge>
                       </td>
-                      <td className="px-4 py-2 text-right tabular-nums">{formatMoney(r.total, r.currency)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{formatXaf(r.total)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -404,7 +404,7 @@ export function BillsTable() {
           {
             label: 'Outstanding',
             value: formatXaf(summary?.outstanding?.amount),
-            hint: `${summary?.outstanding?.count ?? 0} overdue`,
+            hint: `${summary?.outstanding?.count ?? 0} unpaid`,
             tone: (summary?.outstanding?.amount ?? 0) > 0 ? 'destructive' : 'default',
           },
         ]}

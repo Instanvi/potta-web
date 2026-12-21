@@ -1,6 +1,7 @@
 export const formatAmount = (value: unknown, currency?: string) => {
   const n = Number(value ?? 0);
-  const formatted = (Number.isFinite(n) ? n : 0).toLocaleString(undefined, {
+  // Fixed grouping so money in and money out stay the same in every locale.
+  const formatted = (Number.isFinite(n) ? n : 0).toLocaleString('en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   });

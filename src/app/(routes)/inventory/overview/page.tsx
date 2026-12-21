@@ -1,6 +1,7 @@
-import { redirect } from 'next/navigation';
+'use client';
 
-/** Trade Overview removed — land on products. */
+import { InventoryOverviewPage } from '@/components/books/InventoryOverviewPage';
+
 export default function Page() {
-  redirect('/inventory');
+  return <InventoryOverviewPage />;
 }
