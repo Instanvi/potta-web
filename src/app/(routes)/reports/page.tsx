@@ -12,12 +12,14 @@ import { useAuthContextStore } from '@/store/use-auth-context-store';
 import {
   DEFAULT_FAVOURITE_IDS,
   REPORT_CATEGORIES,
+  currentReportId,
   loadReportScope,
   saveReportScope,
   type ReportDef,
   type ReportScopeMode,
 } from '@/lib/reports-catalog';
 import { cn } from '@/lib/utils';
+import { ListSkeleton } from '@potta/components/ui/loaders';
 import { PanelCard, PanelCardContent, PanelCardHeader } from '@/components/ui/panel-card';
 import { Input } from '@/components/shadcn/input';
 import { Button } from '@/components/shadcn/button';
@@ -31,7 +33,8 @@ function loadFavourites(): string[] {
     const raw = localStorage.getItem(FAV_KEY);
     if (!raw) return [...DEFAULT_FAVOURITE_IDS];
     const parsed = JSON.parse(raw) as string[];
-    return Array.isArray(parsed) ? parsed : [...DEFAULT_FAVOURITE_IDS];
+    if (!Array.isArray(parsed)) return [...DEFAULT_FAVOURITE_IDS];
+    return [...new Set(parsed.map(currentReportId))];
   } catch {
     return [...DEFAULT_FAVOURITE_IDS];
   }
@@ -51,9 +54,6 @@ function ReportRow({
     <div className="group flex items-center gap-2 border-b border-neutral-50 py-2.5 last:border-b-0">
       <Link href={href} className="min-w-0 flex-1 text-sm text-foreground hover:text-primary">
         {report.title}
-        {!report.live ? (
-          <span className="ml-2 text-[10px] uppercase tracking-wide text-muted-foreground">Soon</span>
-        ) : null}
       </Link>
       <button
         type="button"
@@ -276,7 +276,7 @@ function ReportsHub() {
 export default function ReportsPage() {
   return (
     <RootLayout>
-      <Suspense fallback={<PageContainer><p className="text-sm text-muted-foreground">Loading reports…</p></PageContainer>}>
+      <Suspense fallback={<PageContainer><ListSkeleton rows={6} /></PageContainer>}>
         <Can
           resource="Ledger"
           action={['view-balance-sheet', 'view-income-statement', 'view-entries']}
