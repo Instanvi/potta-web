@@ -15,8 +15,9 @@ import ConfirmModal from '../../../_shared/ConfirmModal';
 import useApproveInvoice from '../_hooks/useApproveInvoice';
 import useGetOneInvoice from '../_hooks/useGetOneInvoice';
 import useSendInvoice from '../_hooks/useSendInvoice';
-import InvoicePdfPreview, { InvoicePreviewModel } from './InvoicePdfPreview';
+import InvoicePdfPreview, { InvoicePreviewModel, savedDiscount, savedLineTotal } from './InvoicePdfPreview';
 import EditInvoiceModal from './EditInvoiceModal';
+import type { SavedInvoice } from '../_utils/invoice-draft';
 import {
   formatOrgAddress,
   orgDisplayName,
@@ -86,7 +87,8 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
   const status = (invoice as { status?: string }).status || '';
   const statusUpper = status.toUpperCase();
   const isPosted = POSTED_INVOICE_STATUSES.includes(statusUpper);
-  const canEdit = !isPosted && Boolean(status);
+  // The list row has no products on its lines: wait for the full invoice.
+  const canEdit = !isPosted && Boolean(status) && Boolean(data);
   const canApprove = statusUpper === 'ISSUED';
   const canPay = PAYABLE_STATUSES.includes(statusUpper);
   const uuid = (invoice as { uuid?: string }).uuid || invoiceId;
@@ -209,7 +211,7 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
                   invoiceNumber={filename === 'INV-draft' ? undefined : filename}
                   issueDate={moment(invoice.issuedDate).format('MMM DD, YYYY')}
                   dueDate={moment(invoice.dueDate).format('MMM DD, YYYY')}
-                  currency={invoice.currency || 'USD'}
+                  currency={invoice.currency || 'XAF'}
                   paymentMethod={invoice.paymentMethod || undefined}
                   paymentReference={invoice.paymentReference || undefined}
                   paymentTerms={invoice.paymentTerms || undefined}
@@ -242,9 +244,10 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
                     quantity: Number(line.quantity || 0),
                     unitPrice: Number(line.unitPrice || 0),
                     taxRate: Number(line.taxRate || 0),
-                    lineTotal: Number(line.totalAmount || 0),
+                    lineTotal: savedLineTotal(line),
                   }))}
                   subtotal={subtotal}
+                  discount={savedDiscount(lines)}
                   tax={tax}
                   total={Number(invoice.invoiceTotal || subtotal + tax)}
                   draft={statusUpper === 'DRAFT'}
@@ -414,7 +417,7 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
       <EditInvoiceModal
         open={editOpen}
         setOpen={setEditOpen}
-        invoice={invoice as any}
+        invoice={(data as unknown as SavedInvoice) ?? null}
       />
       <ConfirmModal
         open={Boolean(confirmSend)}

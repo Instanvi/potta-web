@@ -56,7 +56,7 @@ const PdfView = ({
     computeCreditAmount(tableRows) || Number(contextData.creditAmount) || 0;
   const reason = contextData.reason || '';
 
-  const currency = contextData.currency || 'USD';
+  const currency = contextData.currency || 'XAF';
 
   const { data: customerData } = useGetOneCustomer(customerId || '');
   const customerDetails: Customer | null = customerData || null;

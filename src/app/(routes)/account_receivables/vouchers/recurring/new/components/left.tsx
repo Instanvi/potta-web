@@ -105,7 +105,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
   const [invoiceNumber, setInvoiceNumber] = useState(() =>
     generateDocumentNumber('VCH'),
   );
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('XAF');
   const [invoiceType, setInvioceType] = useState('Invoice');
   const [billingAddress, setBillingAddress] = useState('');
   const [shippingAddress, setShippingAddress] = useState('');

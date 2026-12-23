@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
   DocumentEditorSplit,
@@ -11,7 +12,7 @@ import {
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 
-export default function NewRecurringVoucherPage() {
+function NewRecurringVoucherPage() {
   const [showPreview, setShowPreview] = useState(false);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
   const togglePreview = () => setShowPreview((v) => !v);
@@ -37,5 +38,13 @@ export default function NewRecurringVoucherPage() {
         preview={<PdfView onRegisterDownload={registerDownload} />}
       />
     </DocumentWorkspace>
+  );
+}
+
+export default function RecurringVoucherDraftPage() {
+  return (
+    <DocumentDraft>
+      <NewRecurringVoucherPage />
+    </DocumentDraft>
   );
 }

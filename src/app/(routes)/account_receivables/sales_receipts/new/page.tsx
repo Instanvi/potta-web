@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
 
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import {
@@ -42,4 +43,10 @@ const NewSalesReciept = () => {
   );
 };
 
-export default NewSalesReciept;
+export default function NewSalesReceiptPage() {
+  return (
+    <DocumentDraft>
+      <NewSalesReciept />
+    </DocumentDraft>
+  );
+}

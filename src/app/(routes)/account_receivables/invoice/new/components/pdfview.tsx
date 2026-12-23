@@ -5,6 +5,7 @@ import {
   InvoicePdfDocument,
   type InvoicePdfProps,
 } from '@/components/documents/invoice-pdf-document';
+import { documentLineTotals, documentTotals } from '@/lib/document-totals';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import {
   formatOrgAddress,
@@ -24,6 +25,7 @@ interface TableItem {
   qty: number;
   price: number | string;
   tax: number | string;
+  discountRate?: number;
   productId: string;
   uuid: string;
   id: number;
@@ -85,21 +87,7 @@ const PdfView = ({
   const { data: customerData } = useGetOneCustomer(customerId || '');
   const customerDetails: Customer | null = customerData || null;
 
-  // Calculate totals
-  const subtotal = tableData.reduce((sum: number, item: TableItem) => {
-    const price = Number(item.price);
-    const qty = Number(item.qty);
-    return sum + price * qty;
-  }, 0);
-
-  const totalTax = tableData.reduce((sum: number, item: TableItem) => {
-    const price = Number(item.price);
-    const qty = Number(item.qty);
-    const tax = Number(item.tax);
-    return sum + (price * qty * tax) / 100;
-  }, 0);
-
-  const total = subtotal + totalTax;
+  const { subtotal, discount, tax: totalTax, total } = documentTotals(tableData);
 
   const paymentMethodLabel = formatPaymentMethod(
     typeof contextData.payment_method === 'string' ||
@@ -162,20 +150,16 @@ const PdfView = ({
           }
         : null,
       lines: tableData.map((item) => {
-        const price = Number(item.price) || 0;
-        const qty = Number(item.qty) || 0;
-        const taxPct = Number(item.tax) || 0;
-        const lineSub = price * qty;
-        const lineTax = (lineSub * taxPct) / 100;
         return {
           description: item.name || 'Item or service',
-          quantity: qty,
-          unitPrice: price,
-          taxRate: taxPct,
-          lineTotal: lineSub + lineTax,
+          quantity: Number(item.qty) || 0,
+          unitPrice: Number(item.price) || 0,
+          taxRate: Number(item.tax) || 0,
+          lineTotal: documentLineTotals(item).total,
         };
       }),
       subtotal,
+      discount,
       tax: totalTax,
       total,
       accent: invoiceColor,
@@ -204,6 +188,7 @@ const PdfView = ({
     paymentTerms,
     shippingAddress,
     subtotal,
+    discount,
     tableData,
     total,
     totalTax,

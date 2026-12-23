@@ -1,6 +1,6 @@
 'use client'; // For Next.js 13+ App Directory
 import SearchSelect from '@potta/components/search-select';
-import { useContext, useState, useEffect, useRef } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import DynamicTable from './newtableInvoice';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import useGetAllCustomers from '@potta/app/(routes)/customers/hooks/useGetAllCustomers';
@@ -97,16 +97,13 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void } = {}) => {
   const [selectedCustomer, setSelectedCustomer] = useState<Option | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState('0025');
   const [paymentReference, setPaymentReference] = useState(''); // Added payment reference state
-  const [currency, setCurrency] = useState('USD');
+  const [currency, setCurrency] = useState('XAF');
   const [note, setNote] = useState('');
   const [isAddCustomerDrawer, setIsAddCustomerDrawer] = useState(false);
 
   // Using the same error approach as in the invoice component
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [formSubmitted, setFormSubmitted] = useState(false);
-
-  // Use a ref to track if initial selection has been made
-  const initialSelectionMade = useRef(false);
 
   // Create customer options with proper typing
   const customerOptions: Option[] = customers.map((customer: Customer) => ({
@@ -116,37 +113,6 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void } = {}) => {
       `Customer ${customer.customerId || customer.uuid.slice(0, 8)}`,
     value: customer.uuid,
   }));
-
-  // Set default customer only once when data first loads
-  useEffect(() => {
-    if (
-      customers.length > 0 &&
-      !customerName &&
-      !initialSelectionMade.current &&
-      !selectedCustomer
-    ) {
-      const firstCustomer = customers[0];
-      const firstOption = {
-        label:
-          firstCustomer.firstName ||
-          firstCustomer.lastName ||
-          `Customer ${
-            firstCustomer.customerId || firstCustomer.uuid.slice(0, 8)
-          }`,
-        value: firstCustomer.uuid,
-      };
-
-      initialSelectionMade.current = true;
-      setCustomerName(firstCustomer.uuid);
-      setSelectedCustomer(firstOption);
-      // Update context data - update both customerName and customerId for consistency
-      context?.setData((prevData: any) => ({
-        ...prevData,
-        customerName: firstCustomer.uuid,
-        customerId: firstCustomer.uuid,
-      }));
-    }
-  }, [customers, customerName, context, selectedCustomer]);
 
   // Monitor table data changes to clear line items error
   useEffect(() => {
@@ -300,8 +266,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void } = {}) => {
     mutation.mutate(saleReceiptData, {
       onSuccess: () => {
         toast.success('Receipt created successfully');
-        // You can add navigation or other actions here after successful creation
-        // For example: router.push('/pos/sales');
+        router.push('/account_receivables/sales_receipts');
       },
       onError: (error: any) => {
         toast.error(

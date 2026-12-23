@@ -7,6 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import FileExtractDropzone from '@potta/components/FileExtractDropzone';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import { extractInvoiceFromFile } from './api/extractInvoice';
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
   DocumentEditorSplit,
@@ -92,4 +93,10 @@ const NewInvoice = () => (
   </Suspense>
 );
 
-export default NewInvoice;
+export default function NewInvoicePage() {
+  return (
+    <DocumentDraft>
+      <NewInvoice />
+    </DocumentDraft>
+  );
+}

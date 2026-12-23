@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Can } from '@/components/auth/can';
+import { FreshOnReturn } from '@potta/components/providers/FreshOnReturn';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
   DocumentEditorSplit,
@@ -10,7 +11,7 @@ import {
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import BillForm from './components/BillForm';
 
-export default function NewBillPage() {
+function NewBillForm() {
   const [showPreview, setShowPreview] = useState(false);
   const togglePreview = () => setShowPreview((v) => !v);
 
@@ -52,5 +53,13 @@ export default function NewBillPage() {
         />
       </Can>
     </DocumentWorkspace>
+  );
+}
+
+export default function NewBillPage() {
+  return (
+    <FreshOnReturn>
+      <NewBillForm />
+    </FreshOnReturn>
   );
 }

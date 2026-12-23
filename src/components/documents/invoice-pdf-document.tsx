@@ -45,6 +45,7 @@ export type InvoicePdfProps = {
   customer: InvoicePdfCustomer | null;
   lines: InvoicePdfLine[];
   subtotal: number;
+  discount?: number;
   tax: number;
   total: number;
   accent?: string;
@@ -75,6 +76,7 @@ export function InvoicePdfDocument({
   customer,
   lines,
   subtotal,
+  discount = 0,
   tax,
   total,
   accent = PDF_ACCENT,
@@ -152,6 +154,7 @@ export function InvoicePdfDocument({
             accent={accent}
             rows={[
               { label: 'Subtotal', amount: money(subtotal) },
+              ...(discount > 0 ? [{ label: 'Discount', amount: `-${money(discount)}` }] : []),
               { label: 'Tax', amount: money(tax) },
             ]}
             total={money(total)}

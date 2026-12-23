@@ -59,7 +59,10 @@ export const invoiceValidationSchema = yup
       const issueDate = new Date(value.issueDate);
       const dueDate = new Date(value.dueDate);
 
-      return dueDate >= issueDate;
+      return (
+        dueDate >= issueDate ||
+        this.createError({ path: 'dueDate', message: 'Due date cannot be before issue date' })
+      );
     },
   );
 
@@ -81,9 +84,9 @@ export const validateInvoiceForm = async (
     if (error instanceof yup.ValidationError) {
       const errors: Record<string, string> = {};
       error.inner.forEach((err) => {
-        if (err.path) {
-          errors[err.path] = err.message;
-        }
+        const line = err.path?.match(/^lineItems\[(\d+)\]/);
+        if (line) errors.lineItems ??= `Line ${Number(line[1]) + 1}: ${err.message}`;
+        else if (err.path) errors[err.path] = err.message;
       });
       return { isValid: false, data: null, errors };
     }

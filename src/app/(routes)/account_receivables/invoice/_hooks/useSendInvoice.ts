@@ -14,7 +14,7 @@ const useSendInvoice = () => {
     }) => invoiceApi.send(invoiceId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['get-all-invoicing'] });
-      queryClient.invalidateQueries({ queryKey: ['get-one-invoice'] });
+      queryClient.invalidateQueries({ queryKey: ['get-one-invoicing'] });
     },
   });
 };

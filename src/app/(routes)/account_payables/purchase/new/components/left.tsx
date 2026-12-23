@@ -1,7 +1,7 @@
 'use client'; // For Next.js 13+ App Directory
 import Input from '@potta/components/input';
 import SearchSelect from '@potta/components/search-select';
-import { useContext, useState, useEffect, useRef } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import DynamicTable from './newtableInvoice';
 import Button from '@potta/components/button';
 import { ContextData } from '@potta/components/providers/DataProvider';
@@ -93,43 +93,12 @@ const Left = () => {
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [formSubmitted, setFormSubmitted] = useState(false);
 
-  // Use a ref to track if initial selection has been made
-  const initialVendorSelectionMade = useRef(false);
-
   // Create vendor options
   const vendorOptions: Option[] = vendors.map((vendor: any) => ({
     label:
       vendor.name || `Vendor ${vendor.vendorId || vendor.uuid.slice(0, 8)}`,
     value: vendor.uuid,
   }));
-
-  // Set initial vendor selection when data loads
-  useEffect(() => {
-    if (
-      vendors.length > 0 &&
-      !initialVendorSelectionMade.current &&
-      !selectedVendor
-    ) {
-      const firstVendor = vendors[0];
-      const vendorOption = {
-        label:
-          firstVendor.name ||
-          `Vendor ${firstVendor.vendorId || firstVendor.uuid.slice(0, 8)}`,
-        value: firstVendor.uuid,
-      };
-      setSelectedVendor(vendorOption);
-      setVendorId(firstVendor.uuid);
-
-      // Update context with vendor information for PDF view
-      context?.setData((prevData: any) => ({
-        ...prevData,
-        vendorId: firstVendor.uuid,
-        vendorName: vendorOption.label,
-      }));
-
-      initialVendorSelectionMade.current = true;
-    }
-  }, [vendors, selectedVendor, context]);
 
   // Reset form when modal is closed
   useEffect(() => {

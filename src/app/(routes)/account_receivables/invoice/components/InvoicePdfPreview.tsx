@@ -4,6 +4,7 @@ import moment from 'moment';
 import { useMemo } from 'react';
 import { InvoicePdfDocument } from '@/components/documents/invoice-pdf-document';
 import { PdfPreview } from '@/components/documents/pdf-preview';
+import { documentLineTotals } from '@/lib/document-totals';
 import { useDocumentLetterhead } from '@/hooks/use-document-letterhead';
 import {
   formatOrgAddress,
@@ -56,6 +57,13 @@ const paymentMethodLabel = (method?: string | null) => {
   return method;
 };
 
+/** With tax, like the lines of a draft. The server keeps the amount before tax. */
+export const savedLineTotal = (line: InvoicePreviewLine) =>
+  documentLineTotals({ qty: line.quantity, price: line.unitPrice, tax: line.taxRate ?? 0, discountRate: line.discountRate }).total;
+
+export const savedDiscount = (lines: InvoicePreviewLine[]) =>
+  lines.reduce((sum, line) => sum + (Number(line.discountAmount) || 0), 0);
+
 /** Saved invoice preview uses the same react-pdf document as the editor. */
 export function InvoicePdfPreview({ invoice }: { invoice: InvoicePreviewModel }) {
   const { data: org } = useOrganizationProfile();
@@ -104,9 +112,10 @@ export function InvoicePdfPreview({ invoice }: { invoice: InvoicePreviewModel })
           quantity: Number(line.quantity) || 0,
           unitPrice: Number(line.unitPrice) || 0,
           taxRate: Number(line.taxRate) || 0,
-          lineTotal: Number(line.totalAmount) || 0,
+          lineTotal: savedLineTotal(line),
         }))}
         subtotal={subtotal}
+        discount={savedDiscount(lines)}
         tax={Number(invoice.taxAmount) || 0}
         total={Number(invoice.invoiceTotal) || subtotal}
         accent={prefs.accent}

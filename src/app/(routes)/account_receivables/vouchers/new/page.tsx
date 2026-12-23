@@ -15,6 +15,7 @@ import Scheduling from './components/scheduling';
 import Code from './components/code';
 import { useCreateVoucher } from '../_hooks/hooks';
 import { buildCreateVoucherPayload } from '../_utils/build-create-payload';
+import { FreshOnReturn } from '@potta/components/providers/FreshOnReturn';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
   DocumentFormCard,
@@ -119,7 +120,7 @@ const commonFields: Array<keyof FormData> = [
   'endDate',
 ];
 
-export default function NewVoucherPage() {
+function NewVoucherForm() {
   const router = useRouter();
   const [voucherType, setVoucherType] = useState<VoucherType>('ROYALTY_POINTS');
   const [step, setStep] = useState<StepId>('type');
@@ -467,5 +468,13 @@ export default function NewVoucherPage() {
         </form>
       </FormProvider>
     </DocumentWorkspace>
+  );
+}
+
+export default function NewVoucherPage() {
+  return (
+    <FreshOnReturn>
+      <NewVoucherForm />
+    </FreshOnReturn>
   );
 }

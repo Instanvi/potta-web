@@ -1,4 +1,5 @@
 'use client';
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import {
@@ -39,4 +40,10 @@ const NewPurchaseOrderPage = () => {
   );
 };
 
-export default NewPurchaseOrderPage;
+export default function PurchaseOrderDraftPage() {
+  return (
+    <DocumentDraft>
+      <NewPurchaseOrderPage />
+    </DocumentDraft>
+  );
+}

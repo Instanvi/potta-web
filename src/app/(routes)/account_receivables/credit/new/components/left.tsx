@@ -43,7 +43,7 @@ interface LeftProps {
   onOpenPreview?: () => void;
 }
 
-const DEFAULT_CURRENCY = 'USD';
+const DEFAULT_CURRENCY = 'XAF';
 
 /** Blank document state shared with the invoice/bill forms (they all use ContextData.data). */
 const freshDocumentState = () => ({ currency: DEFAULT_CURRENCY, table: [] });

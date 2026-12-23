@@ -97,7 +97,7 @@ const PdfView = ({
       title: 'Sales receipt',
       receiptNumber: receiptNumber ? String(receiptNumber) : undefined,
       saleDate: saleDateLabel,
-      currency: contextData.currency || 'USD',
+      currency: contextData.currency || 'XAF',
       paymentMethod: methodLabel || undefined,
       paymentReference: contextData.paymentReference || undefined,
       notes: contextData.note || undefined,

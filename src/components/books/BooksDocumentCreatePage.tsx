@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { FreshOnReturn } from '@potta/components/providers/FreshOnReturn';
 import DocumentWorkspace from '@/components/document-workspace';
 import {
   DocumentEditorSplit,
@@ -54,7 +55,7 @@ export type BooksDocumentCreatePageProps = {
   createLabel?: string;
 };
 
-export function BooksDocumentCreatePage({
+function CreatePage({
   resourcePath,
   title,
   closeHref,
@@ -355,6 +356,14 @@ export function BooksDocumentCreatePage({
         }
       />
     </DocumentWorkspace>
+  );
+}
+
+export function BooksDocumentCreatePage(props: BooksDocumentCreatePageProps) {
+  return (
+    <FreshOnReturn>
+      <CreatePage {...props} />
+    </FreshOnReturn>
   );
 }
 

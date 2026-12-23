@@ -32,9 +32,19 @@ export type DocumentLine = {
   variationId?: string;
   packagePriceId?: string;
   unitId?: string;
+  modifierIds?: string[];
+  discountRate?: number;
 };
 
 export const DEFAULT_LINE_TAX_RATE = 19.25;
+
+/** Options belong to one product: another choice on the line starts without them. */
+const NO_OPTIONS = {
+  variationId: undefined,
+  packagePriceId: undefined,
+  unitId: undefined,
+  modifierIds: undefined,
+} satisfies Partial<DocumentLine>;
 
 export const emptyDocumentLine = (taxRate = DEFAULT_LINE_TAX_RATE): DocumentLine => ({
   description: '',
@@ -48,7 +58,7 @@ function lineAmount(line: DocumentLine) {
   const qty = Number(line.quantity) || 0;
   const price = Number(line.unitPrice) || 0;
   const tax = Number(line.taxRate) || 0;
-  const discount = Number(line.discountAmount) || 0;
+  const discount = (Number(line.discountAmount) || 0) + (qty * price * (Number(line.discountRate) || 0)) / 100;
   const net = Math.max(0, qty * price - discount);
   return net + (net * tax) / 100;
 }
@@ -249,6 +259,7 @@ export function DocumentLinesEditor({
     const tracked = isStockTracked(detail);
     const stock = productStockOnHand(detail);
     setLine(index, {
+      ...NO_OPTIONS,
       productId: detail.uuid,
       description: detail.name,
       unitPrice: priced.unitPrice,
@@ -295,6 +306,7 @@ export function DocumentLinesEditor({
                       onPickProduct={(p) => void pickProduct(index, p)}
                       onPickCustom={(name) =>
                         setLine(index, {
+                          ...NO_OPTIONS,
                           productId: undefined,
                           description: name,
                         })

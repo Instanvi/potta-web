@@ -40,11 +40,8 @@ export const invoiceApi = {
   },
 
   update: async (invoice_id: string, data: unknown) => {
-    const body =
-      data && typeof data === 'object' && !Array.isArray(data)
-        ? sanitizeDocumentPayload(data as Record<string, unknown>)
-        : data;
-    const result = await axios.put(`/invoice/${invoice_id}`, body);
+    // Sent as it is: an empty note or address means the user removed it.
+    const result = await axios.put(`/invoice/${invoice_id}`, data);
     return result?.data;
   },
   delete: async (invoice_id: string) => {

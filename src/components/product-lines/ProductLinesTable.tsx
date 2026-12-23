@@ -2,6 +2,7 @@
 
 import { useContext, useMemo } from 'react';
 import { ContextData } from '@potta/components/providers/DataProvider';
+import { documentTotals } from '@/lib/document-totals';
 import {
   DocumentLine,
   DocumentLinesEditor,
@@ -27,6 +28,7 @@ type TableRow = {
   packagePriceId?: string | null;
   unitId?: string | null;
   modifierIds?: string[];
+  discountRate?: number;
   lineKey: string;
   isCustom?: boolean;
 };
@@ -41,6 +43,8 @@ function rowsToLines(rows: TableRow[]): DocumentLine[] {
     variationId: r.variationId || undefined,
     packagePriceId: r.packagePriceId || undefined,
     unitId: r.unitId || undefined,
+    modifierIds: r.modifierIds,
+    discountRate: r.discountRate,
   }));
 }
 
@@ -64,10 +68,11 @@ function linesToRows(lines: DocumentLine[], prev: TableRow[]): TableRow[] {
       qty: Number(line.quantity) || 0,
       price: Number(line.unitPrice) || 0,
       tax: Number(line.taxRate) || 0,
-      variationId: line.variationId ?? prevRow?.variationId ?? null,
-      packagePriceId: line.packagePriceId ?? prevRow?.packagePriceId ?? null,
-      unitId: line.unitId ?? prevRow?.unitId ?? null,
-      modifierIds: prevRow?.modifierIds,
+      variationId: line.variationId ?? null,
+      packagePriceId: line.packagePriceId ?? null,
+      unitId: line.unitId ?? null,
+      modifierIds: line.modifierIds,
+      discountRate: line.discountRate,
       lineKey,
       isCustom,
     };
@@ -82,7 +87,7 @@ export default function ProductLinesTable({
 } = {}) {
   const context = useContext(ContextData);
   const rows: TableRow[] = context?.data?.table || [];
-  const currency = context?.data?.currency || 'USD';
+  const currency = context?.data?.currency || 'XAF';
   const currencySymbol = getCurrencySymbol(currency);
 
   const lines = useMemo(() => rowsToLines(rows), [rows]);
@@ -95,8 +100,7 @@ export default function ProductLinesTable({
     }));
   };
 
-  const subtotal = rows.reduce((s, r) => s + r.qty * r.price, 0);
-  const taxAmount = rows.reduce((s, r) => s + (r.qty * r.price * r.tax) / 100, 0);
+  const { subtotal, discount, tax: taxAmount, total } = documentTotals(rows);
   const money = (n: number) =>
     new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
@@ -116,6 +120,14 @@ export default function ProductLinesTable({
               {currencySymbol} {money(subtotal)}
             </span>
           </div>
+          {discount > 0 ? (
+            <div className="flex justify-between text-muted-foreground">
+              <span>Discount</span>
+              <span className="tabular-nums text-foreground">
+                -{currencySymbol} {money(discount)}
+              </span>
+            </div>
+          ) : null}
           <div className="flex justify-between text-muted-foreground">
             <span>Tax</span>
             <span className="tabular-nums text-foreground">
@@ -125,7 +137,7 @@ export default function ProductLinesTable({
           <div className="flex justify-between border-t border-black/[0.08] pt-2 text-base font-medium text-foreground">
             <span>Total</span>
             <span className="tabular-nums">
-              {currencySymbol} {money(subtotal + taxAmount)}
+              {currencySymbol} {money(total)}
             </span>
           </div>
         </div>

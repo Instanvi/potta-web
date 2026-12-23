@@ -1,180 +1,69 @@
 'use client';
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import Slider from '@potta/components/slideover';
-import { ContextData } from '@potta/components/providers/DataProvider';
-import Left from '../new/components/left';
-import PdfView from '../new/components/pdfview';
-import FileExtractDropzone from '@potta/components/FileExtractDropzone';
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import {
   DocumentEditorSplit,
   DocumentPreviewToggle,
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
-import { toast } from 'sonner';
-
-interface LineItem {
-  uuid: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  totalAmount: number;
-  taxRate: number | null;
-  taxAmount: number | null;
-  discountRate: number | null;
-  discountAmount: number | null;
-  discountType: string;
-  discountCap: number;
-}
-
-interface Invoice {
-  uuid: string;
-  invoiceId: string;
-  invoiceNumber?: string | null;
-  code?: string;
-  issuedDate: string;
-  dueDate: string;
-  invoiceType: string;
-  invoiceTotal: number;
-  status: string;
-  notes: string;
-  currency: string;
-  taxRate: number | null;
-  taxAmount: number | null;
-  paymentMethod: string;
-  billingAddress: string;
-  shippingAddress: string | null;
-  paymentTerms: string | null;
-  paymentReference: string | null;
-  lineItems: LineItem[];
-  rfqId?: string | null;
-  spendRequestId?: string | null;
-  customer: {
-    firstName: string;
-    lastName: string;
-    email: string;
-    phone: string;
-  } | null;
-}
+import Left from '../new/components/left';
+import PdfView from '../new/components/pdfview';
+import { invoiceToDraft, type SavedInvoice } from '../_utils/invoice-draft';
 
 interface EditInvoiceModalProps {
   open: boolean;
   setOpen: (open: boolean) => void;
-  invoice: Invoice | null;
+  invoice: SavedInvoice | null;
 }
 
-const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({
-  open,
-  setOpen,
-  invoice,
-}) => {
+/** Starts from the saved invoice each time it is opened. */
+const EditInvoiceForm = ({ invoice, onClose }: { invoice: SavedInvoice; onClose: () => void }) => {
   const [showPreview, setShowPreview] = useState(false);
-  const [extracting, setExtracting] = useState(false);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
-  const context = useContext(ContextData);
-  const hasPopulatedContext = useRef(false);
+  // The panel stays on the invoice it was opened with, also when the list behind it refreshes.
+  const [original] = useState(invoice);
 
-  useEffect(() => {
-    if (open && invoice && context && !hasPopulatedContext.current) {
-      const invoiceData = {
-        invoiceType: invoice.invoiceType,
-        currency: invoice.currency,
-        issueDate: invoice.issuedDate,
-        dueDate: invoice.dueDate,
-        customerName: `${invoice.customer.firstName} ${invoice.customer.lastName}`,
-        invoiceNumber: invoice.invoiceNumber || invoice.invoiceId,
-        billingAddress: invoice.billingAddress,
-        shippingAddress: invoice.shippingAddress,
-        paymentMethod: invoice.paymentMethod,
-        paymentTerms: invoice.paymentTerms,
-        paymentReference: invoice.paymentReference,
-        taxRate: invoice.taxRate,
-        notes: invoice.notes,
-        table: invoice.lineItems.map((item, index) => ({
-          id: index + 1,
-          uuid: item.uuid,
-          name: item.description,
-          qty: item.quantity,
-          price: item.unitPrice,
-          tax: item.taxRate,
-          productId: item.uuid,
-        })),
-      };
+  return (
+    <DocumentDraft initial={invoiceToDraft(original)}>
+      <div className="flex h-full min-h-0 w-full flex-col">
+        <div className="flex shrink-0 items-center justify-end border-b border-black/[0.06] px-3 py-2">
+          <DocumentPreviewToggle open={showPreview} onToggle={() => setShowPreview((v) => !v)} />
+        </div>
+        <div className="min-h-0 flex-1">
+          <DocumentEditorSplit
+            open={showPreview}
+            onOpenChange={setShowPreview}
+            downloadTitle="Invoice"
+            onDownloadPdf={onDownloadPdf}
+            editor={
+              <Left
+                isEditMode
+                originalInvoice={original}
+                onSave={onClose}
+                onOpenPreview={() => setShowPreview(true)}
+              />
+            }
+            preview={<PdfView onRegisterDownload={registerDownload} />}
+          />
+        </div>
+      </div>
+    </DocumentDraft>
+  );
+};
 
-      context.setData((prev: any) => ({
-        ...prev,
-        ...invoiceData,
-      }));
-
-      hasPopulatedContext.current = true;
-    }
-  }, [open, invoice, context]);
-
-  useEffect(() => {
-    if (!open) {
-      hasPopulatedContext.current = false;
-      setShowPreview(false);
-    }
-  }, [open]);
-
-  const handleClose = () => {
-    setOpen(false);
-    setShowPreview(false);
-  };
-
-  const extractInvoiceData = async (file: File) => {
-    setExtracting(true);
-    try {
-      console.log('File extraction in edit mode:', file);
-      toast.success('File extracted successfully!');
-    } catch (err) {
-      console.error('Extraction error:', err);
-      toast.error('Failed to extract file');
-    } finally {
-      setExtracting(false);
-    }
-  };
-
+const EditInvoiceModal: React.FC<EditInvoiceModalProps> = ({ open, setOpen, invoice }) => {
   if (!invoice) return null;
-
   return (
     <Slider
       edit={true}
       wide
       noPanelScroll
-      title={`Edit Invoice - ${invoice.invoiceId}`}
+      title={`Edit invoice ${invoice.invoiceNumber || invoice.invoiceId}`}
       open={open}
       setOpen={setOpen}
     >
-      <div className="flex h-full min-h-0 w-full flex-col">
-        <div className="flex shrink-0 items-center justify-end border-b border-black/[0.06] px-3 py-2">
-          <DocumentPreviewToggle
-            open={showPreview}
-            onToggle={() => setShowPreview((v) => !v)}
-          />
-        </div>
-        <div className="min-h-0 flex-1">
-          <FileExtractDropzone
-            onExtract={extractInvoiceData}
-            extracting={extracting}
-          >
-            <DocumentEditorSplit
-              open={showPreview}
-              onOpenChange={setShowPreview}
-              downloadTitle="Invoice"
-              onDownloadPdf={onDownloadPdf}
-              editor={
-                <Left
-                  isEditMode={true}
-                  originalInvoice={invoice}
-                  onSave={handleClose}
-                  onOpenPreview={() => setShowPreview(true)}
-                />
-              }
-              preview={<PdfView onRegisterDownload={registerDownload} />}
-            />
-          </FileExtractDropzone>
-        </div>
-      </div>
+      {open ? <EditInvoiceForm invoice={invoice} onClose={() => setOpen(false)} /> : null}
     </Slider>
   );
 };

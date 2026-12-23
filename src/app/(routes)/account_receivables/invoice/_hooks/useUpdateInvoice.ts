@@ -5,10 +5,11 @@ const useUpdateInvoice = (invoice_id: string) => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['update-invoicing'],
-    mutationFn: (data) => invoiceApi.update(invoice_id, data),
+    mutationFn: (data: unknown) => invoiceApi.update(invoice_id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['get-all-invoicing'] });
       queryClient.invalidateQueries({ queryKey: ['get-all-invoicing-stats'] });
+      queryClient.invalidateQueries({ queryKey: ['get-one-invoicing', invoice_id] });
     },
   });
 };

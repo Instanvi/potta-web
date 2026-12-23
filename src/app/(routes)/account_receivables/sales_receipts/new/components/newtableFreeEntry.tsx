@@ -32,7 +32,7 @@ export default function NewTableFreeEntry() {
   const [errors, setErrors] = useState<ValidationError>({});
 
   // Get currency from context
-  const currency = context?.data?.currency || 'USD';
+  const currency = context?.data?.currency || 'XAF';
   const currencySymbol = getCurrencySymbol(currency);
 
   const handleQtyChange = (value: string) => {

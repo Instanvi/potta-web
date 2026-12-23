@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
 import FileExtractDropzone from '@potta/components/FileExtractDropzone';
+import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
   DocumentEditorSplit,
@@ -12,7 +13,7 @@ import {
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 
-export default function NewCreditNotePage() {
+function NewCreditNotePage() {
   const [showPreview, setShowPreview] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
@@ -46,5 +47,13 @@ export default function NewCreditNotePage() {
         />
       </FileExtractDropzone>
     </DocumentWorkspace>
+  );
+}
+
+export default function CreditNoteDraftPage() {
+  return (
+    <DocumentDraft>
+      <NewCreditNotePage />
+    </DocumentDraft>
   );
 }
