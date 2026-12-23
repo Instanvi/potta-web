@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function AccountPayablesRedirect() {
-  redirect('/account_payables/transactions');
+export default function Page() {
+  redirect('/account_payables/bills');
 }

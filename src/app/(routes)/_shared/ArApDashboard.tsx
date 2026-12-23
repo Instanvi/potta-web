@@ -89,7 +89,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
       {invalid ? (
         <p className="text-sm text-destructive">The start date must be before the end date.</p>
       ) : isLoading ? (
-        <div className="flex w-full max-w-[1280px] flex-col gap-5" aria-busy="true">
+        <div className="flex w-full flex-col gap-5" aria-busy="true">
           <div className="grid gap-4 lg:grid-cols-3">
             <Panel className="p-4 lg:col-span-2">
               <Skeleton className="mb-3 h-4 w-16" />
@@ -121,7 +121,7 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
           description="Receivables data did not load in the expected shape. Try refreshing."
         />
       ) : (
-        <div className="flex w-full max-w-[1280px] flex-col gap-5">
+        <div className="flex w-full flex-col gap-5">
           <div className="grid gap-4 lg:grid-cols-3">
             <Panel className="p-4 lg:col-span-2">
               <div className="mb-3 flex items-baseline justify-between">

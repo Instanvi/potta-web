@@ -41,6 +41,8 @@ import {
   type ListMeta,
 } from '@/hooks/use-server-pagination';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { LocationScopeSelect } from '@/components/shared/LocationScopeSelect';
+import type { ReportScopeMode } from '@/lib/reports-catalog';
 import { exportRows } from '@/lib/export-file';
 import { accountLabel, loadChartAccounts } from '@/lib/chart-accounts';
 import useGetAllCustomers from '@potta/app/(routes)/customers/hooks/useGetAllCustomers';
@@ -280,16 +282,17 @@ export default function TransactionsPage() {
   const [sheetKey, setSheetKey] = useState(0);
   const [search, setSearch] = useState('');
   const [range, setRange] = useState<DateRangeValue>({});
+  const [scope, setScope] = useState<ReportScopeMode>('branch');
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const from = range.from || undefined;
   const to = range.from ? range.to || range.from : undefined;
   const { page, limit, tableProps } = useServerPagination({
     pageSize: 20,
-    resetOn: [debouncedSearch, from, to],
+    resetOn: [debouncedSearch, from, to, scope],
   });
 
   const list = useQuery({
-    queryKey: ['recorded-transactions', page, limit, debouncedSearch, from, to],
+    queryKey: ['recorded-transactions', page, limit, debouncedSearch, from, to, scope],
     queryFn: async () => {
       const res = await axios.get<{ data: TxnRow[]; meta: ListMeta }>(
         '/accounting/transactions',
@@ -300,6 +303,7 @@ export default function TransactionsPage() {
             search: debouncedSearch || undefined,
             from,
             to,
+            scope: scope === 'organization' ? scope : undefined,
           },
         }
       );
@@ -439,6 +443,7 @@ export default function TransactionsPage() {
             value={range}
             onChange={setRange}
           />
+          <LocationScopeSelect value={scope} onChange={setScope} />
         </ListToolbar>
 
         {list.error ? (

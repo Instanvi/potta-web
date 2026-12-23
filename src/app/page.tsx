@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { NAV_MODULES } from '@/lib/navigation';
+import { visibleModules } from '@/lib/navigation';
 import { useCanOpenRoute } from '@/lib/use-can-open-route';
 import { useAuthContextStore } from '@/store/use-auth-context-store';
 
@@ -25,7 +25,7 @@ export default function RootRedirect() {
       router.replace('/home');
       return;
     }
-    const first = NAV_MODULES.flatMap((m) => m.items).find((item) => canOpen(item.href));
+    const first = visibleModules(canOpen)[0]?.items[0];
     router.replace(first?.href ?? '/pos');
   }, [permissionsReady, waited, canOpen, router]);
 

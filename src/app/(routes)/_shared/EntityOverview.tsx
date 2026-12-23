@@ -140,7 +140,7 @@ export function EntityOverview({
       className={cn(
         'flex flex-col gap-5',
         variant === 'banner' &&
-          '-mx-5 -mt-5 min-h-[220px] justify-between bg-[#E6F4FF] px-6 py-8 md:-mx-6 md:-mt-6 md:px-8 md:py-9',
+          '-mx-5 -mt-5 min-h-[280px] justify-between bg-[#E6F4FF] px-6 py-10 md:-mx-6 md:-mt-6 md:px-8 md:py-11',
         className,
       )}
     >
@@ -182,7 +182,7 @@ export function EntityOverview({
               </div>
               <p
                 className={cn(
-                  'text-2xl font-semibold tabular-nums tracking-tight',
+                  'text-xl font-semibold tabular-nums tracking-tight',
                   stat.tone === 'destructive'
                     ? 'text-destructive'
                     : stat.tone === 'success'

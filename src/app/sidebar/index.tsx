@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,6 +14,7 @@ import {
   User,
 } from '@phosphor-icons/react';
 import { ContextData } from '@potta/components/providers/DataProvider';
+import { LocationSwitcher } from '@/components/shell/location-switcher';
 import { AppIcon } from '@/components/app-icon';
 import { cn } from '@potta/lib/utils';
 
@@ -26,9 +27,9 @@ import {
   DropdownMenuTrigger,
 } from '@potta/components/shadcn/dropdown';
 import {
-  NAV_MODULES,
   getActiveModule,
   getActiveNavItem,
+  visibleModules,
   type NavModule,
 } from '@/lib/navigation';
 import { useCanOpenRoute } from '@/lib/use-can-open-route';
@@ -41,7 +42,7 @@ export const SIDEBAR_PANEL_WIDTH = 208;
 const PIN_STORAGE_KEY = 'potta.sidebar.panelPinned';
 
 /** Accounting pages (Accounts, Journals, ...) all start from the chart of accounts. */
-const isAccountingHref = (href: string) => href.split('?')[0] === '/accounting';
+const isAccountingHref = (href: string) => href === '/accounting';
 
 const RailButton = ({
   module,
@@ -102,7 +103,7 @@ const UserMenu = () => {
           <p className="truncate text-xs text-muted-foreground">{session?.user?.email ?? ''}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push('/settings')}>Settings</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push('/settings/document-appearance')}>Settings</DropdownMenuItem>
         <DropdownMenuItem className="text-destructive" onClick={() => void signOutWithAuthApi()}>
           <SignOut size={16} className="mr-2" /> Sign out
         </DropdownMenuItem>
@@ -113,8 +114,6 @@ const UserMenu = () => {
 
 const Sidebars = () => {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString();
   const router = useRouter();
   const context = useContext(ContextData);
   const canOpen = useCanOpenRoute();
@@ -137,17 +136,12 @@ const Sidebars = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const modules = NAV_MODULES.map((m) => ({
-    ...m,
-    items: m.items.filter((i) => canOpen(i.href.split('?')[0])),
-  })).filter((m) => m.items.length > 0);
+  const modules = visibleModules(canOpen);
   const routeModule = getActiveModule(pathname);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const highlightedId = routeModule?.id ?? pickedId;
   const active = modules.find((m) => m.id === highlightedId) ?? modules[0];
-  const activeItem = active
-    ? getActiveNavItem(pathname, active.items, search)
-    : null;
+  const activeItem = active ? getActiveNavItem(pathname, active.items) : null;
 
   // Only prefetch what this user may open; prefetchQuery skips fresh cache entries.
   const prefetchAccounts = () => {
@@ -212,11 +206,11 @@ const Sidebars = () => {
     leaveTimer.current = setTimeout(() => closeIfUnpinned(), 180);
   };
 
-  // The Potta logo opens the dashboards module, so it gets no separate rail button.
-  const homeModule = modules.find((m) => m.id === 'dashboards');
-  const top = modules.filter((m) => m.placement !== 'bottom' && m.id !== 'dashboards');
+  // The Potta logo opens the home module, so it gets no separate rail button.
+  const homeModule = modules.find((m) => m.id === 'home');
+  const top = modules.filter((m) => m.placement !== 'bottom' && m.id !== 'home');
   const bottom = modules.filter((m) => m.placement === 'bottom');
-  const showPanel = !collapsed && !!active && active.id !== 'dashboards';
+  const showPanel = !collapsed && !!active;
 
   return (
     <aside
@@ -300,14 +294,13 @@ const Sidebars = () => {
           className="flex min-w-0 flex-col border-l border-black/[0.06] bg-white"
           style={{ width: SIDEBAR_PANEL_WIDTH }}
         >
-          <div className="shrink-0 border-b border-black/[0.06] px-3 py-4">
-            <p className="truncate text-xl font-semibold tracking-tight text-foreground">
-              {active.title}
-            </p>
+          <div className="shrink-0 border-b border-black/[0.06] px-3 pb-1 pt-3">
+            <p className="truncate text-sm font-semibold text-foreground">{active.title}</p>
+            <LocationSwitcher className="-ml-2.5 w-[calc(100%+1.25rem)] max-w-none" />
           </div>
           <nav
             aria-label={`${active.title} pages`}
-            className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 py-2 font-sans"
+            className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 py-2 font-sans"
           >
             {active.items.map((item) => {
               const on = activeItem?.href === item.href;
@@ -323,16 +316,16 @@ const Sidebars = () => {
                     isAccountingHref(item.href) ? prefetchAccounts : undefined
                   }
                   className={cn(
-                    'flex h-10 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors',
+                    'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors',
                     on
                       ? 'bg-primary font-medium text-primary-foreground'
                       : 'text-foreground hover:bg-brand-subtle hover:text-primary'
                   )}
                 >
                   {item.appIcon ? (
-                    <AppIcon src={item.appIcon} className="size-5" />
+                    <AppIcon src={item.appIcon} className="size-[18px]" />
                   ) : (
-                    <ItemIcon size={20} weight={on ? 'fill' : 'regular'} />
+                    <ItemIcon size={18} weight={on ? 'fill' : 'regular'} />
                   )}
                   <span className="truncate">{item.title}</span>
                 </Link>

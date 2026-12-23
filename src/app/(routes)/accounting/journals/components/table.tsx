@@ -1,4 +1,5 @@
 'use client';
+import type { ReportScopeMode } from '@/lib/reports-catalog';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import type { ColumnDef, Table } from '@tanstack/react-table';
@@ -27,16 +28,18 @@ const useDebounced = <T,>(value: T, delay = 300) => {
 
 const JournalEntriesTable = ({
   search = '',
+  scope = 'branch',
   onRowsChange,
   onTableChange,
 }: {
   search?: string;
+  scope?: ReportScopeMode;
   onRowsChange?: (rows: Journal[]) => void;
   onTableChange?: (table: Table<Journal>) => void;
 }) => {
   const term = useDebounced(search.trim());
-  const { page, limit, tableProps } = useServerPagination({ pageSize: 20, resetOn: [term] });
-  const { data, isLoading, error, refetch } = useGetJournalEntries({ page, limit, search: term });
+  const { page, limit, tableProps } = useServerPagination({ pageSize: 20, resetOn: [term, scope] });
+  const { data, isLoading, error, refetch } = useGetJournalEntries({ page, limit, search: term, scope });
   const { canAccess } = useCan();
   const searchParams = useSearchParams();
   const [viewId, setViewId] = useState<string | null>(searchParams.get('id'));

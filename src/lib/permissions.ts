@@ -79,6 +79,7 @@ export const PottaAppPermissions: PermissionDefinition[] = [
   },
   /** Saved/org reports runner (potta-backend reports module). */
   { resource: 'Report', action: ['view', 'view-organization', 'export'] },
+  { resource: 'PosSync', action: ['push'] },
   { resource: 'SalesReciept', action: ['create', 'remove', 'view', 'view-all'] },
   { resource: 'Tax', action: ['create', 'remove', 'update', 'view', 'view-all'] },
   { resource: 'Transactions', action: ['create', 'view'] },

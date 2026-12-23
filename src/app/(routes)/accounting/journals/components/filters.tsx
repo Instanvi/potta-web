@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import Search from '@potta/components/search';
+import { LocationScopeSelect } from '@/components/shared/LocationScopeSelect';
+import type { ReportScopeMode } from '@/lib/reports-catalog';
 import { Can } from '@/components/auth/can';
 import type { Table } from '@tanstack/react-table';
 import { ListActionsMenu } from '@/components/list-actions-menu';
@@ -15,12 +17,14 @@ const sumLines = (journal: Journal, key: 'debit' | 'credit') =>
 
 interface FilterProps {
   search: string;
+  scope: ReportScopeMode;
+  onScopeChange: (scope: ReportScopeMode) => void;
   onSearchChange: (value: string) => void;
   rows?: Journal[];
   table?: Table<Journal> | null;
 }
 
-const Filter = ({ search, onSearchChange, rows = [], table }: FilterProps) => {
+const Filter = ({ search, scope, onScopeChange, onSearchChange, rows = [], table }: FilterProps) => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   return (
@@ -77,6 +81,7 @@ const Filter = ({ search, onSearchChange, rows = [], table }: FilterProps) => {
         onClear={() => onSearchChange('')}
         className="w-full sm:max-w-xs"
       />
+      <LocationScopeSelect value={scope} onChange={onScopeChange} />
     </ListToolbar>
   );
 };

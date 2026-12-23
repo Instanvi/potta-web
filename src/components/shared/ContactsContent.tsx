@@ -20,8 +20,11 @@ const TYPE_OPTIONS = [
 /** One contacts table at a time — switch between customers and vendors. */
 const ContactsContent = ({
   initialType = 'customers',
+  fixed = false,
 }: {
   initialType?: ContactTypeFilter;
+  /** Show only `initialType`, without the switch to the other kind. */
+  fixed?: boolean;
 }) => {
   const [type, setType] = useState<ContactTypeFilter>(
     initialType === 'vendors' ? 'vendors' : 'customers',
@@ -43,7 +46,7 @@ const ContactsContent = ({
   );
 
   return (
-    <ContactToolbarStartProvider value={typeSelect}>
+    <ContactToolbarStartProvider value={fixed ? null : typeSelect}>
       {type === 'customers' ? <CustomerContent /> : <VendorContent />}
     </ContactToolbarStartProvider>
   );

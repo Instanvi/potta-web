@@ -1,7 +1,5 @@
-'use client';
-
-import { InventoryOverviewPage } from '@/components/books/InventoryOverviewPage';
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <InventoryOverviewPage />;
+  redirect('/inventory');
 }

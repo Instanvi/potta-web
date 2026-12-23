@@ -50,6 +50,7 @@ export interface JournalFilter {
   page?: number;
   limit?: number;
   search?: string;
+  scope?: 'branch' | 'organization';
   type?: string;
   dateFrom?: string;
   dateTo?: string;

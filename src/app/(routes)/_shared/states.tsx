@@ -1,3 +1,4 @@
+import { TAB_LIST, tabClass } from '@/lib/tab-styles';
 import { ReactNode } from 'react';
 import { InlineLoader } from '@potta/components/ui/loaders';
 import { cn } from '@potta/lib/utils';
@@ -22,7 +23,7 @@ export const ListToolbar = ({
   actions?: ReactNode;
   className?: string;
 }) => (
-  <div className={cn('flex w-full max-w-[1280px] flex-col gap-3 md:flex-row md:items-center md:justify-between', className)}>
+  <div className={cn('flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between', className)}>
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">{children}</div>
     {actions && <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">{actions}</div>}
   </div>
@@ -65,7 +66,7 @@ export const StatCard = ({
     <p
       className={cn(
         'font-medium tabular-nums tracking-tight',
-        size === 'lg' ? 'mt-3 text-[1.75rem] leading-none sm:text-[2rem]' : 'mt-1 text-2xl',
+        size === 'lg' ? 'mt-2 text-xl leading-tight sm:text-2xl' : 'mt-1 text-xl',
         tone === 'success' && 'text-success',
         tone === 'destructive' && 'text-destructive',
       )}
@@ -155,7 +156,7 @@ export const PageHeader = ({
 export type TabItem<T extends string> = { id: T; label: string; count?: number };
 
 /**
- * Page tabs. `underline` (default): mint bar, green underline and count badge on the active tab.
+ * Page tabs. `underline` (default): mint bar as wide as its tabs, green underline and count badge on the active tab.
  * `pills`: rounded chips for period pickers (Today, This week, ...).
  */
 export const Tabs = <T extends string>({
@@ -195,7 +196,7 @@ export const Tabs = <T extends string>({
     );
   }
   return (
-    <div role="tablist" className={cn('mb-5 flex w-full flex-wrap bg-brand-subtle', className)}>
+    <div role="tablist" className={cn(TAB_LIST, 'mb-5', className)}>
       {tabs.map((tab) => {
         const on = value === tab.id;
         return (
@@ -205,12 +206,7 @@ export const Tabs = <T extends string>({
             role="tab"
             aria-selected={on}
             onClick={() => onChange(tab.id)}
-            className={cn(
-              'flex h-12 items-center gap-2 whitespace-nowrap border-b-2 px-5 text-sm transition-colors',
-              on
-                ? 'border-primary font-medium text-primary'
-                : 'border-transparent text-muted-foreground hover:text-primary',
-            )}
+            className={tabClass(on)}
           >
             {tab.label}
             {typeof tab.count === 'number' && (
