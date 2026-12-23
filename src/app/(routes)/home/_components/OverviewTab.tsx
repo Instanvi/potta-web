@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CheckCircle, Info, Warning, WarningOctagon } from '@phosphor-icons/react';
 import { formatAmount } from '@/app/(routes)/_shared/format';
 import { ErrorState, Panel, STAT_CARD, StatCard } from '@/app/(routes)/_shared/states';
@@ -114,7 +114,7 @@ function InsightList({ insights }: { insights: Insight[] }) {
   );
 }
 
-const Loading = () => (
+export const OverviewLoading = () => (
   <div className="flex flex-col gap-4" aria-busy="true">
     <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
@@ -131,12 +131,14 @@ const Loading = () => (
 );
 
 export function OverviewTab(params: InsightsParams) {
-  const { data, error, isLoading, refetch } = useQuery({
+  const { data, error, isLoading, isPlaceholderData, refetch } = useQuery({
     queryKey: ['books-home', 'insights', params],
     queryFn: () => fetchInsights(params),
+    // Changing the period or location keeps the figures on screen until the new ones arrive.
+    placeholderData: keepPreviousData,
   });
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />;
-  if (isLoading || !data) return <Loading />;
+  if (isLoading || !data) return <OverviewLoading />;
 
   const { metrics: m, trend, stock, cashForecast: cash, daysToPay } = data;
   const label = (date: string) => day(date, trend.bucket === 'month' ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' });
@@ -156,7 +158,10 @@ export function OverviewTab(params: InsightsParams) {
   const sales = { key: 'amount', label: 'Sales', color: CHART_COLORS.income };
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div
+      aria-busy={isPlaceholderData}
+      className={cn('flex min-w-0 flex-col gap-4 transition-opacity', isPlaceholderData && 'pointer-events-none opacity-50')}
+    >
       <Section title="What to know">
         <InsightList insights={data.insights} />
       </Section>

@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import axios from 'config/axios.config';
 import { useCan } from '@/components/auth/can';
 import { LocationScopeSelect } from '@/components/shared/LocationScopeSelect';
 import type { ReportScopeMode } from '@/lib/reports-catalog';
-import { OverviewTab } from './_components/OverviewTab';
+import { useAuthContextStore } from '@/store/use-auth-context-store';
+import { OverviewLoading, OverviewTab } from './_components/OverviewTab';
 import RootLayout from '../layout';
 import { ErrorState, PageContainer, Panel, StatCard, Tabs } from '../_shared/states';
 import { formatAmount, toDateInput } from '../_shared/format';
@@ -145,7 +146,9 @@ const DonutList = ({ title, rows, empty }: { title: string; rows: Ranked; empty:
 };
 
 export default function HomePage() {
-  const { canAccess } = useCan();
+  const { canAccess, user } = useCan();
+  // Until permissions are known the wrong tab would load, and its figures with it.
+  const ready = useAuthContextStore((s) => s.sessionReady) && !!user;
   const mayOverview =
     canAccess('Accounts', 'view-all') || canAccess('GeneralLedger', 'income-statement') || canAccess('Ledger', 'view-income-statement');
   const [picked, setPicked] = useState<View>('overview');
@@ -169,7 +172,8 @@ export default function HomePage() {
           params: { ...range, scope: scope === 'organization' ? scope : undefined },
         })
       ).data,
-    enabled: view !== 'overview',
+    enabled: ready && view !== 'overview',
+    placeholderData: keepPreviousData,
   });
   const data = query.data;
   const block = data?.[side];
@@ -206,7 +210,9 @@ export default function HomePage() {
           <LocationScopeSelect value={scope} onChange={setScope} />
         </div>
 
-        {view === 'overview' ? (
+        {!ready ? (
+          <OverviewLoading />
+        ) : view === 'overview' ? (
           <OverviewTab from={range.from} to={range.to} scope={scope} />
         ) : query.error ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
