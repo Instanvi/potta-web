@@ -186,7 +186,7 @@ const ReconcilePanel = () => {
             <p className="text-xs text-muted-foreground">
               Money in and out of the cash account for these dates — from the books only.
             </p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <StatCard label="Cash in" value={formatAmount(gl.cash_debit_571)} />
               <StatCard label="Cash out" value={formatAmount(gl.cash_credit_571)} />
               <StatCard

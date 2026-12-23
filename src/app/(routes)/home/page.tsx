@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import axios from 'config/axios.config';
+import { useCan } from '@/components/auth/can';
+import { LocationScopeSelect } from '@/components/shared/LocationScopeSelect';
+import type { ReportScopeMode } from '@/lib/reports-catalog';
+import { OverviewTab } from './_components/OverviewTab';
 import RootLayout from '../layout';
 import { ErrorState, PageContainer, Panel, StatCard, Tabs } from '../_shared/states';
 import { formatAmount, toDateInput } from '../_shared/format';
@@ -23,6 +27,7 @@ type HomeData = {
 };
 
 type Side = 'collections' | 'expense';
+type View = 'overview' | Side;
 type Preset = 'today' | 'week' | 'month' | 'year' | 'custom';
 
 const PRESETS: { id: Exclude<Preset, 'custom'>; label: string }[] = [
@@ -140,7 +145,13 @@ const DonutList = ({ title, rows, empty }: { title: string; rows: Ranked; empty:
 };
 
 export default function HomePage() {
-  const [side, setSide] = useState<Side>('collections');
+  const { canAccess } = useCan();
+  const mayOverview =
+    canAccess('Accounts', 'view-all') || canAccess('GeneralLedger', 'income-statement') || canAccess('Ledger', 'view-income-statement');
+  const [picked, setPicked] = useState<View>('overview');
+  const view: View = picked === 'overview' && !mayOverview ? 'collections' : picked;
+  const side: Side = view === 'expense' ? 'expense' : 'collections';
+  const [scope, setScope] = useState<ReportScopeMode>('branch');
   const [preset, setPreset] = useState<Preset>('month');
   const [custom, setCustom] = useState<DateRangeValue>({});
 
@@ -151,8 +162,14 @@ export default function HomePage() {
   }, [preset, custom]);
 
   const query = useQuery({
-    queryKey: ['books-home', range.from, range.to],
-    queryFn: async () => (await axios.get<HomeData>('/accounting/dashboard/home', { params: range })).data,
+    queryKey: ['books-home', range.from, range.to, scope],
+    queryFn: async () =>
+      (
+        await axios.get<HomeData>('/accounting/dashboard/home', {
+          params: { ...range, scope: scope === 'organization' ? scope : undefined },
+        })
+      ).data,
+    enabled: view !== 'overview',
   });
   const data = query.data;
   const block = data?.[side];
@@ -164,14 +181,15 @@ export default function HomePage() {
   return (
     <RootLayout>
       <PageContainer className="flex flex-col gap-5">
-        <Tabs<Side>
+        <Tabs<View>
           className="mb-0"
           tabs={[
+            ...(mayOverview ? [{ id: 'overview' as const, label: 'Overview' }] : []),
             { id: 'collections', label: 'Collections', count: data?.collections.count },
-            { id: 'expense', label: 'Expense', count: data?.expense.count },
+            { id: 'expense', label: 'Spending', count: data?.expense.count },
           ]}
-          value={side}
-          onChange={setSide}
+          value={view}
+          onChange={setPicked}
         />
         <div className="flex flex-wrap items-center gap-2">
           <Tabs<Preset> variant="pills" tabs={PRESETS} value={preset} onChange={setPreset} />
@@ -185,9 +203,12 @@ export default function HomePage() {
               setPreset(v.from ? 'custom' : 'month');
             }}
           />
+          <LocationScopeSelect value={scope} onChange={setScope} />
         </div>
 
-        {query.error ? (
+        {view === 'overview' ? (
+          <OverviewTab from={range.from} to={range.to} scope={scope} />
+        ) : query.error ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
         ) : (
           <>

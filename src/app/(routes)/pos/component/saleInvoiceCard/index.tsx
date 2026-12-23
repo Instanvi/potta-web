@@ -310,7 +310,7 @@ const SaleInvoiceCard = () => {
               <div
                 key={menuItem.id}
                 onClick={() => addItem(menuItem)}
-                className={`relative flex h-[260px] w-[200px] cursor-pointer flex-col border-2 border-[#E0E0E0] bg-white hover:border-[3px] hover:border-[#1E5B13] ${
+                className={`relative flex h-[260px] w-[calc(50%-3px)] cursor-pointer sm:w-[200px] flex-col border-2 border-[#E0E0E0] bg-white hover:border-[3px] hover:border-[#1E5B13] ${
                   isOutOfStock(menuItem) ? 'cursor-not-allowed opacity-70' : ''
                 }`}
               >

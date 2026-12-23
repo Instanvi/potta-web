@@ -7,6 +7,7 @@ import {
   ResizablePanelGroup,
 } from '@potta/components/resizable';
 import { DocumentPreviewShell } from '@potta/components/document-master-detail';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { cn } from '@potta/lib/utils';
 
 /**
@@ -40,7 +41,7 @@ export function DocumentPreviewToggle({
       className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[2px] border border-black/10 bg-white px-3 text-sm text-foreground hover:bg-accent"
     >
       <i className={open ? 'ri-eye-off-line' : 'ri-eye-line'} />
-      {open ? 'Hide preview' : 'Show preview'}
+      <span className="max-sm:sr-only">{open ? 'Hide preview' : 'Show preview'}</span>
     </button>
   );
 }
@@ -66,6 +67,23 @@ export function DocumentEditorSplit({
   onDownloadPdf?: () => void | Promise<void>;
   className?: string;
 }) {
+  const isMobile = useIsMobile();
+  const previewPane = (
+    <DocumentPreviewShell title="Preview" downloadTitle={downloadTitle} onClose={() => onOpenChange(false)} onDownloadPdf={onDownloadPdf}>
+      {preview}
+    </DocumentPreviewShell>
+  );
+
+  // No room for two panes on a phone. The editor stays mounted, so nothing typed is lost.
+  if (isMobile) {
+    return (
+      <div className={cn('flex h-full min-h-0 flex-1 flex-col bg-white', className)}>
+        <div className={cn('min-h-0 flex-1 overflow-y-auto', open && 'hidden')}>{editor}</div>
+        {open ? <div className="min-h-0 flex-1 overflow-hidden">{previewPane}</div> : null}
+      </div>
+    );
+  }
+
   return (
     <div className={cn('flex h-full min-h-0 flex-1 flex-col bg-white', className)}>
       <ResizablePanelGroup
@@ -85,14 +103,7 @@ export function DocumentEditorSplit({
             <ResizableHandle withHandle className="bg-transparent" />
             <ResizablePanel minSize={24} defaultSize={42} className="min-w-0">
               <div className="h-full min-h-0 overflow-hidden border-l border-black/[0.06] bg-white">
-                <DocumentPreviewShell
-                  title="Preview"
-                  downloadTitle={downloadTitle}
-                  onClose={() => onOpenChange(false)}
-                  onDownloadPdf={onDownloadPdf}
-                >
-                  {preview}
-                </DocumentPreviewShell>
+                {previewPane}
               </div>
             </ResizablePanel>
           </>

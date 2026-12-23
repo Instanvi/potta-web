@@ -206,7 +206,7 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
       {data && (
           <div className="relative h-[87.5vh] w-full max-w-4xl">
           
-          <div className="max-w-[48rem] bg-white space-y-8 min-w-[45rem] w-full">
+          <div className="max-w-[48rem] bg-white space-y-8 min-w-0 md:min-w-[45rem] w-full">
             <div className="h-36 w-full flex items-center justify-between px-4 bg-green-800">
               <p className="text-3xl mt-5 font-medium text-white">
                 Sales Receipt

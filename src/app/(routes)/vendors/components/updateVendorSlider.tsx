@@ -236,7 +236,7 @@ const EditVendor: React.FC<EditVendorProps> = ({
         onSubmit={handleSubmit(onSubmit)}
         className="relative h-[97%] w-full max-w-4xl "
       >
-        <div className="w-full grid grid-cols-2 gap-3">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Vendor Name"
             type="text"
@@ -264,7 +264,7 @@ const EditVendor: React.FC<EditVendorProps> = ({
             />
           </div>
         </div>
-        <div className="w-full grid my-5 grid-cols-2 gap-3">
+        <div className="w-full grid my-5 grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Contact Name"
             type="text"
@@ -345,7 +345,7 @@ const EditVendor: React.FC<EditVendorProps> = ({
             errors={errors.website}
           />
         </div>
-        <div className="w-full grid mt-4 grid-cols-2 gap-3">
+        <div className="w-full grid mt-4 grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             type="number"
             label="Opening Balance"
@@ -382,7 +382,7 @@ const EditVendor: React.FC<EditVendorProps> = ({
             errors={errors?.accountDetails}
           />
         </div>
-        <div className="w-full grid mt-4 grid-cols-2 gap-3">
+        <div className="w-full grid mt-4 grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Payment Terms"
             type="text"

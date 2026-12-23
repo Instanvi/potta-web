@@ -105,7 +105,7 @@ export const StockItemPicker = ({
 };
 
 export const StockFacts = ({ facts }: { facts: { label: string; value: ReactNode }[] }) => (
-  <div className="grid grid-cols-3 gap-3 rounded-[2px] bg-brand-subtle/50 p-3 text-sm">
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-[2px] bg-brand-subtle/50 p-3 text-sm">
     {facts.map((f) => (
       <div key={f.label}>
         <p className="text-xs text-muted-foreground">{f.label}</p>

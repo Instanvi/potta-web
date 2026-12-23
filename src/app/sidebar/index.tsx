@@ -112,13 +112,18 @@ const UserMenu = () => {
   );
 };
 
-const Sidebars = () => {
+/**
+ * Icon rail and links panel. With `onNavigate` it is the phone menu: always open, and it reports
+ * when a page is chosen.
+ */
+const Sidebars = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const inDrawer = !!onNavigate;
   const pathname = usePathname();
   const router = useRouter();
   const context = useContext(ContextData);
   const canOpen = useCanOpenRoute();
   const queryClient = useQueryClient();
-  const collapsed = !!context?.toggle;
+  const collapsed = !inDrawer && !!context?.toggle;
   const [pinned, setPinned] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -139,7 +144,7 @@ const Sidebars = () => {
   const modules = visibleModules(canOpen);
   const routeModule = getActiveModule(pathname);
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const highlightedId = routeModule?.id ?? pickedId;
+  const highlightedId = inDrawer ? (pickedId ?? routeModule?.id) : (routeModule?.id ?? pickedId);
   const active = modules.find((m) => m.id === highlightedId) ?? modules[0];
   const activeItem = active ? getActiveNavItem(pathname, active.items) : null;
 
@@ -171,6 +176,8 @@ const Sidebars = () => {
 
   const select = (module: NavModule) => {
     setPickedId(module.id);
+    // On a phone this only switches the list; the page changes when a link is tapped.
+    if (inDrawer) return;
     if (collapsed) context?.setToggle(false);
     if (routeModule?.id !== module.id) router.push(module.items[0].href);
   };
@@ -201,7 +208,7 @@ const Sidebars = () => {
   };
 
   const handleMouseLeave = () => {
-    if (pinned) return;
+    if (pinned || inDrawer) return;
     if (leaveTimer.current) clearTimeout(leaveTimer.current);
     leaveTimer.current = setTimeout(() => closeIfUnpinned(), 180);
   };
@@ -214,7 +221,7 @@ const Sidebars = () => {
 
   return (
     <aside
-      className="flex h-screen border-r border-[color:var(--line)] bg-[var(--sidebar-bg)] font-sans"
+      className="flex h-dvh border-r border-[color:var(--line)] bg-[var(--sidebar-bg)] font-sans"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -259,40 +266,44 @@ const Sidebars = () => {
               onPrefetch={prefetchForModule}
             />
           ))}
-          <button
-            type="button"
-            title={collapsed ? 'Expand menu' : 'Collapse menu'}
-            aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
-            onMouseEnter={openFromHover}
-            onFocus={openFromHover}
-            onClick={() => context?.setToggle(!collapsed)}
-            className="flex size-10 items-center justify-center rounded-md text-foreground/60 hover:bg-brand-subtle hover:text-primary"
-          >
-            {collapsed ? <CaretDoubleRight size={18} /> : <CaretDoubleLeft size={18} />}
-          </button>
-          <button
-            type="button"
-            title={pinned ? 'Unpin menu' : 'Pin menu open'}
-            aria-label={pinned ? 'Unpin menu' : 'Pin menu open'}
-            aria-pressed={pinned}
-            onClick={() => setPinnedPersist(!pinned)}
-            className={cn(
-              'flex size-10 items-center justify-center rounded-md transition-colors',
-              pinned
-                ? 'bg-brand-subtle text-primary'
-                : 'text-foreground/60 hover:bg-brand-subtle hover:text-primary'
-            )}
-          >
-            {pinned ? <PushPin size={16} weight="fill" /> : <PushPinSlash size={16} />}
-          </button>
+          {inDrawer ? null : (
+            <>
+              <button
+                type="button"
+                title={collapsed ? 'Expand menu' : 'Collapse menu'}
+                aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
+                onMouseEnter={openFromHover}
+                onFocus={openFromHover}
+                onClick={() => context?.setToggle(!collapsed)}
+                className="flex size-10 items-center justify-center rounded-md text-foreground/60 hover:bg-brand-subtle hover:text-primary"
+              >
+                {collapsed ? <CaretDoubleRight size={18} /> : <CaretDoubleLeft size={18} />}
+              </button>
+              <button
+                type="button"
+                title={pinned ? 'Unpin menu' : 'Pin menu open'}
+                aria-label={pinned ? 'Unpin menu' : 'Pin menu open'}
+                aria-pressed={pinned}
+                onClick={() => setPinnedPersist(!pinned)}
+                className={cn(
+                  'flex size-10 items-center justify-center rounded-md transition-colors',
+                  pinned
+                    ? 'bg-brand-subtle text-primary'
+                    : 'text-foreground/60 hover:bg-brand-subtle hover:text-primary'
+                )}
+              >
+                {pinned ? <PushPin size={16} weight="fill" /> : <PushPinSlash size={16} />}
+              </button>
+            </>
+          )}
           <UserMenu />
         </div>
       </div>
 
       {showPanel && (
         <div
-          className="flex min-w-0 flex-col border-l border-[color:var(--line)]"
-          style={{ width: SIDEBAR_PANEL_WIDTH }}
+          className="flex min-w-0 flex-1 flex-col border-l border-[color:var(--line)]"
+          style={inDrawer ? undefined : { width: SIDEBAR_PANEL_WIDTH }}
         >
           <div className="shrink-0 border-b border-[color:var(--line)] px-3 pb-1 pt-3">
             <p className="truncate text-sm font-semibold text-foreground">{active.title}</p>
@@ -309,6 +320,7 @@ const Sidebars = () => {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={onNavigate}
                   onMouseEnter={
                     isAccountingHref(item.href) ? prefetchAccounts : undefined
                   }

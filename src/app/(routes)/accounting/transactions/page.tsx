@@ -184,7 +184,7 @@ function RecordTransactionSheet({
           <SheetTitle>Record transaction</SheetTitle>
         </SheetHeader>
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               type="date"
               name="transactionDate"
@@ -235,7 +235,7 @@ function RecordTransactionSheet({
             }
             isClearable
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <SearchSelect
               label="Customer (optional)"
               options={customerOptions}

@@ -388,7 +388,7 @@ const Left = () => {
   return (
     <div className="mx-auto flex w-full max-w-6xl scroll flex-col gap-3 overflow-y-auto bg-white px-3 sm:px-5 md:px-8 lg:px-10">
       <DocumentLetterheadControls flush />
-      <div className="w-full grid grid-cols-4 gap-4">
+      <div className="w-full grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div>
           <Select
             label="Currency"
@@ -431,7 +431,7 @@ const Left = () => {
       {/* Recurring Invoice Settings */}
       <div className="mt-6 border-t pt-4 border-gray-200">
         <h3 className="text-lg font-medium mb-4">Recurring Settings</h3>
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className={`${errors.frequency ? 'error-field' : ''}`}>
             <Select
               label={

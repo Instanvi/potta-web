@@ -424,7 +424,7 @@ const SaleTable = () => {
   ];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <EntityOverview
         title="Sales receipts overview"
         variant="banner"

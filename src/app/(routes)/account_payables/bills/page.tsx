@@ -29,7 +29,7 @@ function BillsPageBody() {
   }
 
   return (
-    <PageContainer className="flex h-full min-h-0 flex-col !p-3 md:!p-4">
+    <PageContainer className="flex flex-col">
       {content}
     </PageContainer>
   );

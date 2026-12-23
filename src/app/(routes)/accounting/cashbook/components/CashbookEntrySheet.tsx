@@ -197,7 +197,7 @@ const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
             )}
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               type="number"
               name="amount"
@@ -225,7 +225,7 @@ const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormDatePicker
               control={control}
               name="transactionDate"

@@ -96,7 +96,7 @@ const PurchaseOrderViewModal: React.FC<PurchaseOrderViewModalProps> = ({
                     </div>
                   )}
                   {purchaseOrderDetails && (
-                    <div className="max-w-[48rem] bg-white space-y-8 min-w-[45rem] w-full mb-10">
+                    <div className="max-w-[48rem] bg-white space-y-8 min-w-0 md:min-w-[45rem] w-full mb-10">
                       <div className="h-36 w-full flex items-center justify-between px-8 bg-green-800">
                         <div>
                           <p className="text-3xl font-medium text-white">

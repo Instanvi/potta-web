@@ -36,7 +36,7 @@ const sheetVariants = {
 
 /** Every sheet is half the screen (full width on phones); applied last so callers' width classes can't override it. */
 const SHEET_WIDTH =
-  "!w-full !max-w-full rounded-none sm:!w-1/2 sm:!max-w-[50vw]";
+  "w-full max-w-full rounded-none sm:w-1/2 sm:max-w-[50vw]";
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {

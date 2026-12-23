@@ -282,7 +282,7 @@ const JournalSlider: React.FC<JournalSliderProps> = ({
           onSubmit={handleSubmit(onSubmit)}
           className="relative overflow-hidden w-full max-w-6xl h-full"
         >
-          <div className="grid grid-cols-2 overflow-hidden min-h-full gap-4 p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 overflow-hidden min-h-full gap-4 p-4">
             {/* Left Column */}
             <div className="space-y-4">
               <div>

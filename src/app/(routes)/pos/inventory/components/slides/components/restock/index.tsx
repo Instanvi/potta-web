@@ -112,7 +112,7 @@ const RestockModal: React.FC<RestockModalProps> = ({ open, setOpen }) => {
 
             {product && (
               <>
-                <div className="grid grid-cols-3 gap-3 rounded-[2px] bg-brand-subtle/50 p-3 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-[2px] bg-brand-subtle/50 p-3 text-sm">
                   <div>
                     <p className="text-xs text-muted-foreground">On hand</p>
                     <p className="font-medium tabular-nums">{current}</p>

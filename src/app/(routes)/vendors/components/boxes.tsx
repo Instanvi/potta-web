@@ -23,7 +23,7 @@ const data = [
 
 const Boxes = () => {
     return (
-        <div className="grid grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-5 gap-5">
             {data.map((item) => (
                 <div key={item.id} className="border p-5">
                     <div className="flex w-full justify-between">

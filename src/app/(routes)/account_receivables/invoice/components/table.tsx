@@ -560,6 +560,7 @@ const InvoiceTable = () => {
       <DocumentMasterDetail
         className="min-h-0 flex-1"
         selectedId={selectedId}
+        onBack={() => setSelectedId(null)}
         list={list}
         detail={
           <InvoiceDetailPanel invoiceId={selectedId} fallback={selectedFromList} />
@@ -578,7 +579,7 @@ const InvoiceTable = () => {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 bg-white p-5 md:p-6">
+    <div className="flex flex-1 flex-col gap-4 bg-white p-5 md:p-6">
       <EntityOverview
         title="Invoices overview"
         variant="banner"

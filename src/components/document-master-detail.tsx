@@ -7,6 +7,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from '@potta/components/resizable';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { cn } from '@potta/lib/utils';
 import { downloadPreviewAsPdf } from '@/lib/print-preview';
 
@@ -31,6 +32,8 @@ export type DocumentMasterDetailProps = {
   previewDownloadTitle?: string;
   /** Optional brand strip above the three columns (flush under app navbar). */
   banner?: ReactNode;
+  /** Phones show the document alone; this leads back to the list. */
+  onBack?: () => void;
 };
 
 /** Zoho-style 3-column master–detail shell (list | detail | preview). Full-bleed under the app shell. */
@@ -47,6 +50,7 @@ export function DocumentMasterDetail({
   previewLabel = 'Preview',
   previewDownloadTitle,
   banner,
+  onBack,
 }: DocumentMasterDetailProps) {
   const hasSelection = Boolean(selectedId);
   const [previewOpen, setPreviewOpen] = useState(true);
@@ -61,6 +65,7 @@ export function DocumentMasterDetail({
   }, []);
 
   const showPreview = Boolean(preview) && previewOpen && hasSelection;
+  const isMobile = useIsMobile();
 
   return (
     <div
@@ -75,6 +80,46 @@ export function DocumentMasterDetail({
         </div>
       ) : null}
 
+      {isMobile ? (
+        // One pane at a time: the list, then the document, then its preview.
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
+          {!hasSelection ? (
+            list
+          ) : showPreview ? (
+            <DocumentPreviewShell
+              title={previewLabel}
+              downloadTitle={previewDownloadTitle || previewLabel}
+              onClose={() => setPreviewOpen(false)}
+            >
+              {preview}
+            </DocumentPreviewShell>
+          ) : (
+            <>
+              {onBack ? (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="flex h-11 w-full items-center gap-1 border-b border-black/[0.06] px-4 text-sm text-muted-foreground"
+                >
+                  <i className="ri-arrow-left-line" />
+                  Back to list
+                </button>
+              ) : null}
+              {detail}
+              {preview ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  className="fixed bottom-4 right-4 z-10 inline-flex h-10 items-center gap-2 rounded-[2px] border border-black/10 bg-white px-3 text-sm font-medium shadow-sm"
+                >
+                  <i className="ri-eye-line text-base text-primary" />
+                  {previewLabel}
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      ) : (
       <ResizablePanelGroup direction="horizontal" className="min-h-0 flex-1 space-x-0">
         <ResizablePanel
           defaultSize={listDefaultSize}
@@ -128,6 +173,7 @@ export function DocumentMasterDetail({
           </>
         ) : null}
       </ResizablePanelGroup>
+      )}
     </div>
   );
 }

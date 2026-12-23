@@ -26,7 +26,7 @@ const Address: React.FC<AddressFormProps> = ({ register, errors }) => {
         errors={errors?.address}
         required
       />
-      <div className="w-full grid mt-4 grid-cols-2 gap-3">
+      <div className="w-full grid mt-4 grid-cols-1 sm:grid-cols-2 gap-3">
 
       <Input
         label="Country"
@@ -47,7 +47,7 @@ const Address: React.FC<AddressFormProps> = ({ register, errors }) => {
         required
       />
       </div>
-<div className="w-full grid mt-4 grid-cols-2 gap-3">
+<div className="w-full grid mt-4 grid-cols-1 sm:grid-cols-2 gap-3">
 
       <Input
         label="State"

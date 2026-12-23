@@ -12,7 +12,7 @@ const SaleInvoiceButons = () => {
   const context = useContext(ContextData);
 
   return (
-    <div className="grid w-full grid-cols-4 gap-0.5">
+    <div className="grid w-full grid-cols-2 sm:grid-cols-4 gap-0.5">
       {tabs.map((tab) => {
         const active = context?.itemSelected === tab.key;
         return (

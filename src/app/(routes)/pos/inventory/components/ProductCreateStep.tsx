@@ -109,7 +109,7 @@ const ProductCreateStep: React.FC<ProductCreateStepProps> = ({
           required
         />
       </div>
-      <div className="w-full grid mt-5 grid-cols-2 gap-2">
+      <div className="w-full grid mt-5 grid-cols-1 sm:grid-cols-2 gap-2">
         <div className="w-full">
           <Controller
             name="categoryId"
@@ -149,7 +149,7 @@ const ProductCreateStep: React.FC<ProductCreateStepProps> = ({
           height={true}
         />
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-5">
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <div className="mt-4">
             <Input

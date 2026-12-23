@@ -164,7 +164,7 @@ const SliderCustomer: React.FC<CustomerCreateProps> = ({
         onSubmit={handleSubmit(onSubmit)}
         className="relative h-screen w-full max-w-4xl "
       >
-        <div className="w-full grid grid-cols-2 gap-3">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Input
               label="First Name"
@@ -188,7 +188,7 @@ const SliderCustomer: React.FC<CustomerCreateProps> = ({
             />
           </div>
         </div>
-        <div className="w-full grid my-5 grid-cols-2 gap-3">
+        <div className="w-full grid my-5 grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Input
               label="Contact Name"
@@ -220,7 +220,7 @@ const SliderCustomer: React.FC<CustomerCreateProps> = ({
             )}
           </div>
         </div>
-        <div className="w-full grid my-5 grid-cols-2 gap-3">
+        <div className="w-full grid my-5 grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Input
               label="Credit Limit"
@@ -269,7 +269,7 @@ const SliderCustomer: React.FC<CustomerCreateProps> = ({
         <hr />
         <div className="mt-2">
           <h1 className="text-xl">Contact Information </h1>
-          <div className="w-full grid mt-7 grid-cols-2 gap-3">
+          <div className="w-full grid mt-7 grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               {/* Phone Input Component with correct props */}
               <Controller

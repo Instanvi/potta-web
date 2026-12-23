@@ -189,7 +189,7 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
         onSubmit={handleSubmit(onSubmit)}
         className="relative w-full max-w-4xl pb-20"
       >
-        <div className="w-full grid grid-cols-2 gap-3">
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Input
               label="Vendor Name"
@@ -222,7 +222,7 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
             )}
           </div>
         </div>
-        <div className="w-full grid my-5 grid-cols-2 gap-3">
+        <div className="w-full grid my-5 grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Input
               label="Contact Name"
@@ -256,7 +256,7 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
             )}
           </div>
         </div>
-        <div className="w-full grid my-5 grid-cols-2 gap-3">
+        <div className="w-full grid my-5 grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <Controller
               name="industry"
@@ -330,7 +330,7 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
               />
             </div>
           </div>
-          <div className="w-full grid mt-4 grid-cols-2 gap-3">
+          <div className="w-full grid mt-4 grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <Input
                 type={'number'}

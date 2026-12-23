@@ -35,7 +35,7 @@ export const Panel = ({ children, className }: { children: ReactNode; className?
 );
 
 /** Height every stat card shares, so a row of them lines up. Same as the expense app. */
-export const STAT_CARD = 'dashboard-panel flex h-full min-h-40 flex-col justify-between gap-4 p-5';
+export const STAT_CARD = 'dashboard-panel flex h-full min-h-40 flex-col justify-between gap-4 p-4 sm:p-5';
 
 /** KPI card: label at the top, large tabular value at the bottom. */
 export const StatCard = ({
@@ -54,7 +54,7 @@ export const StatCard = ({
     <div>
       <p
         className={cn(
-          'break-words text-2xl font-medium tabular-nums tracking-tight',
+          'break-words text-lg font-medium sm:text-2xl tabular-nums tracking-tight',
           tone === 'success' && 'text-success',
           tone === 'destructive' && 'text-destructive',
         )}

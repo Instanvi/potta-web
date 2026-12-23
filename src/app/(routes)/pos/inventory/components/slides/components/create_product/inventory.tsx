@@ -310,7 +310,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
             required
           />
         </div>
-        <div className="w-full grid mt-5 grid-cols-2 gap-2">
+        <div className="w-full grid mt-5 grid-cols-1 sm:grid-cols-2 gap-2">
           <div className="w-full">
             <Controller
               name="categoryId"
@@ -350,7 +350,7 @@ const CreateProduct: React.FC<CreateProductProps> = ({
             height={true}
           />
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-5">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <div>
               <label htmlFor="" className="mb-3 text-gray-900 font-medium">

@@ -366,6 +366,7 @@ export function BillsTable() {
       <DocumentMasterDetail
         className="min-h-0 flex-1"
         selectedId={selectedId}
+        onBack={() => setSelectedId(null)}
         list={list}
         detail={<BillDetailPanel billId={selectedId} />}
         preview={<BillPreviewPanel billId={selectedId} />}
@@ -378,7 +379,7 @@ export function BillsTable() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-4">
       <EntityOverview
         title="Bills overview"
         variant="banner"
