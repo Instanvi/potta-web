@@ -36,6 +36,8 @@
 /* Inter (same as the hub): regular (400) for body/UI copy; medium/semibold only for hierarchy */
 @layer base {
   html {
+    color: theme('colors.foreground');
+    background-color: theme('colors.background');
     font-family: var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif;
     text-rendering: optimizeLegibility;
   }
@@ -514,4 +516,15 @@ html {
 
 .data-grid-container[data-height-calculated='true'] {
   transition: height 0.3s ease-in-out;
+}
+
+/* People who turned animations off get none, except the loading spinners. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -307,7 +307,7 @@ const CashbookTable = () => {
       />
       <ConfirmModal
         open={!!toDelete}
-        title="Delete cashbook entry"
+        title="Delete cashbook entry?"
         message="The entry is removed and a reversing journal entry is posted. Continue?"
         confirmText="Delete"
         danger

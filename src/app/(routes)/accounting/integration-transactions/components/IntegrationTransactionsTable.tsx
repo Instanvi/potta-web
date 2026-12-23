@@ -291,7 +291,7 @@ const IntegrationTransactionsTable = () => {
 
       <ConfirmModal
         open={!!toAccept}
-        title="Accept integration transaction"
+        title="Accept this transaction?"
         message={
           toAccept ? (
             <div className="space-y-3">
@@ -350,7 +350,7 @@ const IntegrationTransactionsTable = () => {
 
       <ConfirmModal
         open={!!toExclude}
-        title="Exclude integration transaction"
+        title="Exclude this transaction?"
         message="This line will be marked excluded and will not post a journal. Continue?"
         confirmText="Exclude"
         danger

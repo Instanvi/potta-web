@@ -1,51 +1,17 @@
-import Button from "@potta/components/button";
-import Modal from "@potta/components/modal";
-import { useState } from "react";
-import {useDeleteVoucher} from "../_hooks/hooks";
-import { toast } from 'sonner';
+'use client';
 
-interface DeleteProps {
+import DeleteDialog from '@/components/shared/DeleteDialog';
+import { useDeleteVoucher } from '../_hooks/hooks';
+
+export default function DeleteModal({
+  voucherID,
+  open,
+  setOpen,
+}: {
   voucherID: string;
-  open?: boolean;  // Optional controlled open state
-  setOpen?: (open: boolean) => void;  // Optional setter from parent
+  open: boolean;
+  setOpen: (open: boolean) => void;
+}) {
+  const remove = useDeleteVoucher();
+  return <DeleteDialog open={open} setOpen={setOpen} noun="voucher" onDelete={() => remove.mutateAsync(voucherID)} />;
 }
-
-const DeleteModal: React.FC<DeleteProps> = ({ voucherID,  open: controlledOpen,
-  setOpen: setControlledOpen }) => {
-  const mutation = useDeleteVoucher();
-// Local state as fallback if no controlled state is provided
-  const [localOpen, setLocalOpen] = useState(false);
-
-  // Determine which open state to use
-  const isOpen = controlledOpen ?? localOpen;
-  const setIsOpen = setControlledOpen ?? setLocalOpen;
-  const handleDelete = () => {
-    mutation.mutate(voucherID, {
-      onSuccess: () => {
-        setIsOpen(false)
-        toast.success("Vendor deleted successfully!");
-      }, // Renamed to avoid naming conflict
-      onError: (error:any) => {
-        console.log(error);
-        setIsOpen(false)
-        toast.error("Failed to delete vendor, please try again later.");
-      },
-    });
-  };
-
-  return (
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-    <Modal button={false} title="Delete Voucher" width="full" open={isOpen} setOpen={setIsOpen}>
-      <div className="p-4">
-        <p>Are you sure you want to delete this Voucher?</p>
-        <div className="text-center md:text-right mt-4 md:flex md:justify-end space-x-4">
-          <Button onClick={handleDelete} isLoading={mutation.isPending} type="button" text="Delete" theme="red" />
-          <Button text="Cancel" type="button" theme="gray" color={true} onClick={() => setIsOpen(false)} />
-        </div>
-      </div>
-    </Modal>
-  );
-};
-
-
-export default DeleteModal;

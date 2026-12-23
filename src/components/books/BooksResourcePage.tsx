@@ -564,7 +564,6 @@ export function BooksResourcePage({
             if (!open) setPendingAction(null);
           }}
           title={pendingAction ? `${pendingAction.label}?` : 'Confirm'}
-          description="Are you sure you want to continue?"
           confirmText={pendingAction?.label ?? 'Confirm'}
           destructive={false}
           isLoading={saving}

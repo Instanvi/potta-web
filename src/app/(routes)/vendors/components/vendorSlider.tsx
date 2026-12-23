@@ -3,7 +3,6 @@ import React, { useContext, useEffect, useState } from 'react';
 import Input from '@potta/components/input';
 
 import Slider from '@potta/components/slideover';
-import { SingleValue } from 'react-select';
 import Select from '@potta/components/select';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';

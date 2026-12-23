@@ -1,7 +1,7 @@
 'use client';
-import { ReactNode } from 'react';
-import Modal from '@potta/components/modal';
-import Button from '@potta/components/button';
+
+import type { ReactNode } from 'react';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
 
 interface Props {
   open: boolean;
@@ -10,41 +10,24 @@ interface Props {
   confirmText?: string;
   danger?: boolean;
   isLoading?: boolean;
-  onConfirm: () => void;
+  onConfirm: () => unknown;
   onClose: () => void;
 }
 
-const ConfirmModal = ({
-  open,
-  title,
-  message,
-  confirmText = 'Confirm',
-  danger,
-  isLoading,
-  onConfirm,
-  onClose,
-}: Props) => (
-  <Modal
-    open={open}
-    setOpen={(value) => !value && onClose()}
-    title={title}
-    width="max-w-md"
-  >
-    <div className="px-6 pb-6">
-      <div className="text-sm text-gray-600">{message}</div>
-      <div className="flex justify-end gap-2 mt-6">
-        <Button text="Cancel" type="button" theme="gray" color onClick={onClose} />
-        <Button
-          text={confirmText}
-          type="button"
-          theme={danger ? 'danger' : 'default'}
-          onClick={onConfirm}
-          isLoading={isLoading}
-          disabled={isLoading}
-        />
-      </div>
-    </div>
-  </Modal>
-);
-
-export default ConfirmModal;
+/** The shared confirmation box, for screens that keep the open record in state. */
+export default function ConfirmModal({ open, title, message, confirmText, danger = false, isLoading, onConfirm, onClose }: Props) {
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={title}
+      description={message}
+      confirmText={confirmText}
+      destructive={danger}
+      isLoading={isLoading}
+      onConfirm={onConfirm}
+    />
+  );
+}

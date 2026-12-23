@@ -4,6 +4,7 @@ import React, { useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useAuthContextStore } from '@/store/use-auth-context-store';
 import { hasAnyPermission } from '@/lib/permissions';
+import { PageLoader } from '@/components/ui/loaders';
 import { hasAdminRole } from '@/lib/org-admin';
 
 interface CanProps {
@@ -16,14 +17,18 @@ interface CanProps {
 
 /** Renders children only when the user holds the permission (org admins always pass). */
 export function Can({ resource, action, children, fallback = null }: CanProps) {
-  const { canAccess } = useCan();
-  return <>{canAccess(resource, action) ? children : fallback}</>;
+  const { canAccess, isReady } = useCan();
+  if (canAccess(resource, action)) return <>{children}</>;
+  // Until permissions are known, "no access" would only flash by.
+  if (!isReady) return fallback ? <PageLoader compact /> : null;
+  return <>{fallback}</>;
 }
 
 export function useCan() {
   const { data: session } = useSession();
   const permissions = useAuthContextStore((s) => s.permissions);
   const roleNames = useAuthContextStore((s) => s.roleNames);
+  const sessionReady = useAuthContextStore((s) => s.sessionReady);
   const user = session?.user;
 
   const canAccess = useCallback(
@@ -45,5 +50,5 @@ export function useCan() {
     [user, roleNames, permissions],
   );
 
-  return { canAccess, canAccessAll, user, permissions };
+  return { canAccess, canAccessAll, user, permissions, isReady: !!user && sessionReady };
 }

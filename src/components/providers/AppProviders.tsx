@@ -4,7 +4,6 @@ import { SessionProvider } from 'next-auth/react';
 import { DataProvider } from './DataProvider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
-import { HeroUIProvider } from '@heroui/react';
 import { SessionTokenSync } from '@potta/components/auth/session-token-sync';
 import { AuthContextHydrator } from '@potta/components/auth/auth-context-hydrator';
 import { useState } from 'react';
@@ -25,15 +24,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <SessionProvider>
+    <SessionProvider refetchOnWindowFocus={false}>
       <SessionTokenSync />
       <AuthContextHydrator />
       <QueryClientProvider client={queryClient}>
         <DataProvider>
-          <HeroUIProvider>
-            <Toaster position="top-center" richColors closeButton />
-            {children}
-          </HeroUIProvider>
+          <Toaster position="top-right" richColors closeButton />
+          {children}
         </DataProvider>
       </QueryClientProvider>
     </SessionProvider>

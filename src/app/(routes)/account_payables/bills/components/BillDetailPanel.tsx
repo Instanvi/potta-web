@@ -400,7 +400,7 @@ export function BillDetailPanel({ billId }: { billId: string }) {
 
       <ConfirmModal
         open={confirmApprove}
-        title={`Approve bill ${bill.code}`}
+        title={`Approve bill ${bill.code}?`}
         message={`Approving posts ${formatMoney(total, bill.currency)} to the books (Dr expense ${billExpenseAccount(
           bill
         )} + VAT 445 / Cr vendor payable). Continue?`}
@@ -413,7 +413,7 @@ export function BillDetailPanel({ billId }: { billId: string }) {
       />
       <ConfirmModal
         open={Boolean(confirmSend)}
-        title={`${alreadySent ? 'Resend' : 'Send'} bill ${bill.code}`}
+        title={`${alreadySent ? 'Resend' : 'Send'} bill ${bill.code}?`}
         message={
           confirmSend === 'sms'
             ? `Text this bill to ${vendorPhone || 'the vendor phone'}?${

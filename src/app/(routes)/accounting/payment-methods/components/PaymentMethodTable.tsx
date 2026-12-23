@@ -191,7 +191,7 @@ const PaymentMethodTable = () => {
 
       <ConfirmModal
         open={!!toDelete}
-        title="Delete payment method"
+        title="Delete payment method?"
         message={`Remove “${toDelete?.name}”? Existing receipts keep their stored code.`}
         confirmText="Delete"
         danger

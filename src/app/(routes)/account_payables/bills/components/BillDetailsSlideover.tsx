@@ -288,7 +288,7 @@ const BillDetailsSlideover: React.FC<BillDetailsSlideoverProps> = ({ billId, onC
 
           <ConfirmModal
             open={confirmApprove}
-            title={`Approve bill ${bill.code}`}
+            title={`Approve bill ${bill.code}?`}
             message={`Approving posts ${formatMoney(total, bill.currency)} to the books (Dr expense ${billExpenseAccount(
               bill
             )} + VAT 445 / Cr vendor payable). Continue?`}

@@ -1,4 +1,10 @@
 'use client';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/dropdown';
 import Button from '@potta/components/button';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -207,33 +213,21 @@ const Filter = ({ rows = [], table }: { rows?: Product[]; table?: Table<Product>
             </Can>
             </ListActionsMenu>
             <Can resource="Item" action="create">
-              <div className="relative">
-                <Button
-                  type="button"
-                  text="New item"
-                  icon={<Plus size={16} />}
-                  theme="default"
-                  onClick={() => setIsKindMenuOpen((open) => !open)}
-                />
-                {isKindMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setIsKindMenuOpen(false)} />
-                    <div className="absolute right-0 z-50 mt-2 w-64 border border-black/10 bg-white py-1 shadow-lg">
-                      {ITEM_KINDS.map((kind) => (
-                        <button
-                          key={kind.value}
-                          type="button"
-                          className="block w-full px-4 py-2 text-left hover:bg-gray-50"
-                          onClick={() => startCreate(kind.value)}
-                        >
-                          <span className="block text-sm font-medium">{kind.label}</span>
-                          <span className="block text-xs text-muted-foreground">{kind.hint}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
+              <DropdownMenu open={isKindMenuOpen} onOpenChange={setIsKindMenuOpen}>
+                <DropdownMenuTrigger asChild>
+                  <span className="inline-flex">
+                    <Button type="button" text="New item" icon={<Plus size={16} />} theme="default" />
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  {ITEM_KINDS.map((kind) => (
+                    <DropdownMenuItem key={kind.value} className="block" onSelect={() => startCreate(kind.value)}>
+                      <span className="block font-medium">{kind.label}</span>
+                      <span className="block text-xs text-muted-foreground">{kind.hint}</span>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </Can>
           </>
         }

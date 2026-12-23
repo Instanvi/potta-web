@@ -8,7 +8,6 @@ import axios from 'config/axios.config';
 import { useCan } from '@/components/auth/can';
 import { LocationScopeSelect } from '@/components/shared/LocationScopeSelect';
 import type { ReportScopeMode } from '@/lib/reports-catalog';
-import { useAuthContextStore } from '@/store/use-auth-context-store';
 import { OverviewLoading, OverviewTab } from './_components/OverviewTab';
 import RootLayout from '../layout';
 import { ErrorState, PageContainer, Panel, StatCard, Tabs } from '../_shared/states';
@@ -146,9 +145,7 @@ const DonutList = ({ title, rows, empty }: { title: string; rows: Ranked; empty:
 };
 
 export default function HomePage() {
-  const { canAccess, user } = useCan();
-  // Until permissions are known the wrong tab would load, and its figures with it.
-  const ready = useAuthContextStore((s) => s.sessionReady) && !!user;
+  const { canAccess, isReady: ready } = useCan();
   const mayOverview =
     canAccess('Accounts', 'view-all') || canAccess('GeneralLedger', 'income-statement') || canAccess('Ledger', 'view-income-statement');
   const [picked, setPicked] = useState<View>('overview');

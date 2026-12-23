@@ -1,92 +1,26 @@
-import React, { Fragment, ReactNode, useState } from 'react';
-import { Transition, Dialog } from '@headlessui/react';
-import Button from './button';
+'use client';
+
+import type { ReactNode } from 'react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/shadcn/dialog';
+import { cn } from '@/lib/utils';
 
 type Props = {
   title?: string;
+  /** Widest it may get, for example `max-w-md`. */
   width?: string;
   children: ReactNode;
-  text?: string;
-  icon?: any;
   open: boolean;
   setOpen: (value: boolean) => void;
-  button?: boolean;
 };
 
-const Modal: React.FC<Props> = ({
-  title,
-  children,
-  width,
-  text,
-  icon,
-  open,
-  setOpen,
-  button,
-}) => {
+/** Titled box in the middle of the screen. To ask "are you sure?", use ConfirmDialog. */
+export default function Modal({ title, children, width = 'max-w-2xl', open, setOpen }: Props) {
   return (
-    <div>
-      {button &&
-        <Button
-          theme="red"
-          height={true}
-          width="full"
-          text={text}
-          type={'submit'}
-          icon={icon}
-          onClick={() => setOpen(false)}
-        />
-}
-
-      <Transition.Root show={open} as={Fragment}>
-        <Dialog as="div" className="relative z-40" onClose={() => setOpen(false)} open={open}>
-          <Transition.Child
-            as={Fragment}
-            enter="ease-out duration-300"
-            enterFrom="opacity-0"
-            enterTo="opacity-100"
-            leave="ease-in duration-200"
-            leaveFrom="opacity-100"
-            leaveTo="opacity-0"
-          >
-            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-          </Transition.Child>
-
-          <div className="fixed inset-0 z-10 overflow-y-auto">
-            <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
-              <Transition.Child
-                as={Fragment}
-                enter="ease-out duration-300"
-                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-                enterTo="opacity-100 translate-y-0 sm:scale-100"
-                leave="ease-in duration-200"
-                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              >
-                <Dialog.Panel
-                  className={`relative transform overflow-hidden rounded-[2px] bg-transparent text-left transition-all ${
-                    width ? width : 'w-screen'
-                  }`}
-                >
-                  <div className=" bg-white transform overflow-hidden rounded-[2px] pt-4">
-                    <div
-                      className={`flex ${
-                        title ? 'justify-between ' : 'justify-end'
-                      } px-4 py-2`}
-                    >
-                      {title && (
-                        <h1 className="text-xl font-medium ">{title}</h1>
-                      )}
-                    </div>
-                    {children}
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
-          </div>
-        </Dialog>
-      </Transition.Root>
-    </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent aria-describedby={undefined} className={cn('block p-0', width)}>
+        <DialogTitle className={title ? 'px-6 pb-2 pr-12 pt-6' : 'sr-only'}>{title ?? 'Dialog'}</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
   );
-};
-
-export default Modal;
+}

@@ -23,7 +23,8 @@ export function MobileBar() {
         </SheetTrigger>
         <SheetContent
           side="left"
-          className="gap-0 border-r p-0 sm:p-0 data-[state=closed]:!animate-none md:hidden [&>button:first-child]:hidden"
+          className="gap-0 border-r p-0 sm:p-0 data-[state=closed]:!animate-none md:hidden"
+          showClose={false}
           // It closes at once: the page being left is hidden mid-animation and would flash the menu on Back.
           // Sheets are full width on phones; the menu leaves the page visible beside it.
           style={{ width: 'min(85vw, 320px)' }}

@@ -390,7 +390,13 @@ export function DataTable<TData>({
                     onRowClick && 'cursor-pointer',
                     row.getIsSelected() && 'bg-muted hover:bg-muted'
                   )}
-                  onClick={() => onRowClick?.(row.original)}
+                  onClick={(event) => {
+                    // A click in a menu or box opened from this row reaches the row too, and so does
+                    // one on its own buttons. Neither is a click on the row.
+                    const target = event.target as Element;
+                    if (!event.currentTarget.contains(target) || target.closest('button, a, input, label')) return;
+                    onRowClick?.(row.original);
+                  }}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell

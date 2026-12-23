@@ -4,7 +4,7 @@ import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import BankAccountCard from './components/BankAccountCard';
 import BankAccountCardSkeleton from './components/BankAccountCardSkeleton';
 import BankAccountsFilter from './components/filters';
-import CustomDeleteModal from './components/DeleteModal';
+import DeleteDialog from '@/components/shared/DeleteDialog';
 import { useGetBankAccounts } from './hooks/useGetBankAccounts';
 import { useDeleteBankAccount } from './hooks/useDeleteBankAccount';
 import { toast } from 'sonner';
@@ -79,20 +79,6 @@ const BankAccountsPage = () => {
   };
 
   // Handler to actually delete
-  const handleDelete = () => {
-    if (!deleteId) return;
-    deleteAccount.mutate(deleteId, {
-      onSuccess: () => {
-        toast.success('Bank account deleted successfully!');
-        setDeleteOpen(false);
-        setDeleteId(null);
-        router.push('/treasury/bank-accounts');
-      },
-      onError: () => {
-        toast.error('Failed to delete bank account, please try again later.');
-      },
-    });
-  };
 
   return (
     <RootLayout>
@@ -180,14 +166,14 @@ const BankAccountsPage = () => {
         )}
 
         {/* Custom Delete Modal rendered once at the root */}
-        {deleteId && (
-          <CustomDeleteModal
-            accountId={deleteId}
-            open={deleteOpen}
-            setOpen={setDeleteOpen}
-            onDelete={handleDelete}
-          />
-        )}
+        <DeleteDialog
+          open={deleteOpen}
+          setOpen={setDeleteOpen}
+          noun="bank account"
+          onDelete={async () => {
+            if (deleteId) await deleteAccount.mutateAsync(deleteId);
+          }}
+        />
       </PageContainer>
     </RootLayout>
   );

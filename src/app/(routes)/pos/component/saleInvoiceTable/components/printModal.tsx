@@ -72,7 +72,7 @@ const ModalPrint: React.FC<PrintModalProps> = ({
 
   return (
     <Modal
-      width="w-[800px]"
+      width="max-w-[800px]"
       open={open}
       setOpen={setOpen}
       title="Print Receipt"

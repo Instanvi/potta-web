@@ -1,4 +1,6 @@
-import CryptoJS from "crypto-js";
+// Only what is used: the whole library is five times the size.
+import AES from "crypto-js/aes";
+import Utf8 from "crypto-js/enc-utf8";
 
 /**
  * Global shared keys for simple cross-app payload encryption.
@@ -22,7 +24,7 @@ export const EncryptionUtils = {
   encrypt: <T extends object>(data: T): string => {
     try {
       const jsonString = JSON.stringify(data);
-      const encrypted = CryptoJS.AES.encrypt(jsonString, SECRET_KEY).toString();
+      const encrypted = AES.encrypt(jsonString, SECRET_KEY).toString();
       
       // Make it URL safe
       return encodeURIComponent(encrypted);
@@ -40,8 +42,8 @@ export const EncryptionUtils = {
       if (!encryptedStr) return null;
       
       const decoded = decodeURIComponent(encryptedStr);
-      const bytes = CryptoJS.AES.decrypt(decoded, SECRET_KEY);
-      const decryptedString = bytes.toString(CryptoJS.enc.Utf8);
+      const bytes = AES.decrypt(decoded, SECRET_KEY);
+      const decryptedString = bytes.toString(Utf8);
       
       if (!decryptedString) return null;
       return JSON.parse(decryptedString) as T;

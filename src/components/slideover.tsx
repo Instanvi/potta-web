@@ -1,7 +1,8 @@
 'use client';
 import { ReactNode, useState, FC, useEffect } from 'react';
-import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { X } from '@phosphor-icons/react';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 import Button from './button';
 
 interface Tab {
@@ -177,92 +178,67 @@ const Slider: FC<props> = ({
           />
         )}
       </div>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        className="relative z-[110] overflow-x-hidden"
-      >
-        <DialogBackdrop
-          transition
-          className="fixed inset-0 bg-black/40 transition-opacity duration-300 data-[closed]:opacity-0"
-        />
-        <div className="fixed inset-0 overflow-hidden">
-          <div className="absolute inset-0 overflow-hidden">
-            {/* Every slide-over opens from the right at half the screen (full width on phones). */}
+      {/* Opens from the right at half the screen (full width on phones). */}
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          showClose={false}
+          aria-describedby={undefined}
+          // `transform` keeps the forms' fixed button bars inside the panel.
+          className={cn('transform gap-0 p-0', !noPanelScroll && 'overflow-hidden')}
+          style={wide ? { width: '100%', maxWidth: '100%' } : undefined}
+        >
+          <div className={cn('flex h-full flex-col bg-white', !noPanelScroll && 'overflow-y-auto', sliderClass)}>
             <div
-              className={`pointer-events-none fixed inset-y-0 right-0 flex w-full ${
-                wide ? '' : 'sm:w-1/2'
-              }`}
+              className={cn(
+                'flex w-full shrink-0 items-center justify-between border-b border-black/10 px-4 sm:px-6',
+                tabs ? 'py-3' : 'py-5',
+              )}
             >
-              <DialogPanel
-                transition
-                className="pointer-events-auto h-screen w-full transform border-l border-black/[0.08] bg-white shadow-xl transition duration-300 ease-in-out data-[closed]:translate-x-full"
-                style={noPanelScroll ? { overflowY: 'visible' } : {}}
-              >
-                <div
-                  className={`flex h-full flex-col bg-white ${
-                    noPanelScroll ? '' : 'overflow-y-auto'
-                  } ${sliderClass}`}
+              <div className="flex min-w-0 flex-1 items-end gap-8">
+                <SheetTitle className="text-base sm:text-lg">{title}</SheetTitle>
+                {tabs && tabs.length > 0 && (
+                  <div className="flex w-fit">
+                    {tabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveTab(tab.id)}
+                        className={cn(
+                          'flex cursor-pointer items-center px-4 text-muted-foreground',
+                          activeTab === tab.id && 'border-b-2 border-primary font-medium text-primary',
+                        )}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {!closeButton && (
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close panel"
+                  className="-mr-2 ml-3 flex size-10 shrink-0 items-center justify-center rounded-[2px] text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                  <div
-                    className={`flex w-full shrink-0 items-center justify-between border-b border-black/10 px-6 ${
-                      tabs ? 'py-3' : 'py-5'
-                    }`}
-                  >
-                    <div className="flex flex-1 items-end gap-8">
-                      <DialogTitle className="text-base !font-medium text-foreground sm:text-lg">
-                        {title}
-                      </DialogTitle>
-                      {tabs && tabs.length > 0 && (
-                        <div className="flex w-fit">
-                          {tabs.map((tab) => (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              onClick={() => setActiveTab(tab.id)}
-                              className={`flex cursor-pointer items-center px-4 text-muted-foreground duration-500 ease-in-out ${
-                                activeTab === tab.id &&
-                                'border-b-2 border-primary font-medium text-primary'
-                              }`}
-                            >
-                              <p>{tab.label}</p>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <div className="ml-3 flex h-7 items-center">
-                      {!closeButton && (
-                        <button
-                          type="button"
-                          onClick={() => setOpen(false)}
-                          className="relative rounded-[2px] text-muted-foreground hover:text-foreground focus:outline-none focus:ring-[3px] focus:ring-ring/30"
-                        >
-                          <span className="absolute -inset-2.5" />
-                          <span className="sr-only">Close panel</span>
-                          <XMarkIcon aria-hidden="true" className="h-6 w-6" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div
-                    className={`custom-scrollbar flex flex-1 bg-white ${
-                      wide
-                        ? 'min-h-0 overflow-hidden p-0'
-                        : 'justify-center overflow-y-auto px-6 py-5'
-                    } ${sliderContentClass ?? ''}`}
-                  >
-                    {tabs && tabs.length > 0
-                      ? tabs.find((tab) => tab.id === activeTab)?.content ||
-                        children
-                      : children}
-                  </div>
-                </div>
-              </DialogPanel>
+                  <X size={20} />
+                </button>
+              )}
+            </div>
+            <div
+              className={cn(
+                'custom-scrollbar flex flex-1 bg-white',
+                wide ? 'min-h-0 overflow-hidden p-0' : 'justify-center overflow-y-auto px-4 py-5 sm:px-6',
+                sliderContentClass,
+              )}
+            >
+              {tabs && tabs.length > 0
+                ? tabs.find((tab) => tab.id === activeTab)?.content || children
+                : children}
             </div>
           </div>
-        </div>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

@@ -51,11 +51,10 @@ const ModalCoupon: React.FC<CouponModalProps> = ({
 
   return (
     <Modal
-      width='w-[600px]'
+      width="max-w-[600px]"
       open={isOpen}
       setOpen={setIsOpen}
       title='Add Coupon'
-      text='Add Coupon'
     >
       <div className='mb-2 px-2 w-full flex flex-col justify-center'>
         <div className='w-full'>

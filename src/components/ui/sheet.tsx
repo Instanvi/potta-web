@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { focusPanel, keepOpenForToasts, OVERLAY_BACKDROP } from "@/lib/overlay-styles";
 import { cn } from "@potta/lib/utils";
 import { Button } from "@potta/components/shadcn/button";
 
@@ -17,8 +18,8 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     className={cn(
-      /* Above DocumentWorkspace (z-[100]) so sheets work on full-screen creates */
-      "fixed inset-0 z-[110] bg-black/40 data-[state=open]:animate-in data-[state=closed]:animate-out",
+      OVERLAY_BACKDROP,
+      'data-[state=open]:![animation-duration:250ms] data-[state=closed]:![animation-duration:250ms]',
       className
     )}
     {...props}
@@ -29,9 +30,9 @@ SheetOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const sheetVariants = {
   right:
-    "inset-y-0 right-0 h-full border-l bg-white data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
+    "inset-y-0 right-0 h-full border-l bg-white ease-out data-[state=open]:![animation-duration:250ms] data-[state=closed]:![animation-duration:250ms] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
   left:
-    "inset-y-0 left-0 h-full border-r bg-white data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
+    "inset-y-0 left-0 h-full border-r bg-white ease-out data-[state=open]:![animation-duration:250ms] data-[state=closed]:![animation-duration:250ms] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
 };
 
 /** Every sheet is half the screen (full width on phones); applied last so callers' width classes can't override it. */
@@ -41,28 +42,37 @@ const SHEET_WIDTH =
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   side?: "left" | "right";
+  /** The cross in the corner. */
+  showClose?: boolean;
 }
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
+>(({ side = "right", className, children, showClose = true, onInteractOutside, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed z-[110] flex h-full flex-col bg-white p-6 shadow-lg transition ease-in-out",
+        "fixed z-[110] flex h-full flex-col bg-white p-6 shadow-lg outline-none",
         sheetVariants[side],
         className,
         SHEET_WIDTH
       )}
+      onOpenAutoFocus={focusPanel}
+      onInteractOutside={(event) => {
+        keepOpenForToasts(event);
+        onInteractOutside?.(event);
+      }}
       {...props}
     >
-      <DialogPrimitive.Close className="absolute right-4 top-4 z-10 rounded-[2px] opacity-70 hover:opacity-100">
+      {showClose ? (
+        <DialogPrimitive.Close className="absolute right-4 top-4 z-10 rounded-[2px] opacity-70 hover:opacity-100">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
+      ) : null}
       {children}
     </DialogPrimitive.Content>
   </SheetPortal>

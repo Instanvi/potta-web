@@ -418,7 +418,7 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
       />
       <ConfirmModal
         open={Boolean(confirmSend)}
-        title={`${alreadySent ? 'Resend' : 'Send'} invoice ${invoice.invoiceNumber || invoice.invoiceId}`}
+        title={`${alreadySent ? 'Resend' : 'Send'} invoice ${invoice.invoiceNumber || invoice.invoiceId}?`}
         message={
           confirmSend === 'sms'
             ? `Text this invoice to ${customerPhone || 'the customer phone'}?${

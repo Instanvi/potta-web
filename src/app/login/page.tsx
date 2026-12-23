@@ -9,7 +9,6 @@ function LoginRedirect() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    console.log("Initiating login redirect...");
     const superAppUrl = process.env.NEXT_PUBLIC_SUPER_APP_URL || 'https://auth.instanvi.com';
     const currentOrigin = window.location.origin;
     
@@ -24,7 +23,6 @@ function LoginRedirect() {
     authUrl.searchParams.set('callbackUrl', pottaCallbackUrl);
     authUrl.searchParams.set('desktop', 'true');
     
-    console.log("Redirecting to:", authUrl.toString());
     window.location.href = authUrl.toString();
   }, [searchParams]);
 

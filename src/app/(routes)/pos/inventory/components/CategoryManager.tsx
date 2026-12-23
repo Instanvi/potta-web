@@ -23,6 +23,7 @@ import Input from '@potta/components/input';
 import { useProductCategoryManager } from '../_hooks/useProductCategoryManager';
 import { ListToolbar } from '../../../_shared/states';
 import ButtonLegacy from '@potta/components/button';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import { ExportButton } from '@potta/components/export-button';
 import { fetchAllPages } from '@potta/lib/fetch-all-pages';
 import { productCategoryApi } from '../_utils/api';
@@ -248,30 +249,16 @@ const CategoryManager = () => {
         </SheetContent>
       </Sheet>
 
-      {deleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-          <div className="dashboard-panel w-full max-w-md p-8">
-            <h3 className="mb-4 text-xl font-medium tracking-tight">Delete Category</h3>
-            <p className="text-sm text-muted-foreground">
-              Are you sure you want to delete this category?
-            </p>
-            <div className="mt-6 flex justify-end gap-2">
-              <ButtonLegacy
-                text="Cancel"
-                type="button"
-                theme="gray"
-                onClick={() => setDeleteId(null)}
-              />
-              <ButtonLegacy
-                text="Delete"
-                type="button"
-                theme="red"
-                onClick={handleDelete}
-              />
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={!!deleteId}
+        onOpenChange={(open) => {
+          if (!open) setDeleteId(null);
+        }}
+        title="Delete category?"
+        description="This cannot be undone."
+        confirmText="Delete"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 };

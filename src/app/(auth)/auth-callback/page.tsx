@@ -11,6 +11,7 @@ import { signIn, useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { EncryptionUtils, AuthPayload } from "@/lib/security";
 import { setAccessToken } from "@/lib/access-token";
+import { safeCallbackPath } from "@/lib/safe-callback";
 import { useAuthContextStore } from "@/store/use-auth-context-store";
 import { hydrateAuthContext } from "@/components/auth/auth-context-hydrator";
 import {
@@ -39,7 +40,7 @@ function AuthCallbackContent() {
   const storeSession = useAuthContextStore((s) => s.sessionReady && !!s.organizationId);
 
   const payloadStr = searchParams.get("payload");
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = safeCallbackPath(searchParams.get("callbackUrl"), "/");
 
   const setAuthTimeout = useCallback(() => {
     const timeoutId = setTimeout(() => {
@@ -167,7 +168,6 @@ function AuthCallbackContent() {
         processedRef.current = true;
         setAuthStatus(AuthStatus.SUCCESS);
         clearAuthTimeout();
-        await new Promise((r) => setTimeout(r, 100));
         window.location.replace(callbackUrl);
         return true;
       } catch (e) {
@@ -192,7 +192,9 @@ function AuthCallbackContent() {
       )
         return;
 
-      if (sessionStatus === "authenticated" && storeSession) {
+      // A payload is a new sign-in from the hub, maybe for another company or user, so it always
+      // replaces the session that is already here.
+      if (!payloadStr && sessionStatus === "authenticated" && storeSession) {
         processedRef.current = true;
         if (isMounted) {
           setAuthStatus(AuthStatus.SUCCESS);
@@ -217,6 +219,7 @@ function AuthCallbackContent() {
   }, [
     sessionStatus,
     storeSession,
+    payloadStr,
     callbackUrl,
     authStatus,
     setAuthTimeout,

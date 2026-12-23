@@ -7,6 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@potta/components/shadcn/select';
+import Modal from '@/components/modal';
+import { Button } from '@/components/shadcn/button';
 import { productApi } from '@potta/app/(routes)/pos/inventory/_utils/api';
 import type { Product } from '@potta/app/(routes)/pos/inventory/_utils/types';
 import { priceCatalogSelection } from '@/lib/catalog-price';
@@ -83,7 +85,6 @@ export default function ProductChooser({
     });
   }, [open, productId]);
 
-  if (!open) return null;
   const variation = detail?.variations?.find((v) => v.uuid === variationId);
   const packages = [...(detail?.packagePrices ?? []), ...(detail?.variationPackagePrices ?? [])];
   const pkg = packages.find((p) => p.uuid === packageId);
@@ -96,9 +97,15 @@ export default function ProductChooser({
     : { unitPrice: 0 };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md space-y-3 rounded-[2px] bg-white p-5">
-        <h3 className="text-lg font-medium">{detail?.name ?? 'Choose options'}</h3>
+    <Modal
+      open={open}
+      setOpen={(next) => {
+        if (!next) onClose();
+      }}
+      title={detail?.name ?? 'Choose options'}
+      width="max-w-md"
+    >
+      <div className="space-y-3 px-6 pb-6 pt-2">
         {(detail?.variations?.length ?? 0) > 0 && (
           <OptionalSelect
             value={variationId}
@@ -136,12 +143,12 @@ export default function ProductChooser({
           </label>
         ))}
         <div className="flex justify-end gap-2">
-          <button type="button" className="h-12 px-3 text-sm" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="h-12 bg-primary px-3 text-sm text-white"
+            disabled={!detail}
             onClick={() => {
               if (!detail) return;
               onConfirm(
@@ -158,9 +165,9 @@ export default function ProductChooser({
             }}
           >
             Add
-          </button>
+          </Button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

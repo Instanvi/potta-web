@@ -371,7 +371,7 @@ const CreditNotesView = () => {
       <ApplyInvoiceModal creditNote={toApply} onClose={() => setToApply(null)} />
       <ConfirmModal
         open={!!toApprove}
-        title="Approve credit note"
+        title="Approve credit note?"
         message={`Approving ${toApprove?.creditNoteId} posts the accounting entries. Continue?`}
         confirmText="Approve"
         isLoading={approveMutation.isPending}
@@ -385,7 +385,7 @@ const CreditNotesView = () => {
       />
       <ConfirmModal
         open={!!toDelete}
-        title="Delete credit note"
+        title="Delete credit note?"
         message={`Delete ${toDelete?.creditNoteId}? This cannot be undone.`}
         confirmText="Delete"
         danger

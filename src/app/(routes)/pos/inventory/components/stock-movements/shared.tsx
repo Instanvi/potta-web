@@ -1,6 +1,6 @@
 import React, { ReactNode } from 'react';
-import Button from '@potta/components/button';
 import Select from '@potta/components/select';
+import SharedConfirmDialog from '@/components/shared/ConfirmDialog';
 import SearchableSelect from '@potta/components/searchableSelect';
 import { StatusBadge } from '../../../../_shared/states';
 import useGetAllProducts from '../../_hooks/useGetAllProducts';
@@ -133,25 +133,20 @@ export const ConfirmDialog = ({
   loading?: boolean;
   onConfirm: () => void;
   onClose: () => void;
-}) =>
-  open ? (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
-      <div className="w-full max-w-md rounded-[2px] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <h3 className="text-base font-medium">{title}</h3>
-        <div className="mt-2 text-sm text-muted-foreground">{description}</div>
-        <div className="mt-6 flex justify-end gap-2">
-          <Button text="Cancel" type="button" theme="gray" onClick={onClose} />
-          <Button
-            text={confirmText}
-            type="button"
-            theme={danger ? 'red' : 'default'}
-            isLoading={loading}
-            onClick={onConfirm}
-          />
-        </div>
-      </div>
-    </div>
-  ) : null;
+}) => (
+  <SharedConfirmDialog
+    open={open}
+    onOpenChange={(next) => {
+      if (!next) onClose();
+    }}
+    title={title}
+    description={description}
+    confirmText={confirmText}
+    destructive={!!danger}
+    isLoading={loading}
+    onConfirm={onConfirm}
+  />
+);
 
 export const RowActions = ({
   pending,

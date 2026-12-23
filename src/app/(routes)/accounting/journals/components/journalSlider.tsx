@@ -14,14 +14,7 @@ import { accountKeys } from '../../_hooks/useAccounts';
 import { journalApi } from '../utils/api';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@potta/components/shadcn/dialog';
+import ConfirmDialog from '@/components/shared/ConfirmDialog';
 import CurrencyInput from '@potta/components/currencyInput';
 import { Account } from '../../utils/types';
 import { CreateJournalPayload } from '../utils/types';
@@ -280,9 +273,9 @@ const JournalSlider: React.FC<JournalSliderProps> = ({
       >
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="relative overflow-hidden w-full max-w-6xl h-full"
+          className="relative h-full w-full max-w-6xl"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 overflow-hidden min-h-full gap-4 p-4">
+          <div className="grid grid-cols-1 gap-4 p-4 pb-20 sm:grid-cols-2">
             {/* Left Column */}
             <div className="space-y-4">
               <div>
@@ -378,7 +371,7 @@ const JournalSlider: React.FC<JournalSliderProps> = ({
                 </div>
               )}
 
-              <div className="space-y-4 max-h-[400px] overflow-y-auto">
+              <div className="space-y-4">
                 {lines.map((line, index) => (
                   <div key={index} className="dashboard-panel space-y-3 p-4">
                     <div className="flex justify-between items-center">
@@ -467,30 +460,15 @@ const JournalSlider: React.FC<JournalSliderProps> = ({
         </form>
       </Slider>
 
-      <Dialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
-        <DialogContent className="sm:max-w-[425px] !rounded-none animate-in fade-in-0 zoom-in-95 duration-300">
-          <DialogHeader>
-            <DialogTitle>Confirm Journal Creation</DialogTitle>
-            <DialogDescription>
-              This action cannot be undone. Are you sure you want to create this
-              journal entry? Please verify all the details before proceeding.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              text="Cancel"
-              type="button"
-              theme="outline"
-              onClick={() => setIsConfirmOpen(false)}
-            />
-            <Button
-              text="Create Journal"
-              type="button"
-              onClick={handleConfirmCreate}
-            />
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={isConfirmOpen}
+        onOpenChange={setIsConfirmOpen}
+        title="Create this journal entry?"
+        description="Check the accounts and amounts first. It posts to your books right away."
+        confirmText="Create"
+        destructive={false}
+        onConfirm={handleConfirmCreate}
+      />
     </>
   );
 };

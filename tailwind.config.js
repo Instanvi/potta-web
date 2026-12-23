@@ -1,5 +1,4 @@
 const { join } = require('path');
-const { heroui } = require('@heroui/react');
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -8,7 +7,6 @@ module.exports = {
     join(__dirname, 'pages/**/*.{ts,tsx,js,jsx}'),
     join(__dirname, 'components/**/*.{ts,tsx,js,jsx}'),
     join(__dirname, 'app/**/*.{ts,tsx,js,jsx}'),
-    './node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     extend: {
@@ -168,8 +166,5 @@ module.exports = {
   darkMode: 'class',
   plugins: [
     require('tailwindcss-animate'),
-    heroui({
-      layout: { radius: { small: '2px', medium: '3px', large: '4px' } },
-    }),
   ],
 };

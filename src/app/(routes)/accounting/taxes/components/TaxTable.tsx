@@ -267,7 +267,7 @@ const TaxTable = () => {
       />
       <ConfirmModal
         open={!!toDelete}
-        title="Delete tax"
+        title="Delete tax?"
         message={`Delete ${toDelete?.name}? Items using it will no longer be taxed with it.`}
         confirmText="Delete"
         danger
