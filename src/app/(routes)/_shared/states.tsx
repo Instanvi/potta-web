@@ -34,50 +34,35 @@ export const Panel = ({ children, className }: { children: ReactNode; className?
   <div className={cn('dashboard-panel', className)}>{children}</div>
 );
 
-/** KPI card: small label over a large tabular value. */
+/** Height every stat card shares, so a row of them lines up. Same as the expense app. */
+export const STAT_CARD = 'dashboard-panel flex h-full min-h-40 flex-col justify-between gap-4 p-5';
+
+/** KPI card: label at the top, large tabular value at the bottom. */
 export const StatCard = ({
   label,
   value,
   hint,
   tone,
-  size = 'default',
 }: {
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   tone?: 'default' | 'success' | 'destructive';
-  /** `lg` — roomier padding and type for Books overview / dashboards. */
-  size?: 'default' | 'lg';
 }) => (
-  <div
-    className={cn(
-      'dashboard-panel h-full',
-      size === 'lg' ? 'min-h-[132px] px-6 py-5' : 'p-4',
-    )}
-  >
-    <p
-      className={cn(
-        'text-muted-foreground',
-        size === 'lg' ? 'text-sm font-normal leading-snug' : 'text-xs',
-      )}
-    >
-      {label}
-    </p>
-    <p
-      className={cn(
-        'font-medium tabular-nums tracking-tight',
-        size === 'lg' ? 'mt-2 text-xl leading-tight sm:text-2xl' : 'mt-1 text-xl',
-        tone === 'success' && 'text-success',
-        tone === 'destructive' && 'text-destructive',
-      )}
-    >
-      {value}
-    </p>
-    {hint && (
-      <p className={cn('text-muted-foreground', size === 'lg' ? 'mt-2 text-sm' : 'mt-1 text-[11px]')}>
-        {hint}
+  <div className={STAT_CARD}>
+    <p className="text-sm text-muted-foreground">{label}</p>
+    <div>
+      <p
+        className={cn(
+          'break-words text-2xl font-medium tabular-nums tracking-tight',
+          tone === 'success' && 'text-success',
+          tone === 'destructive' && 'text-destructive',
+        )}
+      >
+        {value}
       </p>
-    )}
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </div>
   </div>
 );
 

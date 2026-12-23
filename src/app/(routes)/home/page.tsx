@@ -193,13 +193,11 @@ export default function HomePage() {
           <>
             <div className="grid gap-4 lg:grid-cols-[1fr_1fr_2fr]">
               <StatCard
-                size="lg"
                 label={side === 'collections' ? 'Total collected' : 'Total spend'}
                 value={query.isLoading ? '…' : xaf(block?.total ?? 0)}
                 hint={side === 'collections' ? 'Money into cash and bank accounts' : 'Money out of cash and bank accounts'}
               />
               <StatCard
-                size="lg"
                 label="Transactions"
                 value={query.isLoading ? '…' : formatAmount(block?.count ?? 0)}
                 hint="Posted journals in the period"
@@ -212,7 +210,7 @@ export default function HomePage() {
                   href={side === 'collections' ? '/account_receivables/invoice' : '/account_payables/bills'}
                 />
               ) : (
-                <Panel className="min-h-[132px] animate-pulse bg-muted/40">{null}</Panel>
+                <Panel className="min-h-40 animate-pulse bg-muted/40">{null}</Panel>
               )}
             </div>
 

@@ -4,7 +4,10 @@
 
 /* Shared Instanvi tokens (same values as instanvi-payroll-expense-fe app/globals.css). */
 :root {
-  --main-bg: #f7f7f8;
+  --main-bg: #ffffff;
+  /* Icon rail and links panel, as in the payroll app: light grey beside a white page. */
+  --sidebar-bg: #f9f9f9;
+  --line: #dddddd;
   /* Inputs / selects on page canvas and white sheets — never pure white */
   --field-bg: #f1f2f4;
   --brand: #0b5d1e;
@@ -22,8 +25,7 @@
 @layer components {
   /* Talk-aligned main card surface used across Potta content blocks. */
   .dashboard-panel {
-    @apply rounded-md border border-[#EEEEEE] bg-white;
-    box-shadow: var(--shadow-card);
+    @apply rounded-md border border-[color:var(--line)] bg-white;
   }
 
   .shadow-card {

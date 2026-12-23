@@ -214,11 +214,11 @@ const Sidebars = () => {
 
   return (
     <aside
-      className="flex h-screen border-r border-black/[0.08] bg-white font-sans"
+      className="flex h-screen border-r border-[color:var(--line)] bg-[var(--sidebar-bg)] font-sans"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div className="flex w-14 shrink-0 flex-col items-center gap-2 bg-[#F9F9F9] py-3">
+      <div className="flex w-14 shrink-0 flex-col items-center gap-2 py-3">
         {homeModule ? (
           <button
             type="button"
@@ -291,10 +291,10 @@ const Sidebars = () => {
 
       {showPanel && (
         <div
-          className="flex min-w-0 flex-col border-l border-black/[0.06] bg-white"
+          className="flex min-w-0 flex-col border-l border-[color:var(--line)]"
           style={{ width: SIDEBAR_PANEL_WIDTH }}
         >
-          <div className="shrink-0 border-b border-black/[0.06] px-3 pb-1 pt-3">
+          <div className="shrink-0 border-b border-[color:var(--line)] px-3 pb-1 pt-3">
             <p className="truncate text-sm font-semibold text-foreground">{active.title}</p>
             <LocationSwitcher className="-ml-2.5 w-[calc(100%+1.25rem)] max-w-none" />
           </div>
@@ -318,7 +318,7 @@ const Sidebars = () => {
                   className={cn(
                     'flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors',
                     on
-                      ? 'bg-primary font-medium text-primary-foreground'
+                      ? 'bg-brand-subtle font-medium text-primary'
                       : 'text-foreground hover:bg-brand-subtle hover:text-primary'
                   )}
                 >

@@ -132,7 +132,6 @@ const AgingTab = ({ type }: { type: SubLedgerKind }) => {
             <StatCard
               label="Total outstanding"
               value={formatAmount(totals.balance)}
-              size="lg"
             />
             <StatCard label="Current" value={formatAmount(totals.current)} />
             <StatCard

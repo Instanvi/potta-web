@@ -1,9 +1,9 @@
 import { Skeleton } from '@/components/ui/loaders';
 
-/** Matches `StatCard size="lg"` so the grid doesn't shift when the metric arrives. */
+/** Matches `StatCard` so the grid doesn't shift when the metric arrives. */
 export function KpiWidgetSkeleton() {
   return (
-    <div className="dashboard-panel h-full min-h-[132px] px-6 py-5" role="status" aria-busy="true">
+    <div className="dashboard-panel h-full min-h-40 p-5" role="status" aria-busy="true">
       <Skeleton className="h-4 w-28" />
       <Skeleton className="mt-4 h-8 w-32" />
       <span className="sr-only">Loading metric…</span>

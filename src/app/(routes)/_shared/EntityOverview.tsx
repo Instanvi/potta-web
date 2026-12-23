@@ -160,7 +160,7 @@ export function EntityOverview({
                 <Skeleton className="h-7 w-32" />
               </div>
             ) : (
-              <Panel key={i} className="p-4">
+              <Panel key={i} className="min-h-40 p-5">
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="mt-3 h-7 w-32" />
                 <Skeleton className="mt-2 h-3 w-16" />
@@ -182,7 +182,7 @@ export function EntityOverview({
               </div>
               <p
                 className={cn(
-                  'text-xl font-semibold tabular-nums tracking-tight',
+                  'text-2xl font-semibold tabular-nums tracking-tight',
                   stat.tone === 'destructive'
                     ? 'text-destructive'
                     : stat.tone === 'success'

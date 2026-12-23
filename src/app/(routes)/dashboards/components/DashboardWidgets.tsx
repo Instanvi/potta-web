@@ -28,7 +28,6 @@ function KpiWidget({ widget }: { widget: Extract<DashboardWidget, { type: 'kpi' 
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   return (
     <StatCard
-      size="lg"
       label={widget.title}
       value={formatMetricValue(data?.value, widget.config.format)}
     />
