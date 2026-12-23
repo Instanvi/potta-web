@@ -7,9 +7,8 @@ import { Can } from '@/components/auth/can';
 import { DocumentDetailChrome } from '@potta/components/document-master-detail';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { formatDate, formatDateTime } from '../../../_shared/format';
-import { ErrorState, LoadingState } from '../../../_shared/states';
+import { ErrorState } from '../../../_shared/states';
 import { DocumentSellerHeader } from '@/components/documents/document-seller-header';
-import { Skeleton } from '@/components/ui/loaders';
 import { formatMoney } from '../../utils/format';
 import { useApproveBill, useBill, useSendBill } from '../hooks';
 import { Bill, billExpenseAccount, paymentMethodLabel } from '../utils/types';
@@ -29,6 +28,7 @@ import {
   documentChannelOptions,
 } from '@/components/document-channel-menu';
 import { toast } from 'sonner';
+import { DocumentDetailSkeleton, PaperSkeleton } from '@/components/skeletons/blocks';
 
 type TimelineStep = {
   label: string;
@@ -108,7 +108,7 @@ export function BillDetailPanel({ billId }: { billId: string }) {
   const [toReject, setToReject] = useState<Bill | null>(null);
   const [toPay, setToPay] = useState<Bill | null>(null);
 
-  if (isLoading) return <LoadingState label="Loading bill…" />;
+  if (isLoading) return <DocumentDetailSkeleton actions={4} />;
   if (error || !bill) {
     return (
       <div className="p-4">
@@ -455,11 +455,7 @@ export function BillPreviewPanel({ billId }: { billId: string }) {
 
   if (isLoading || !bill) {
     return (
-      <div className="space-y-3 p-6" aria-busy="true">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-4 w-56" />
-        <Skeleton className="h-32 w-full" />
-      </div>
+      <PaperSkeleton />
     );
   }
 

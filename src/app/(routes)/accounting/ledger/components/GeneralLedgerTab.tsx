@@ -14,6 +14,7 @@ import { ExportButton } from '@/components/export-button';
 import { useGeneralLedger } from '../hooks';
 import { GeneralLedgerEntry } from '../utils/types';
 import axios from 'config/axios.config';
+import { InlineValueSkeleton } from '@/components/skeletons/blocks';
 
 const GeneralLedgerTab = () => {
   const searchParams = useSearchParams();
@@ -193,16 +194,16 @@ const GeneralLedgerTab = () => {
             items={[
               {
                 label: 'Debit (this page)',
-                value: formatAmount(pageTotals.debit),
+                value: isLoading ? <InlineValueSkeleton /> : formatAmount(pageTotals.debit),
               },
               {
                 label: 'Credit (this page)',
-                value: formatAmount(pageTotals.credit),
+                value: isLoading ? <InlineValueSkeleton /> : formatAmount(pageTotals.credit),
               },
             ]}
             total={{
               label: 'Entries in period',
-              value: data?.meta?.totalItems ?? rows.length,
+              value: isLoading ? <InlineValueSkeleton className="h-5 w-12" /> : (data?.meta?.totalItems ?? rows.length),
             }}
           />
           <DataTable

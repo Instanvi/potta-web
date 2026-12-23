@@ -34,7 +34,6 @@ import {
   type SummaryBucket,
   useEntitySummary,
 } from '../../../_shared/useEntitySummary';
-import { Skeleton } from '@potta/components/ui/loaders';
 import { IFilter } from '../_utils/types';
 import useGetAllInvoice from '../_hooks/useGetAllInvoice';
 import useDeleteInvoice from '../_hooks/useDeleteInvoice';
@@ -51,6 +50,7 @@ import type { ExportColumn } from '@/lib/export-file';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { invoiceApi } from '../_utils/api';
 import type { DocumentChannel } from '@/components/document-channel-menu';
+import { DocumentCardsSkeleton } from '@/components/skeletons/blocks';
 
 const startOfLocalDay = (d: Date) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
@@ -510,15 +510,7 @@ const InvoiceTable = () => {
           <ErrorState error={error} onRetry={() => refetch()} />
         </div>
       ) : isLoading ? (
-        <div className="space-y-2 p-3" aria-busy="true">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2 rounded-[2px] border border-black/[0.06] p-3">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-              <Skeleton className="h-3 w-1/3" />
-            </div>
-          ))}
-        </div>
+        <DocumentCardsSkeleton />
       ) : filteredData.length === 0 ? (
         <p className="px-3 py-8 text-center text-sm text-muted-foreground">
           No invoices found

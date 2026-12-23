@@ -11,7 +11,7 @@ import {
 import { Can } from '@/components/auth/can';
 import { BooksBalanceBar } from '../../../_shared/BooksBalanceBar';
 import { formatAmount, formatDate } from '../../../_shared/format';
-import { EmptyState, ErrorState, LoadingState } from '../../../_shared/states';
+import { EmptyState, ErrorState } from '../../../_shared/states';
 import {
   useSubLedgerBalance,
   useSubLedgerIdForReference,
@@ -19,6 +19,8 @@ import {
 } from '../hooks';
 import { AgingRow, SubLedgerKind } from '../utils/api';
 import { SubLedgerEntry } from '../utils/types';
+import { InlineValueSkeleton } from '@/components/skeletons/blocks';
+import { TableSkeleton } from '@/components/ui/loaders';
 
 const right = (value: React.ReactNode) => <div className="w-full text-right tabular-nums">{value}</div>;
 
@@ -65,7 +67,15 @@ const Transactions = ({ type, row }: { type: SubLedgerKind; row: AgingRow }) => 
   const tx = useSubLedgerTransactions(subLedgerId);
   const balance = useSubLedgerBalance(subLedgerId);
 
-  if (ref.isLoading || tx.isLoading) return <LoadingState />;
+  if (ref.isLoading || tx.isLoading) return (
+      <div className="space-y-4">
+        <BooksBalanceBar
+          items={[{ label: 'Last transaction', value: <InlineValueSkeleton /> }]}
+          total={{ label: 'Current balance', value: <InlineValueSkeleton className="h-5 w-24" /> }}
+        />
+        <TableSkeleton rows={8} kinds={['date', 'text', 'money', 'money', 'money']} />
+      </div>
+    );
   if (ref.error) return <ErrorState error={ref.error} onRetry={() => ref.refetch()} />;
   if (!subLedgerId)
     return (

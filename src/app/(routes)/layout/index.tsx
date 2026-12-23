@@ -5,6 +5,7 @@ import { ContextData } from '../../../components/providers/DataProvider';
 import React from 'react';
 import { MobileBar } from '@/components/shell/mobile-bar';
 import { SectionTabs } from '@/components/shell/section-tabs';
+import { RailSkeleton } from '@/components/skeletons/blocks';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const context = useContext(ContextData);
@@ -17,15 +18,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="z-10 flex min-h-0 min-w-0 flex-1">
           <div className="fixed z-50 hidden md:block">
-            <Suspense fallback={null}>
+            <Suspense fallback={<RailSkeleton />}>
               <Sidebars />
             </Suspense>
           </div>
 
           <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${contentPad}`}>
             <div className="relative mx-0 flex min-h-0 min-w-0 flex-1 flex-col">
-              <MobileBar />
-              <SectionTabs />
+              <Suspense fallback={<div className="h-14 shrink-0 border-b border-[color:var(--line)] bg-white md:hidden" />}>
+                <MobileBar />
+              </Suspense>
+              <Suspense fallback={null}>
+                <SectionTabs />
+              </Suspense>
               <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[var(--main-bg)]">{children}</main>
             </div>
           </div>

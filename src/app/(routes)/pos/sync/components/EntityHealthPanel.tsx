@@ -2,10 +2,11 @@
 import { ColumnDef } from '@tanstack/react-table';
 import Button from '@potta/components/button';
 import { DataTable } from '@potta/components/ui/data-table';
-import { EmptyState, ErrorState, LoadingState, Panel, StatusBadge } from '../../../_shared/states';
+import { EmptyState, ErrorState, Panel, StatusBadge } from '../../../_shared/states';
 import { useEntityHealth } from '../hooks';
 import { EntityHealthResponse } from '../utils/api';
 import { Mono } from './shared';
+import { TableSkeleton } from '@/components/ui/loaders';
 
 type Row<K extends keyof EntityHealthResponse> = EntityHealthResponse[K][number];
 
@@ -87,7 +88,16 @@ const duplicateColumns: ColumnDef<Row<'duplicate_business_keys'>>[] = [
 const EntityHealthPanel = () => {
   const { data, isLoading, isFetching, error, refetch } = useEntityHealth();
 
-  if (isLoading) return <LoadingState label="Checking mapping health..." />;
+  if (isLoading) return (
+      <div className="space-y-8">
+        {['Unmapped native records', 'Orphan cross-references', 'Stale mappings'].map((title) => (
+          <div key={title} className="space-y-3">
+            <h3 className="text-sm font-medium">{title}</h3>
+            <TableSkeleton rows={3} kinds={['short', 'code', 'name', 'date']} />
+          </div>
+        ))}
+      </div>
+    );
   if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   if (!data) return <EmptyState title="No data" />;
 

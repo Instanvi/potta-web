@@ -23,11 +23,12 @@ import {
 } from '@potta/components/ui/sheet';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { formatAmount, formatDate } from '../../../_shared/format';
-import { ErrorState, LoadingState } from '../../../_shared/states';
+import { ErrorState } from '../../../_shared/states';
 import { useCreditNote } from '../_hooks';
 import { partyName, REFUND_METHODS } from '../_utils/types';
 import { paymentMethodDisplayLabel } from '@/lib/payment-method-labels';
 import CreditNoteStatusBadge from './CreditNoteStatusBadge';
+import { PairsSkeleton, RowsSkeleton } from '@/components/skeletons/blocks';
 
 interface Props {
   creditNoteId: string | null;
@@ -117,7 +118,10 @@ const CreditNoteDetailsSheet = ({ creditNoteId, onClose }: Props) => {
         </SheetHeader>
         <div className="mt-6">
           {isLoading ? (
-            <LoadingState />
+            <div className="space-y-6">
+              <PairsSkeleton rows={7} />
+              <RowsSkeleton rows={3} sub className="border border-gray-100 px-3" />
+            </div>
           ) : error ? (
             <ErrorState error={error} onRetry={() => refetch()} />
           ) : data ? (

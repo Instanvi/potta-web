@@ -5,6 +5,7 @@ import { ContextData } from '@potta/components/providers/DataProvider';
 import { useGetOneReceipt } from '../hooks/useGetOneReceipt';
 import Button from '@potta/components/button';
 import { paymentMethodDisplayLabel } from '@/lib/payment-method-labels';
+import { PaperSkeleton } from '@/components/skeletons/blocks';
 
 // Define the response type based on the provided data
 interface LineItem {
@@ -188,9 +189,7 @@ const ViewReceiptSlider: React.FC<ReceiptDetailsProps> = ({
     
     >
       {isLoading && (
-        <div className="flex justify-center items-center py-10 h-screen">
-          Loading...
-        </div>
+        <PaperSkeleton />
       )}
 
       {error && (

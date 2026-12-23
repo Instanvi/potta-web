@@ -4,9 +4,10 @@ import { DatePicker, parseDateValue } from '@potta/components/ui/date-picker';
 import { ReportExportMenu } from '@/components/report-export-menu';
 import { StatementPdfDocument } from '@/components/documents/report-pdf-document';
 import { formatAmount, formatDate, today } from '../../../_shared/format';
-import { EmptyState, ErrorState, ListToolbar, LoadingState, StatCard, StatusBadge } from '../../../_shared/states';
+import { EmptyState, ErrorState, ListToolbar, StatCard, StatusBadge } from '../../../_shared/states';
 import { useBalanceSheet } from '../hooks';
 import ReportSection from './ReportSection';
+import { StatementSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 const toLines = (lines?: Record<string, number>, hideZero?: boolean) =>
   Object.entries(lines ?? {})
@@ -114,7 +115,16 @@ const BalanceSheetReport = ({ hideZero }: { hideZero: boolean }) => {
         />
       </ListToolbar>
       {isLoading ? (
-        <LoadingState label="Generating balance sheet..." />
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {['Total assets', 'Total liabilities', 'Total equity'].map((label) => (
+              <StatCard key={label} label={label} value={<ValueSkeleton />} />
+            ))}
+          </div>
+          <div className="dashboard-panel max-w-3xl overflow-hidden">
+            <StatementSkeleton sections={['Assets', 'Liabilities', 'Equity']} result="Total liabilities + equity" />
+          </div>
+        </>
       ) : error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : !data || isEmpty ? (

@@ -6,6 +6,7 @@ import { Can } from '@/components/auth/can';
 import RootLayout from '../../layout';
 import { PageContainer } from '../../_shared/states';
 import { BillsTable } from './components/table';
+import { ListSkeleton } from '@/components/skeletons/pages';
 
 function BillsPageBody() {
   const selectedId = useSearchParams().get('id');
@@ -14,6 +15,7 @@ function BillsPageBody() {
     <Can
       resource="Bill"
       action={['view', 'view-all']}
+      loading={<ListSkeleton banner={4} filters={2} />}
       fallback={
         <p className="text-sm text-muted-foreground">
           You do not have permission to view bills.
@@ -38,7 +40,7 @@ function BillsPageBody() {
 export default function BillsPage() {
   return (
     <RootLayout>
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageContainer><ListSkeleton banner={4} filters={2} /></PageContainer>}>
         <BillsPageBody />
       </Suspense>
     </RootLayout>

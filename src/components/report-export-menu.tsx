@@ -17,6 +17,7 @@ import {
   type ReportDownloadFormat,
 } from '@/lib/report-download';
 import type { ReportColumn } from '@/app/(routes)/reports/utils/api';
+import { PaperSkeleton } from '@/components/skeletons/blocks';
 
 type Props = {
   reportId: string;
@@ -168,9 +169,7 @@ function ReportPreview({ snapshot, onClose }: { snapshot: Snapshot; onClose: () 
           ))}
         </div>
         {isLoading ? (
-          <div className="flex min-h-[50vh] flex-1 items-center justify-center text-sm text-muted-foreground">
-            Loading preview…
-          </div>
+          <PaperSkeleton className="min-h-[50vh] flex-1" />
         ) : error ? (
           <div className="space-y-3">
             <p className="text-sm text-destructive">Could not make this file.</p>

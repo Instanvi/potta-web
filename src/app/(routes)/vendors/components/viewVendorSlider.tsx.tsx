@@ -24,7 +24,7 @@ import {
   Banknote,
   Tag,
 } from 'lucide-react';
-import { InlineLoader } from '@potta/components/ui/loaders';
+import { FieldsSkeleton, PairsSkeleton } from '@/components/skeletons/blocks';
 
 interface VendorDetailsProps {
   vendorId: string;
@@ -181,7 +181,14 @@ const ViewVendorSlider: React.FC<VendorDetailsProps> = ({
     >
       <div className="w-full max-w-7xl mx-auto">
         {isLoading && (
-          <InlineLoader label="Loading vendor details…" className="py-12" />
+          <div className="space-y-6">
+            <PairsSkeleton rows={1} className="rounded-lg border border-gray-200 p-6" />
+            <div className="grid gap-6 lg:grid-cols-2">
+              {[0, 1, 2, 3].map((i) => (
+                <FieldsSkeleton key={i} fields={4} columns={1} className="rounded-lg border border-gray-200 p-6" />
+              ))}
+            </div>
+          </div>
         )}
 
         {error && (

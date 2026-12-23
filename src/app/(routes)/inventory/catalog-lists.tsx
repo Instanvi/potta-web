@@ -15,6 +15,7 @@ import {
 } from '@potta/components/ui/sheet';
 import { EmptyState, ListToolbar } from '../_shared/states';
 import { PanelCard, PanelCardContent } from '@/components/ui/panel-card';
+import { RowsSkeleton } from '@/components/skeletons/blocks';
 
 export function CatalogList({
   queryKey,
@@ -32,8 +33,8 @@ export function CatalogList({
   if (isLoading) {
     return (
       <PanelCard>
-        <PanelCardContent>
-          <p className="text-sm text-black/70">Loading…</p>
+        <PanelCardContent className="p-4">
+          <RowsSkeleton sub className="px-0" />
         </PanelCardContent>
       </PanelCard>
     );

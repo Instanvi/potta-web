@@ -5,6 +5,7 @@ import useGetOneVendor from '@potta/app/(routes)/vendors/hooks/useGetOneVendor';
 import type { Customer } from '@potta/app/(routes)/customers/utils/types';
 import type { Vendor } from '@potta/app/(routes)/vendors/utils/types';
 import { formatPartyAddressLines } from '@/lib/party-address';
+import { Skeleton } from '@/components/ui/loaders';
 
 export type PartySnapshot = {
   kind: 'Customer' | 'Vendor';
@@ -54,16 +55,27 @@ export function SelectedParty({
 
 function CustomerParty({ id }: { id: string }) {
   const { data, isLoading, isError } = useGetOneCustomer(id);
-  if (isLoading) return <PartyFrame>Loading customer…</PartyFrame>;
+  if (isLoading) return <PartySkeleton />;
   if (isError || !data) return <PartyFrame>Could not load this customer.</PartyFrame>;
   return <PartyCard party={customerSnapshot(data)} />;
 }
 
 function VendorParty({ id }: { id: string }) {
   const { data, isLoading, isError } = useGetOneVendor(id);
-  if (isLoading) return <PartyFrame>Loading vendor…</PartyFrame>;
+  if (isLoading) return <PartySkeleton />;
   if (isError || !data) return <PartyFrame>Could not load this vendor.</PartyFrame>;
   return <PartyCard party={vendorSnapshot(data)} />;
+}
+
+function PartySkeleton() {
+  return (
+    <div role="status" aria-busy="true" className="space-y-2.5 rounded-[2px] border border-black/[0.08] bg-zinc-50 px-4 py-3.5 md:col-span-2">
+      <Skeleton className="h-2.5 w-16" />
+      <Skeleton className="h-3.5 w-40" />
+      <Skeleton className="h-3.5 w-56 max-w-full" />
+      <Skeleton className="h-3.5 w-32" />
+    </div>
+  );
 }
 
 function PartyFrame({ children }: { children: string }) {

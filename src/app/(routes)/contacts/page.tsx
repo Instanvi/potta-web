@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import RootLayout from '../layout';
 import ContactsContent, { readContactType } from '../../../components/shared/ContactsContent';
 import { PageContainer } from '../_shared/states';
+import { PartyListSkeleton } from '@/components/skeletons/pages';
 
 function ContactsBody() {
   const searchParams = useSearchParams();
@@ -15,7 +16,7 @@ export default function ContactsPage() {
   return (
     <RootLayout>
       <PageContainer>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PartyListSkeleton />}>
           <ContactsBody />
         </Suspense>
       </PageContainer>

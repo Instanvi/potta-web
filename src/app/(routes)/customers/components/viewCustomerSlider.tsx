@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import Text from '@potta/components/textDisplay';
 import useGetOneCustomer from '../hooks/useGetOneCustomer';
 import { PhoneFlag } from './table';
+import { FieldsSkeleton } from '@/components/skeletons/blocks';
 interface CustomerDetailsProps {
   customerId: string;
   open?: boolean; // Optional controlled open state
@@ -51,9 +52,7 @@ const ViewCustomerSlider: React.FC<CustomerDetailsProps> = ({
       buttonText="view vendor"
     >
       {isLoading && (
-        <div className="flex justify-center items-center py-10 h-screen">
-          Loading
-        </div>
+        <FieldsSkeleton fields={14} />
       )}
 
       {error && (

@@ -11,6 +11,7 @@ import { PageContainer, PageHeader } from '../../../_shared/states';
 import useGetOneInvoice from '../../invoice/_hooks/useGetOneInvoice';
 import usePayInvoice from '../../invoice/_hooks/usePayInvoice';
 import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
+import { FieldsSkeleton, HintSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 const PAYABLE_STATUSES = ['APPROVED', 'OVERDUE'];
 
@@ -57,8 +58,11 @@ const PayNowPage = () => {
         />
         <div className="dashboard-panel mx-auto max-w-md p-8">
           {isLoading ? (
-            <div className="py-10 text-center text-muted-foreground">
-              Loading invoice...
+            <div className="flex flex-col items-center gap-3">
+              <HintSkeleton className="w-40" />
+              <HintSkeleton className="w-20" />
+              <ValueSkeleton className="h-10 sm:h-10 sm:w-48" />
+              <FieldsSkeleton fields={3} columns={1} className="mt-6 w-full" />
             </div>
           ) : error || !invoice ? (
             <div className="py-10 text-center text-destructive">

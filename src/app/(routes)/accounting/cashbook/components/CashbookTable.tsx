@@ -19,6 +19,7 @@ import { RowActionMenu } from '@/components/row-action-menu';
 import { useCashAccounts, useCashbookEntries, useDeleteCashbookEntry } from '../hooks';
 import { CashbookDirection, CashbookEntry, CashbookFilter } from '../utils/types';
 import CashbookEntrySheet from './CashbookEntrySheet';
+import { InlineValueSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 const CashbookTable = () => {
   const { canAccess } = useCan();
@@ -265,21 +266,21 @@ const CashbookTable = () => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard label="Money in (this page)" value={formatAmount(totals.in)} tone="success" />
+        <StatCard label="Money in (this page)" value={isLoading ? <ValueSkeleton /> : formatAmount(totals.in)} tone="success" />
         <StatCard
           label="Money out (this page)"
-          value={formatAmount(totals.out)}
+          value={isLoading ? <ValueSkeleton /> : formatAmount(totals.out)}
           tone={totals.out > 0 ? 'destructive' : 'default'}
         />
       </div>
       <BooksBalanceBar
         items={[
-          { label: 'Money in', value: formatAmount(totals.in) },
-          { label: 'Money out', value: formatAmount(totals.out) },
+          { label: 'Money in', value: isLoading ? <InlineValueSkeleton /> : formatAmount(totals.in) },
+          { label: 'Money out', value: isLoading ? <InlineValueSkeleton /> : formatAmount(totals.out) },
         ]}
         total={{
           label: 'Net',
-          value: formatAmount(totals.in - totals.out),
+          value: isLoading ? <InlineValueSkeleton className="h-5 w-24" /> : formatAmount(totals.in - totals.out),
         }}
       />
 

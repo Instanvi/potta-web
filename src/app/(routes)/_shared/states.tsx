@@ -1,9 +1,6 @@
 import { TAB_LIST, tabClass } from '@/lib/tab-styles';
 import { ReactNode } from 'react';
-import { InlineLoader } from '@potta/components/ui/loaders';
 import { cn } from '@potta/lib/utils';
-
-export const LoadingState = ({ label = 'Loading…' }: { label?: string }) => <InlineLoader label={label} />;
 
 /** Page canvas used by every books page (payroll DashboardPage). */
 export const PageContainer = ({ children, className }: { children: ReactNode; className?: string }) => (

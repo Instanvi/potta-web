@@ -6,13 +6,14 @@ import RecordHistory from '@potta/components/shared/RecordHistory';
 import { Can } from '@/components/auth/can';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import { formatDate, formatDateTime } from '../../../_shared/format';
-import { ErrorState, LoadingState } from '../../../_shared/states';
+import { ErrorState } from '../../../_shared/states';
 import { formatMoney } from '../../utils/format';
 import { useApproveBill, useBill } from '../hooks';
 import { Bill, billExpenseAccount, paymentMethodLabel } from '../utils/types';
 import BillStatusBadge from './BillStatusBadge';
 import PayBillModal from './PayBillModal';
 import RejectBillModal from './RejectBillModal';
+import { DocumentDetailSkeleton } from '@/components/skeletons/blocks';
 
 interface BillDetailsSlideoverProps {
   billId: string | null;
@@ -122,7 +123,7 @@ const BillDetailsSlideover: React.FC<BillDetailsSlideoverProps> = ({ billId, onC
       setOpen={(value) => !value && onClose()}
     >
       {isLoading ? (
-        <LoadingState label="Loading bill..." />
+        <DocumentDetailSkeleton actions={2} />
       ) : error ? (
         <div className="w-full max-w-6xl py-4">
           <ErrorState error={error} onRetry={() => refetch()} />

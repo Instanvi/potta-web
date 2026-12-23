@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@potta/components/ui/table';
+import { CellSkeleton, skeletonKind } from './loaders';
 import { DataTablePagination } from '@potta/components/ui/data-table-pagination';
 import { DataTableViewOptions } from '@potta/components/ui/data-table-view-options';
 import { cn } from '@potta/lib/utils';
@@ -311,7 +312,8 @@ export function DataTable<TData>({
           {showViewOptions && <DataTableViewOptions table={table} />}
         </div>
       )}
-      <div className="flex flex-col overflow-hidden rounded-[2px] border border-[#EEEEEE] bg-white">
+      <div aria-busy={tableLoading} className="flex flex-col overflow-hidden rounded-[2px] border border-[#EEEEEE] bg-white">
+        {tableLoading ? <span role="status" className="sr-only">Loading…</span> : null}
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -365,16 +367,15 @@ export function DataTable<TData>({
                 Array.from({ length: skeletonRows }).map((_, r) => (
                   <TableRow
                     key={`sk-${r}`}
-                    className="border-0 border-b border-[#EEEEEE] last:border-b-0 hover:bg-transparent"
+                    aria-hidden
+                    className="h-16 border-0 border-b border-[#EEEEEE] last:border-b-0 hover:bg-transparent"
                   >
-                    {Array.from({ length: colCount }).map((_, c) => (
-                      <TableCell key={c} className="px-4 py-3.5">
-                        <div
-                          className={cn(
-                            'h-3.5 animate-pulse rounded-[2px] bg-gray-200/80',
-                            ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/12', 'w-1/3'][(r + c) % 5]
-                          )}
-                        />
+                    {table.getVisibleLeafColumns().map((col, c) => (
+                      <TableCell
+                        key={col.id}
+                        className={cn('px-4 py-3', iconColIds.has(col.id) && ICON_COL)}
+                      >
+                        <CellSkeleton kind={skeletonKind(col.id, col.columnDef.header)} row={r + c} />
                       </TableCell>
                     ))}
                   </TableRow>

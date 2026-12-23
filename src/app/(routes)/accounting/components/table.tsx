@@ -14,6 +14,7 @@ import {
 } from '@potta/components/shadcn/dropdown';
 import { Can, useCan } from '@/components/auth/can';
 import { exportRows } from '@/lib/export-file';
+import { AccountRowsSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 interface AccountNode {
   uuid: string;
@@ -386,7 +387,7 @@ const TableAccount = () => {
           <StatCard
             key={type}
             label={type.charAt(0) + type.slice(1).toLowerCase()}
-            value={isLoading ? '—' : formatCurrency(totalBalance[type] ?? 0)}
+            value={isLoading ? <ValueSkeleton /> : formatCurrency(totalBalance[type] ?? 0)}
           />
         ))}
       </div>
@@ -480,11 +481,7 @@ const TableAccount = () => {
             </colgroup>
             <tbody>
               {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="h-32 text-center text-sm text-muted-foreground">
-                    Loading accounts…
-                  </td>
-                </tr>
+                <AccountRowsSkeleton />
               ) : filteredAccounts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="h-40 px-4 text-center text-sm text-muted-foreground">

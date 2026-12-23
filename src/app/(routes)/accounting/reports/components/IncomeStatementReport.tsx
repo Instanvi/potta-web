@@ -9,9 +9,10 @@ import {
   startOfYear,
   today,
 } from '../../../_shared/format';
-import { EmptyState, ErrorState, ListToolbar, LoadingState, StatCard } from '../../../_shared/states';
+import { EmptyState, ErrorState, ListToolbar, StatCard } from '../../../_shared/states';
 import { useIncomeStatement } from '../hooks';
 import ReportSection from './ReportSection';
+import { StatementSkeleton } from '@/components/skeletons/blocks';
 
 const toLines = (lines?: Record<string, number>, hideZero?: boolean) =>
   Object.entries(lines ?? {})
@@ -110,7 +111,9 @@ const IncomeStatementReport = ({ hideZero }: { hideZero: boolean }) => {
       {invalidRange ? (
         <p className="text-sm text-destructive">The start date must be before the end date.</p>
       ) : isLoading ? (
-        <LoadingState label="Generating income statement..." />
+        <div className="dashboard-panel max-w-3xl overflow-hidden">
+          <StatementSkeleton sections={['Revenue', 'Expenses']} result="Net profit" />
+        </div>
       ) : error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : !data || isEmpty ? (

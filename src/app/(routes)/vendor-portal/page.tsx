@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import VendorInvoiceForm from './components/VendorInvoiceForm';
 import { PurchaseOrderDetails } from './types';
-import PottaLoader from '@potta/components/pottaloader';
+import { DocumentFormSkeleton } from '@/components/skeletons/pages';
 import useGetVendorPurchaseOrder from './hooks/useGetVendorPurchaseOrder';
 import { toast } from 'sonner';
 
@@ -74,8 +74,8 @@ const VendorPortal = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-main-bg flex items-center justify-center">
-        <PottaLoader size="lg" />
+      <div className="h-dvh bg-main-bg">
+        <DocumentFormSkeleton />
       </div>
     );
   }

@@ -10,6 +10,7 @@ import BankAccountDetailsWideCard from '../components/BankAccountDetailsWideCard
 import { useDeactivateBankAccount } from '../hooks/useDeactivateBankAccount';
 import { toast } from 'sonner';
 import { ListToolbar, PageContainer, PageHeader } from '../../../../_shared/states';
+import { TableSkeleton } from '@/components/ui/loaders';
 
 const BankAccountDetailsPage = () => {
   const params = useParams();
@@ -96,7 +97,9 @@ const BankAccountDetailsPage = () => {
             status={status}
             dateRange={dateRange}
           />
-        ) : isLoading ? null : (
+        ) : isLoading ? (
+          <TableSkeleton rows={8} kinds={['date', 'text', 'code', 'badge', 'money', 'money']} />
+        ) : (
           <p className="text-sm text-muted-foreground">
             No ledger account found for this bank account.
           </p>

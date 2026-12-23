@@ -18,6 +18,7 @@ import useGetOneProduct from '../../../_hooks/useGetOneProduct';
 import MyDropzone from '@potta/components/dropzone';
 import { productImageUrls } from '../../../_utils/images';
 import PayManagedNotice from '../../PayManagedNotice';
+import { ChipsSkeleton, FieldsSkeleton } from '@/components/skeletons/blocks';
 
 interface ProductDetailsProps {
   productId: string;
@@ -60,8 +61,11 @@ const ViewProductSlider: React.FC<ProductDetailsProps> = ({
       buttonText="view vendor"
     >
       {isLoading && (
-        <div className="flex justify-center items-center py-10 h-screen">
-          Loading
+        <div className="space-y-6">
+          <div className="flex gap-2 overflow-hidden">
+            <ChipsSkeleton />
+          </div>
+          <FieldsSkeleton fields={12} />
         </div>
       )}
 

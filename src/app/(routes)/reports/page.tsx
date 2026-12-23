@@ -19,11 +19,11 @@ import {
   type ReportScopeMode,
 } from '@/lib/reports-catalog';
 import { cn } from '@/lib/utils';
-import { ListSkeleton } from '@potta/components/ui/loaders';
 import { PanelCard, PanelCardContent, PanelCardHeader } from '@/components/ui/panel-card';
 import { Input } from '@/components/shadcn/input';
 import { Button } from '@/components/shadcn/button';
 import Select from '@potta/components/select';
+import { ReportsSkeleton } from '@/components/skeletons/pages';
 
 const FAV_KEY = 'potta.report.favourites';
 
@@ -276,10 +276,11 @@ function ReportsHub() {
 export default function ReportsPage() {
   return (
     <RootLayout>
-      <Suspense fallback={<PageContainer><ListSkeleton rows={6} /></PageContainer>}>
+      <Suspense fallback={<ReportsSkeleton />}>
         <Can
           resource="Ledger"
           action={['view-balance-sheet', 'view-income-statement', 'view-entries']}
+          loading={<ReportsSkeleton />}
           fallback={
             <Can
               resource="Report"

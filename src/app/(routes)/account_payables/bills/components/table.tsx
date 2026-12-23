@@ -15,7 +15,6 @@ import {
 } from '@potta/components/document-master-detail';
 import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
 import { ListActionsMenu } from '@/components/list-actions-menu';
-import { Skeleton } from '@potta/components/ui/loaders';
 import { formatDate } from '../../../_shared/format';
 import { ErrorState, ListToolbar } from '../../../_shared/states';
 import {
@@ -34,6 +33,7 @@ import { Bill, BillStatus } from '../utils/types';
 import { BillDetailPanel, BillPreviewPanel } from './BillDetailPanel';
 import BillStatusBadge from './BillStatusBadge';
 import PayBillModal from './PayBillModal';
+import { DocumentCardsSkeleton } from '@/components/skeletons/blocks';
 
 const statusOptions = [
   { label: 'All statuses', value: 'all' },
@@ -318,15 +318,7 @@ export function BillsTable() {
           <ErrorState error={error} onRetry={() => refetch()} />
         </div>
       ) : isLoading ? (
-        <div className="space-y-2 p-3" aria-busy="true">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="space-y-2 rounded-[2px] border border-black/[0.06] p-3">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-              <Skeleton className="h-3 w-1/3" />
-            </div>
-          ))}
-        </div>
+        <DocumentCardsSkeleton />
       ) : rows.length === 0 ? (
         <p className="px-3 py-8 text-center text-sm text-muted-foreground">
           {filtered ? 'No bills match these filters' : 'No bills yet'}

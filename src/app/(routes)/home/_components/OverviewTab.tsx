@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CheckCircle, Info, Warning, WarningOctagon } from '@phosphor-icons/react';
 import { formatAmount } from '@/app/(routes)/_shared/format';
-import { ErrorState, Panel, STAT_CARD, StatCard } from '@/app/(routes)/_shared/states';
+import { ErrorState, Panel, StatCard } from '@/app/(routes)/_shared/states';
 import { Skeleton } from '@/components/ui/loaders';
 import { cn } from '@/lib/utils';
 import { fetchInsights, type Insight, type InsightsParams, type Metric } from '../_utils/insights';
 import { ChartCard, CHART_COLORS, Columns, TrendLines } from './charts';
+import { ChartSkeleton, HintSkeleton, RankRowsSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 const xaf = (n: number) => `XAF ${formatAmount(Math.round(n))}`;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -114,19 +115,57 @@ function InsightList({ insights }: { insights: Insight[] }) {
   );
 }
 
+/** Same titles and order as the page, so only the figures appear later. */
 export const OverviewLoading = () => (
-  <div className="flex flex-col gap-4" aria-busy="true">
+  <div className="flex min-w-0 flex-col gap-4" aria-busy="true">
+    <Section title="What to know">
+      <ul className="grid lg:grid-cols-2">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <li key={i} className="flex gap-3 px-4 py-3">
+            <Skeleton className="mt-0.5 size-5 shrink-0 rounded-full" />
+            <span className="flex-1 space-y-2">
+              <Skeleton className={i % 2 ? 'h-3.5 w-2/5' : 'h-3.5 w-1/2'} />
+              <Skeleton className={i % 2 ? 'h-3 w-3/4' : 'h-3 w-4/5'} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
     <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className={STAT_CARD}>
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-8 w-32" />
-        </div>
+      {[
+        'Income', 'Expenses', 'Net profit', 'Profit margin', 'Sales', 'Average sale', 'Customers who bought', 'Customers pay after',
+      ].map((label) => (
+        <StatCard key={label} label={label} value={<ValueSkeleton />} hint={<HintSkeleton />} />
       ))}
     </div>
     <Panel className="p-4">
-      <Skeleton className="h-[260px] w-full" />
+      <h3 className="mb-3 text-sm font-medium">Income, expenses and profit</h3>
+      <ChartSkeleton kind="lines" legend={3} />
     </Panel>
+    <div className="grid min-w-0 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+      <Panel className="p-4">
+        <h3 className="mb-3 text-sm font-medium">Income against the period before</h3>
+        <ChartSkeleton kind="lines" legend={2} />
+      </Panel>
+      <Panel className="p-4">
+        <h3 className="mb-3 text-sm font-medium">Cash in the next 13 weeks</h3>
+        <ChartSkeleton kind="lines" lines={1} />
+      </Panel>
+      <Panel className="p-4">
+        <h3 className="mb-3 text-sm font-medium">Till sales by weekday</h3>
+        <ChartSkeleton bars={7} />
+      </Panel>
+      <Panel className="p-4">
+        <h3 className="mb-3 text-sm font-medium">Till sales by hour</h3>
+        <ChartSkeleton bars={10} />
+      </Panel>
+      <Section title="Best-selling products">
+        <RankRowsSkeleton />
+      </Section>
+      <Section title="Best customers">
+        <RankRowsSkeleton />
+      </Section>
+    </div>
   </div>
 );
 

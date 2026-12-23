@@ -10,7 +10,6 @@ import RecordHistory from '@potta/components/shared/RecordHistory';
 import { DocumentDetailChrome } from '@potta/components/document-master-detail';
 import { InvoicePdfDocument } from '@/components/documents/invoice-pdf-document';
 import { ErrorState } from '../../../_shared/states';
-import { Skeleton } from '@potta/components/ui/loaders';
 import ConfirmModal from '../../../_shared/ConfirmModal';
 import useApproveInvoice from '../_hooks/useApproveInvoice';
 import useGetOneInvoice from '../_hooks/useGetOneInvoice';
@@ -29,6 +28,7 @@ import {
   DocumentChannelMenu,
   documentChannelOptions,
 } from '@/components/document-channel-menu';
+import { DocumentDetailSkeleton, PaperSkeleton } from '@/components/skeletons/blocks';
 
 /** Statuses that are considered posted / non-editable — use a credit note instead. */
 export const POSTED_INVOICE_STATUSES = [
@@ -67,12 +67,7 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
 
   if (isLoading && !fallback) {
     return (
-      <div className="space-y-4 p-4" aria-busy="true">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-4 w-64" />
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-24 w-full" />
-      </div>
+      <DocumentDetailSkeleton actions={4} />
     );
   }
 
@@ -452,10 +447,10 @@ export function InvoiceDetailPreview({
   const { data, isLoading } = useGetOneInvoice(invoiceId);
   const invoice = (data as InvoicePreviewModel) || fallback;
   if (!invoice) {
-    return (
-      <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">
-        {isLoading ? 'Loading preview…' : 'No preview'}
-      </div>
+    return isLoading ? (
+      <PaperSkeleton />
+    ) : (
+      <div className="flex h-full items-center justify-center p-6 text-sm text-muted-foreground">No preview</div>
     );
   }
   return <InvoicePdfPreview invoice={invoice} />;

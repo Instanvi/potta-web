@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Slider from '@potta/components/slideover';
 import Text from '@potta/components/textDisplay';
 import { useGetOneVoucher } from '../_hooks/hooks';
-import { PageLoader } from '@potta/components/ui/loaders';
+import { FieldsSkeleton, PairsSkeleton } from '@/components/skeletons/blocks';
 
 interface VoucherDetailsProps {
   voucherId: string;
@@ -102,7 +102,11 @@ const ViewVoucherSlider: React.FC<VoucherDetailsProps> = ({
       buttonText="View Voucher"
     >
       {isLoading && (
-        <PageLoader compact />
+        <div className="space-y-8 p-6">
+          <PairsSkeleton rows={1} className="border-b border-black/[0.06] pb-3" />
+          <FieldsSkeleton fields={4} />
+          <FieldsSkeleton fields={4} />
+        </div>
       )}
 
       {error && (

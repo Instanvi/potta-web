@@ -11,14 +11,7 @@ import {
   SheetTitle,
 } from '@potta/components/ui/sheet';
 import { formatDateTime } from '../../../_shared/format';
-import {
-  ErrorState,
-  LoadingState,
-  Panel,
-  StatCard,
-  StatusBadge,
-  Tabs,
-} from '../../../_shared/states';
+import { ErrorState, Panel, StatCard, StatusBadge, Tabs } from '../../../_shared/states';
 import { useSyncRequest, useSyncRequests } from '../hooks';
 import {
   STATUS_LABELS,
@@ -29,6 +22,7 @@ import {
   endpointLabel,
 } from '../utils/api';
 import { Mono } from './shared';
+import { PairsSkeleton } from '@/components/skeletons/blocks';
 
 const PAGE_SIZE = 20;
 const POLL_MS = 4000;
@@ -304,7 +298,7 @@ function DetailSheet({
         </SheetHeader>
         <div className="flex-1 space-y-4 px-6 py-4">
           {!requestId ? null : detail.isLoading ? (
-            <LoadingState />
+            <PairsSkeleton rows={8} />
           ) : detail.error ? (
             <ErrorState error={detail.error} onRetry={() => detail.refetch()} />
           ) : detail.data ? (

@@ -7,6 +7,7 @@ import { cn } from '@potta/lib/utils';
 import { formatAmount, toDateInput } from './format';
 import { Panel, StatCard } from './states';
 import type { OverviewDateRange } from './useEntitySummary';
+import { HintSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 export type OverviewPreset = 'all' | 'yesterday' | 'today' | 'week' | 'month' | 'custom';
 
@@ -152,19 +153,18 @@ export function EntityOverview({
       )}
 
       {isLoading ? (
-        <div className={cn('grid gap-4', gridClass)} aria-busy="true">
-          {Array.from({ length: colCount }).map((_, i) =>
+        <div className={cn('grid', variant === 'banner' ? 'gap-6 pt-3' : 'gap-3', gridClass)} aria-busy="true">
+          {stats.map((stat) =>
             variant === 'banner' ? (
-              <div key={i} className="space-y-2 py-1">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-7 w-32" />
+              <div key={stat.label} className="flex flex-col gap-1.5">
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+                  {stat.label}
+                  {stat.hint !== undefined && stat.hint !== null ? <Skeleton className="h-5 w-16 rounded-full" /> : null}
+                </span>
+                <Skeleton className="h-8 w-36 max-w-full" />
               </div>
             ) : (
-              <Panel key={i} className="min-h-40 p-5">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="mt-3 h-7 w-32" />
-                <Skeleton className="mt-2 h-3 w-16" />
-              </Panel>
+              <StatCard key={stat.label} label={stat.label} value={<ValueSkeleton />} hint={stat.hint ? <HintSkeleton /> : undefined} />
             ),
           )}
         </div>

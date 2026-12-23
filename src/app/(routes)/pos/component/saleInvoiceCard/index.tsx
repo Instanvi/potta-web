@@ -7,8 +7,8 @@ import { posApi } from '../../utils/api';
 import { isStockTracked, productToLine, type SaleLineItem } from '../../utils/sale';
 import ProductChooser, { productNeedsChooser } from '@potta/components/product-lines/ProductChooser';
 import { toast } from 'sonner';
-import PottaLoader from '@potta/components/pottaloader';
 import { productImageUrl } from '../../inventory/_utils/images';
+import { ChipsSkeleton, ProductTilesSkeleton } from '@/components/skeletons/blocks';
 
 type LineItem = SaleLineItem & { stock?: number | null };
 
@@ -273,6 +273,7 @@ const SaleInvoiceCard = () => {
           <i className="ri-arrow-left-s-line text-lg" />
         </button>
         <div ref={categoryScrollRef} className="no-scrollbar flex flex-1 overflow-x-auto">
+          {isLoading && selected.length <= 1 ? <ChipsSkeleton /> : null}
           {selected.map((category) => {
             const isActive = activeId === category.id;
             return (
@@ -303,7 +304,7 @@ const SaleInvoiceCard = () => {
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {isLoading ? (
-          <PottaLoader />
+          <ProductTilesSkeleton />
         ) : (
           <div className="flex flex-wrap gap-[5px]">
             {filteredMenus.map((menuItem) => (

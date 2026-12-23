@@ -2,12 +2,13 @@
 import { Suspense, useState } from 'react';
 import { Can } from '@/components/auth/can';
 import RootLayout from '../../layout';
-import { LoadingState, PageContainer, Tabs } from '../../_shared/states';
+import { PageContainer, Tabs } from '../../_shared/states';
 import EntityHealthPanel from './components/EntityHealthPanel';
 import FeedPanel from './components/FeedPanel';
 import MappingsPanel from './components/MappingsPanel';
 import ReconcilePanel from './components/ReconcilePanel';
 import SyncActivityPanel from './components/SyncActivityPanel';
+import { TableSkeleton } from '@/components/ui/loaders';
 
 type Tab = 'activity' | 'reconcile' | 'health' | 'mappings' | 'feed';
 
@@ -36,7 +37,7 @@ const PosSyncPage = () => {
         >
           <Tabs tabs={TABS} value={tab} onChange={setTab} />
           {tab === 'activity' && (
-            <Suspense fallback={<LoadingState />}>
+            <Suspense fallback={<TableSkeleton rows={10} kinds={['badge', 'text', 'short', 'date', 'date', 'text']} />}>
               <SyncActivityPanel />
             </Suspense>
           )}

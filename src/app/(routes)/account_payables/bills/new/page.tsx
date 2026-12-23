@@ -10,6 +10,7 @@ import {
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import BillForm from './components/BillForm';
+import { DocumentFormSkeleton } from '@/components/skeletons/pages';
 
 function NewBillForm() {
   const [showPreview, setShowPreview] = useState(false);
@@ -31,6 +32,7 @@ function NewBillForm() {
       <Can
         resource="Bill"
         action="create"
+        loading={<DocumentFormSkeleton />}
         fallback={
           <p className="p-6 text-sm text-muted-foreground">
             You do not have permission to create bills.

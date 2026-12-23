@@ -8,6 +8,7 @@ import NextTopLoader from 'nextjs-toploader';
 
 import { Inter } from 'next/font/google';
 import { Suspense } from 'react';
+import { AppSkeleton } from '@/components/skeletons/blocks';
 
 // Same family as the hub (instanvi-auth-frontend). Variable font: every weight 100–900 is available.
 const inter = Inter({
@@ -42,7 +43,7 @@ export default function RootLayout({
           speed={200}
           shadow={false}
         />
-        <Suspense fallback={null}>
+        <Suspense fallback={<AppSkeleton />}>
           <AppProviders>{children}</AppProviders>
         </Suspense>
       </body>

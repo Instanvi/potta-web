@@ -4,8 +4,10 @@ import { ColumnDef } from '@tanstack/react-table';
 import { DataTable } from '@potta/components/ui/data-table';
 import { DateRangePicker } from '@potta/components/ui/date-picker';
 import { formatAmount, startOfMonth, today } from '../../../_shared/format';
-import { ErrorState, LoadingState, StatCard } from '../../../_shared/states';
+import { ErrorState, StatCard } from '../../../_shared/states';
 import { useReconcile } from '../hooks';
+import { HintSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
+import { Skeleton } from '@/components/ui/loaders';
 
 const n = (v: unknown) => Number(v ?? 0) || 0;
 
@@ -98,7 +100,16 @@ const ReconcilePanel = () => {
       ) : !from || !to ? (
         <p className="text-sm text-muted-foreground">Pick dates to run the check.</p>
       ) : isLoading ? (
-        <LoadingState label="Checking…" />
+        <div className="space-y-6" aria-busy="true">
+          <Skeleton className="h-12 w-full max-w-3xl" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            {['Till sales linked (ever)', 'Till expenses linked (ever)', 'Till refunds linked (ever)', 'Till sales in these dates', 'Till expenses in these dates'].map(
+              (label) => (
+                <StatCard key={label} label={label} value={<ValueSkeleton />} hint={<HintSkeleton />} />
+              ),
+            )}
+          </div>
+        </div>
       ) : error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : data ? (

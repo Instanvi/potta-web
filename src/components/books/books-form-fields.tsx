@@ -32,6 +32,7 @@ import {
 } from '@/lib/books-entities';
 import { sanitizeDocumentPayload } from '@/lib/document-api-fields';
 import PaymentMethodSelect from '@potta/components/payment-method-select';
+import { AppSpinner } from '@/components/ui/loaders';
 
 export type BooksField = {
   key: string;
@@ -172,7 +173,9 @@ export function BooksFormFields({
   return (
     <>
       {loadingRelated ? (
-        <p className="text-sm text-muted-foreground">Loading related document…</p>
+        <span role="status" className="flex items-center gap-2 text-sm text-muted-foreground md:col-span-2">
+          <AppSpinner size={14} /> Copying the related document…
+        </span>
       ) : null}
       {fields.map((f) => (
         <FieldInput

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import type { DocumentProps } from '@react-pdf/renderer';
 import { cn } from '@potta/lib/utils';
+import { PaperSkeleton } from '@/components/skeletons/blocks';
 
 const UPDATE_DELAY_MS = 700;
 /** Let the PDF plugin paint the covered frame before we bring it forward. */
@@ -144,9 +145,7 @@ export function PdfPreview({ document }: { document: ReactElement<DocumentProps>
         );
       })}
       {!painted ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-white text-sm text-muted-foreground">
-          Loading PDF preview…
-        </div>
+        <PaperSkeleton className="absolute inset-0 z-20" />
       ) : pending ? (
         <div
           className="pointer-events-none absolute right-3 top-3 z-20 rounded-[2px] bg-black/50 px-2 py-1 text-[11px] text-white"

@@ -5,6 +5,7 @@ import { useForm, Controller } from 'react-hook-form';
 import Select from '@potta/components/select';
 import { toast } from 'sonner';
 import useGetAllProducts from '../../hooks/useGetAllProducts';
+import { ProductCardsSkeleton } from '@/components/skeletons/blocks';
 
 interface ProductSelectionStepProps {
   productId: string;
@@ -256,9 +257,7 @@ const ProductSelectionStep: React.FC<ProductSelectionStepProps> = ({
         />
 
         {productsLoading ? (
-          <div className="text-center py-8">
-            <p className="text-gray-500">Loading products...</p>
-          </div>
+          <ProductCardsSkeleton />
         ) : filteredProducts.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-gray-500">

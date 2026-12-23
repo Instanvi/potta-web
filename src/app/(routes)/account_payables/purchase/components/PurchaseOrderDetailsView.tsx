@@ -1,6 +1,7 @@
 import React from 'react';
 import { XCircle } from 'lucide-react';
 import moment from 'moment';
+import { PairsSkeleton } from '@/components/skeletons/blocks';
 
 interface PurchaseOrderDetailsViewProps {
   purchaseOrderDetails: any;
@@ -23,8 +24,10 @@ const PurchaseOrderDetailsView: React.FC<PurchaseOrderDetailsViewProps> = ({
       </div>
 
       {isLoading && (
-        <div className="flex items-center justify-center h-64">
-          <div className="text-gray-500">Loading purchase order details...</div>
+        <div className="space-y-6">
+          <PairsSkeleton rows={1} className="border border-gray-200 bg-white px-4" />
+          <PairsSkeleton rows={6} className="border border-gray-200 bg-white px-4" />
+          <PairsSkeleton rows={3} className="border border-gray-200 bg-white px-4" />
         </div>
       )}
 

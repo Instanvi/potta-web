@@ -10,6 +10,7 @@ import moment from 'moment';
 import useGetPurchaseOrderDetails from '../hooks/useGetPurchaseOrderDetails';
 import PurchaseOrderDetailsView from './PurchaseOrderDetailsView';
 import PurchaseOrderTimelineView from './PurchaseOrderTimelineView';
+import { PaperSkeleton } from '@/components/skeletons/blocks';
 
 interface Comment {
   id: string;
@@ -76,11 +77,7 @@ const PurchaseOrderViewModal: React.FC<PurchaseOrderViewModalProps> = ({
               <div className="w-full h-full bg-[#F2F2F2] overflow-y-auto">
                 <div className="flex min-h-full flex-col items-center justify-center overflow-y-auto w-full scroll bg-[#F2F2F2]">
                   {isLoading && (
-                    <div className="flex items-center justify-center h-64">
-                      <div className="text-gray-500">
-                        Loading purchase order...
-                      </div>
-                    </div>
+                    <PaperSkeleton className="w-full" />
                   )}
                   {error && (
                     <div className="bg-red-50 border border-red-200 rounded-lg p-4 m-8">

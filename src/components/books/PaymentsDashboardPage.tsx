@@ -9,6 +9,7 @@ import { type SummaryBucket, useEntitySummary } from '@/app/(routes)/_shared/use
 import { formatAmount, formatDate } from '@/app/(routes)/_shared/format';
 import { paymentMethodDisplayLabel } from '@/lib/payment-method-labels';
 import { BooksResourcePage, type BooksResourcePageProps } from './BooksResourcePage';
+import { ChartSkeleton, RowsSkeleton } from '@/components/skeletons/blocks';
 
 type PaymentSummaryResponse = {
   total: SummaryBucket;
@@ -126,9 +127,11 @@ export function PaymentsDashboardPage({ side, resourceProps }: PaymentsDashboard
                         <Bar dataKey="amount" fill="#a3e635" radius={[2, 2, 0, 0]} maxBarSize={36} />
                       </BarChart>
                     </ResponsiveContainer>
+                  ) : isLoading ? (
+                    <ChartSkeleton className="h-[260px]" />
                   ) : (
                     <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                      {isLoading ? 'Loading…' : 'No payments recorded in this period.'}
+                      No payments recorded in this period.
                     </div>
                   )}
                 </div>
@@ -160,9 +163,11 @@ export function PaymentsDashboardPage({ side, resourceProps }: PaymentsDashboard
                         </li>
                       ))}
                     </ul>
+                  ) : isLoading ? (
+                    <RowsSkeleton sub />
                   ) : (
                     <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-                      {isLoading ? 'Loading…' : 'No payment methods recorded yet.'}
+                      No payment methods recorded yet.
                     </p>
                   )}
                 </Panel>
@@ -198,9 +203,11 @@ export function PaymentsDashboardPage({ side, resourceProps }: PaymentsDashboard
                         </li>
                       ))}
                     </ul>
+                  ) : isLoading ? (
+                    <RowsSkeleton sub badge />
                   ) : (
                     <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-                      {isLoading ? 'Loading…' : 'No recent transactions.'}
+                      No recent transactions.
                     </p>
                   )}
                 </Panel>

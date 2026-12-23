@@ -15,7 +15,7 @@ import {
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
-import { Skeleton } from '@potta/components/ui/loaders';
+import { DocumentFormPageSkeleton } from '@/components/skeletons/pages';
 
 const NewInvoiceInner = () => {
   const [showPreview, setShowPreview] = useState(false);
@@ -82,11 +82,7 @@ const NewInvoiceInner = () => {
 const NewInvoice = () => (
   <Suspense
     fallback={
-      <div className="fixed inset-0 z-[100] flex flex-col bg-main-bg p-6" aria-busy="true">
-        <Skeleton className="mb-4 h-8 w-48" />
-        <Skeleton className="mb-3 h-10 w-full max-w-md" />
-        <Skeleton className="h-[60vh] w-full" />
-      </div>
+      <DocumentFormPageSkeleton />
     }
   >
     <NewInvoiceInner />

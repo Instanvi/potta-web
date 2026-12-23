@@ -13,7 +13,6 @@ import { ReportExportMenu } from '@/components/report-export-menu';
 import { formatAmount, today, startOfMonth, toDateInput } from '../../_shared/format';
 import { EmptyState, ErrorState, ListToolbar } from '../../_shared/states';
 import Select from '@potta/components/select';
-import { TableSkeleton } from '@potta/components/ui/loaders';
 import { cn } from '@potta/lib/utils';
 import { useReportRun } from '../hooks';
 import type { ReportColumn } from '../utils/api';
@@ -21,6 +20,7 @@ import { ReportPageShell } from './ReportPageShell';
 import { loadReportScope } from '@/lib/reports-catalog';
 import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 import { useRouter } from 'next/navigation';
+import { ReportSheetSkeleton } from '@/components/skeletons/pages';
 
 const ACCOUNT_REPORTS = new Set([
   'account-activity',
@@ -231,7 +231,7 @@ export function ReportRunner({
         ) : null}
 
         {isLoading ? (
-          <TableSkeleton rows={10} columns={5} />
+          <ReportSheetSkeleton />
         ) : error ? (
           <ErrorState error={error} onRetry={() => refetch()} />
         ) : !data?.rows?.length ? (

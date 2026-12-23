@@ -3,6 +3,7 @@ import Slideover from '@potta/components/slideover';
 import EditProduct from './slides/components/update_product';
 import ProductUploadStep from './ProductUploadStep';
 import PayManagedNotice from './PayManagedNotice';
+import { FieldsSkeleton } from '@/components/skeletons/blocks';
 
 interface ProductEditStepperModalProps {
   open: boolean;
@@ -70,9 +71,7 @@ const ProductEditStepperModal: React.FC<ProductEditStepperModalProps> = ({
         <div className="w-full overflow-auto">
           {/* Show loading or placeholder if product is not available */}
           {!product ? (
-            <div className="flex items-center justify-center h-full w-full">
-              <span className="text-gray-400">Loading...</span>
-            </div>
+            <FieldsSkeleton fields={12} className="p-6" />
           ) : (
             <>
               {active === 'edit' && (

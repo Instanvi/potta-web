@@ -1,11 +1,2 @@
-import { cn } from '@potta/lib/utils';
-function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="skeleton"
-      className={cn('bg-gray-300 animate-pulse rounded-md', className)}
-      {...props}
-    />
-  );
-}
-export { Skeleton };
+/** The one placeholder shape of the app. */
+export { Skeleton } from '@/components/ui/loaders';

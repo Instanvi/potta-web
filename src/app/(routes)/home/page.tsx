@@ -14,6 +14,7 @@ import { ErrorState, PageContainer, Panel, StatCard, Tabs } from '../_shared/sta
 import { formatAmount, toDateInput } from '../_shared/format';
 import { DateRangePicker, type DateRangeValue } from '@potta/components/ui/date-picker';
 import { cn } from '@potta/lib/utils';
+import { ChartSkeleton, DonutSkeleton, HintSkeleton, InlineValueSkeleton, RowsSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
 
 type Bucket = { amount: number; count: number };
 type Upcoming = { overdue: Bucket; due7: Bucket; dueLater: Bucket; total: Bucket };
@@ -218,12 +219,12 @@ export default function HomePage() {
             <div className="grid gap-4 lg:grid-cols-[1fr_1fr_2fr]">
               <StatCard
                 label={side === 'collections' ? 'Total collected' : 'Total spend'}
-                value={query.isLoading ? '…' : xaf(block?.total ?? 0)}
+                value={query.isLoading ? <ValueSkeleton /> : xaf(block?.total ?? 0)}
                 hint={side === 'collections' ? 'Money into cash and bank accounts' : 'Money out of cash and bank accounts'}
               />
               <StatCard
                 label="Transactions"
-                value={query.isLoading ? '…' : formatAmount(block?.count ?? 0)}
+                value={query.isLoading ? <ValueSkeleton className="sm:w-16" /> : formatAmount(block?.count ?? 0)}
                 hint="Posted journals in the period"
               />
               {block ? (
@@ -234,7 +235,20 @@ export default function HomePage() {
                   href={side === 'collections' ? '/account_receivables/invoice' : '/account_payables/bills'}
                 />
               ) : (
-                <Panel className="min-h-40 animate-pulse bg-muted/40">{null}</Panel>
+                <Panel className="flex h-full min-h-40 flex-col p-0">
+                  <p className="border-b border-black/[0.06] bg-brand-subtle/50 px-4 py-3 text-sm font-medium">
+                    {side === 'collections' ? 'Upcoming payments' : 'Upcoming bills'}
+                  </p>
+                  <div className="grid flex-1 grid-cols-2 divide-black/[0.06] sm:grid-cols-4 sm:divide-x" aria-busy="true">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className="flex flex-col items-center justify-center gap-2 px-3 py-4">
+                        <HintSkeleton className="w-12" />
+                        <InlineValueSkeleton />
+                        <HintSkeleton className="h-2.5 w-14" />
+                      </div>
+                    ))}
+                  </div>
+                </Panel>
               )}
             </div>
 
@@ -253,14 +267,32 @@ export default function HomePage() {
                       <Bar dataKey="amount" fill="#a3e635" radius={[2, 2, 0, 0]} maxBarSize={36} />
                     </BarChart>
                   </ResponsiveContainer>
+                ) : query.isLoading ? (
+                  <ChartSkeleton className="h-[260px]" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                    {query.isLoading ? 'Loading…' : 'No money movements in this period.'}
+                    No money movements in this period.
                   </div>
                 )}
               </div>
             </Panel>
 
+            {query.isLoading ? (
+              <div className="grid gap-4 lg:grid-cols-2">
+                <Panel className="p-0">
+                  <p className="border-b border-black/[0.06] bg-brand-subtle/50 px-4 py-3 text-sm font-medium">
+                    {side === 'collections' ? 'Collections by account' : 'Expense by category'}
+                  </p>
+                  {side === 'collections' ? <RowsSkeleton /> : <DonutSkeleton />}
+                </Panel>
+                <Panel className="p-0">
+                  <p className="border-b border-black/[0.06] bg-brand-subtle/50 px-4 py-3 text-sm font-medium">
+                    {side === 'collections' ? 'Top income drivers' : 'Expense by vendor'}
+                  </p>
+                  <RowsSkeleton />
+                </Panel>
+              </div>
+            ) : null}
             {data && side === 'collections' ? (
               <div className="grid gap-4 lg:grid-cols-2">
                 <RankedList

@@ -4,7 +4,7 @@ import React, { useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useAuthContextStore } from '@/store/use-auth-context-store';
 import { hasAnyPermission } from '@/lib/permissions';
-import { PageLoader } from '@/components/ui/loaders';
+import { TableSkeleton } from '@/components/ui/loaders';
 import { hasAdminRole } from '@/lib/org-admin';
 
 interface CanProps {
@@ -13,14 +13,16 @@ interface CanProps {
   action: string | string[];
   children: React.ReactNode;
   fallback?: React.ReactNode;
+  /** Shown until the permissions are known, when there is a `fallback`. A table by default. */
+  loading?: React.ReactNode;
 }
 
 /** Renders children only when the user holds the permission (org admins always pass). */
-export function Can({ resource, action, children, fallback = null }: CanProps) {
+export function Can({ resource, action, children, fallback = null, loading }: CanProps) {
   const { canAccess, isReady } = useCan();
   if (canAccess(resource, action)) return <>{children}</>;
   // Until permissions are known, "no access" would only flash by.
-  if (!isReady) return fallback ? <PageLoader compact /> : null;
+  if (!isReady) return fallback ? <>{loading ?? <TableSkeleton rows={10} />}</> : null;
   return <>{fallback}</>;
 }
 
