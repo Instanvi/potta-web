@@ -40,6 +40,11 @@ import { usePreviewDownload } from '@potta/components/document-editor-split';
 import { Button as ShadcnButton } from '@/components/shadcn/button';
 import { apiOptionalText } from '@/lib/document-api-fields';
 import { accountLabel, expenseAccounts, loadChartAccounts } from '@/lib/chart-accounts';
+import { DocumentReader, type AppliedReading } from '@/components/document-reading/DocumentReader';
+import { readingChecks } from '@/components/document-reading/checks';
+import { SourceOrPreview } from '@/components/document-reading/SourceOrPreview';
+import { bestMatch } from '@/lib/document-reading/match';
+import type { ReadDocument, ReadParty } from '@/lib/document-reading/types';
 
 const CURRENCIES: { value: BillCurrency; label: string }[] = [
   { value: 'XAF', label: 'XAF (FCFA)' },
@@ -88,6 +93,8 @@ const BillForm = ({
     useVendorOptions();
   const [copyingLines, setCopyingLines] = useState(false);
   const [addVendorOpen, setAddVendorOpen] = useState(false);
+  const [newVendor, setNewVendor] = useState<ReadParty>();
+  const [source, setSource] = useState<File | null>(null);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
 
   const methods = useForm<BillFormValues>({
@@ -109,7 +116,9 @@ const BillForm = ({
   const {
     control,
     register,
+    getValues,
     handleSubmit,
+    reset,
     setValue,
     formState: { errors },
   } = methods;
@@ -178,6 +187,63 @@ const BillForm = ({
     }
   };
 
+  /** Puts what was read into the form. The person checks it; nothing is saved here. */
+  const fillFrom = (document: ReadDocument): AppliedReading => {
+    const before = structuredClone(getValues());
+    const filled: string[] = [];
+    const check: ReactNode[] = [];
+    const set = <K extends keyof BillFormValues>(name: K, value: BillFormValues[K], label: string) => {
+      setValue(name, value as never, { shouldValidate: true, shouldDirty: true });
+      filled.push(label);
+    };
+
+    const vendor = bestMatch(document.supplier?.name, vendors, (v) => v.name);
+    if (vendor) {
+      set('vendorId', vendor.uuid, 'supplier');
+      setValue('purchaseOrderId', '');
+    } else if (document.supplier) {
+      const supplier = document.supplier;
+      check.push(
+        <>
+          &ldquo;{supplier.name}&rdquo; is not in your suppliers.{' '}
+          <button
+            type="button"
+            className="font-medium text-primary underline"
+            onClick={() => {
+              setNewVendor(supplier);
+              setAddVendorOpen(true);
+            }}
+          >
+            Add this supplier
+          </button>
+          , or choose one from the list.
+        </>,
+      );
+    } else check.push('The supplier could not be read. Choose one from the list.');
+
+    if (document.number) set('vendorInvoiceNumber', document.number, 'invoice number');
+    if (document.date) set('issueDate', document.date, 'date');
+    if (document.dueDate) set('dueDate', document.dueDate, 'due date');
+    else if (document.date) setValue('dueDate', addDays(document.date, 30), { shouldValidate: true });
+    if (!document.date) check.push('The date could not be read. Today is filled in.');
+    if (document.currency) set('currency', document.currency, 'currency');
+    if (document.lines.length) {
+      set(
+        'lineItems',
+        document.lines.map((line) => ({
+          description: line.description || ['Invoice', document.number, document.supplier?.name].filter(Boolean).join(' '),
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+          taxRate: line.taxRate ?? DEFAULT_TAX_RATE,
+          discountAmount: 0,
+        })),
+        document.lines.length === 1 ? '1 line' : `${document.lines.length} lines`,
+      );
+    }
+    check.push(...readingChecks(document, getValues('lineItems').reduce((sum, line) => sum + lineTotals(line).total, 0)));
+    return { filled, check, undo: () => reset(before) };
+  };
+
   const onSubmit = (values: BillFormValues) => {
     createBill.mutate(
       {
@@ -210,6 +276,15 @@ const BillForm = ({
 
   const fields = (
     <>
+      <DocumentReader
+        what="the supplier's invoice"
+        onRead={fillFrom}
+        onSource={(file) => {
+          setSource(file);
+          // Side by side on a computer. On a phone the form stays in view, with the document one tap away.
+          if (file && window.matchMedia('(min-width: 1024px)').matches) onOpenPreview?.();
+        }}
+      />
       <DocumentFormCard flush={!inSheet}>
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
@@ -239,7 +314,10 @@ const BillForm = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => setAddVendorOpen(true)}
+                    onClick={() => {
+                      setNewVendor(undefined);
+                      setAddVendorOpen(true);
+                    }}
                     className="mb-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-[2px] bg-primary text-white hover:bg-brand-hover"
                     aria-label="Add vendor"
                     title="Add vendor"
@@ -494,6 +572,7 @@ const BillForm = ({
       open={addVendorOpen}
       setOpen={setAddVendorOpen}
       showTrigger={false}
+      prefill={newVendor}
       onCreated={(id) => {
         void refetchVendors().then(() => {
           if (id) setValue('vendorId', id, { shouldValidate: true });
@@ -506,7 +585,10 @@ const BillForm = ({
     <FormProvider {...methods}>
       {renderSplit(
         formColumn,
-        <BillDraftPreview vendors={vendors} onRegisterDownload={registerDownload} />,
+        <SourceOrPreview
+          file={source}
+          preview={<BillDraftPreview vendors={vendors} onRegisterDownload={registerDownload} />}
+        />,
         { onDownloadPdf },
       )}
       {vendorCreateSheet}

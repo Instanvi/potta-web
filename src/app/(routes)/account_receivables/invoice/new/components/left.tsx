@@ -48,6 +48,11 @@ import { documentTotals } from '@/lib/document-totals';
 
 // Import Option interface from SearchableSelect to avoid conflicts
 import type { Option as SearchableSelectOption } from '@potta/components/searchableSelect';
+import { DocumentReader, type AppliedReading } from '@/components/document-reading/DocumentReader';
+import { readingChecks } from '@/components/document-reading/checks';
+import { DEFAULT_LINE_TAX_RATE } from '@/components/product-lines/DocumentLinesEditor';
+import { bestMatch } from '@/lib/document-reading/match';
+import type { ReadDocument } from '@/lib/document-reading/types';
 
 const termsToDays = (terms: string) => {
   if (/due on receipt/i.test(terms)) return 0;
@@ -163,6 +168,8 @@ interface LeftProps {
   /** @deprecated Prefer onOpenPreview */
   onTogglePreview?: () => void;
   showPreview?: boolean;
+  /** The file the form was filled in from, to show beside it. */
+  onSource?: (file: File | null) => void;
 }
 
 const Left = ({
@@ -172,6 +179,7 @@ const Left = ({
   onSave,
   onOpenPreview,
   onTogglePreview,
+  onSource,
 }: LeftProps) => {
   const context = useContext(ContextData);
   const router = useRouter();
@@ -544,6 +552,70 @@ const Left = ({
     }
   };
 
+  /** Puts what was read into the form. The person checks it; nothing is saved here. */
+  const fillFrom = (document: ReadDocument): AppliedReading => {
+    const before = { ...context?.data, invoiceNumber, issueDate, dueDate, currency, billing: billingAddress, shipping: shippingAddress, note, paymentTerms };
+    const [customerBefore, emailBefore] = [customerName, customerEmail];
+    const filled: string[] = [];
+    const check: string[] = [];
+
+    const customer = bestMatch(document.customer?.name, customers, customerLabel);
+    if (customer) {
+      chooseCustomer(customer.uuid);
+      filled.push('customer');
+    } else {
+      check.push(
+        document.customer
+          ? `"${document.customer.name}" is not in your customers. Add this customer with the + button, or choose one from the list.`
+          : 'The customer could not be read. Choose one from the list.',
+      );
+    }
+    const changes: Record<string, unknown> = {};
+    if (document.number) {
+      changes.invoiceNumber = withDocumentAcronym(document.number, 'INV');
+      filled.push('invoice number');
+    }
+    if (document.date) {
+      changes.issueDate = document.date;
+      changes.dueDate = document.dueDate ?? addDays(document.date, termsToDays(paymentTerms));
+      filled.push('date');
+    }
+    if (document.dueDate) filled.push('due date');
+    if (document.currency) {
+      changes.currency = document.currency;
+      filled.push('currency');
+    }
+    if (document.lines.length) {
+      changes.table = document.lines.map((line, index) => ({
+        id: index + 1,
+        uuid: `custom-read-${index}`,
+        productId: '',
+        isCustom: true,
+        lineKey: `read-${index}`,
+        name: line.description || ['Invoice', document.number].filter(Boolean).join(' '),
+        qty: line.quantity,
+        price: line.unitPrice,
+        tax: line.taxRate ?? DEFAULT_LINE_TAX_RATE,
+      }));
+      filled.push(document.lines.length === 1 ? '1 line' : `${document.lines.length} lines`);
+    }
+    setErrors({});
+    context?.setData((prev: any) => ({ ...prev, ...changes }));
+    check.push(...readingChecks(document, documentTotals((changes.table as TableItem[] | undefined) ?? []).total));
+    return {
+      filled,
+      check,
+      undo: () => {
+        keepAddressOf.current = customerBefore;
+        setCustomerName(customerBefore);
+        setCustomerEmail(emailBefore);
+        setBillingAddress(before.billing);
+        setShippingAddress(before.shipping);
+        context?.setData(before);
+      },
+    };
+  };
+
   // Helper function to render required field marker
   const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
@@ -577,6 +649,16 @@ const Left = ({
   return (
     <>
       <DocumentFormShell>
+        {isEditMode ? null : (
+          <DocumentReader
+            what="an invoice you already have"
+            onRead={fillFrom}
+            onSource={(file) => {
+              onSource?.(file);
+              if (file && window.matchMedia('(min-width: 1024px)').matches) onOpenPreview?.();
+            }}
+          />
+        )}
         {/* Party + balance due */}
         <DocumentFormCard flush>
           <div className="flex flex-wrap items-start justify-between gap-6">

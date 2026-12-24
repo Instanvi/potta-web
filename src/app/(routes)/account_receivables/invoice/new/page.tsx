@@ -1,12 +1,8 @@
 'use client';
-import React, { useState, useContext, Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Left from './components/left';
 import PdfView from './components/pdfview';
-import { useSearchParams } from 'next/navigation';
-
-import FileExtractDropzone from '@potta/components/FileExtractDropzone';
-import { ContextData } from '@potta/components/providers/DataProvider';
-import { extractInvoiceFromFile } from './api/extractInvoice';
 import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
@@ -15,37 +11,14 @@ import {
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
+import { SourceOrPreview } from '@/components/document-reading/SourceOrPreview';
 import { DocumentFormPageSkeleton } from '@/components/skeletons/pages';
 
 const NewInvoiceInner = () => {
   const [showPreview, setShowPreview] = useState(false);
+  const [source, setSource] = useState<File | null>(null);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
-  const searchParams = useSearchParams();
-  const initialInvoiceType = searchParams.get('type');
-  const [extracting, setExtracting] = useState(false);
-  const context = useContext(ContextData);
-
-  const extractInvoiceData = async (file: File) => {
-    setExtracting(true);
-    try {
-      const data = await extractInvoiceFromFile(file);
-      if (context && context.setData) {
-        context.setData((prev: any) => ({
-          ...prev,
-          data: {
-            ...prev.data,
-            ...data,
-          },
-        }));
-      }
-    } catch (err) {
-      console.error('Extraction error:', err);
-    } finally {
-      setExtracting(false);
-    }
-  };
-
-  const togglePreview = () => setShowPreview((v) => !v);
+  const initialInvoiceType = useSearchParams().get('type');
 
   return (
     <DocumentWorkspace
@@ -55,44 +28,35 @@ const NewInvoiceInner = () => {
       headerActions={
         <>
           <LocationSwitcher />
-          <DocumentPreviewToggle open={showPreview} onToggle={togglePreview} />
+          <DocumentPreviewToggle open={showPreview} onToggle={() => setShowPreview((v) => !v)} />
         </>
       }
     >
-      <FileExtractDropzone onExtract={extractInvoiceData} extracting={extracting}>
-        <DocumentEditorSplit
-          open={showPreview}
-          onOpenChange={setShowPreview}
-          downloadTitle="Invoice"
-          onDownloadPdf={onDownloadPdf}
-          editor={
-            <Left
-              initialInvoiceType={initialInvoiceType}
-              onOpenPreview={() => setShowPreview(true)}
-              showPreview={showPreview}
-            />
-          }
-          preview={<PdfView onRegisterDownload={registerDownload} />}
-        />
-      </FileExtractDropzone>
+      <DocumentEditorSplit
+        open={showPreview}
+        onOpenChange={setShowPreview}
+        downloadTitle="Invoice"
+        onDownloadPdf={onDownloadPdf}
+        editor={
+          <Left
+            initialInvoiceType={initialInvoiceType}
+            onOpenPreview={() => setShowPreview(true)}
+            showPreview={showPreview}
+            onSource={setSource}
+          />
+        }
+        preview={<SourceOrPreview file={source} preview={<PdfView onRegisterDownload={registerDownload} />} />}
+      />
     </DocumentWorkspace>
   );
 };
 
-const NewInvoice = () => (
-  <Suspense
-    fallback={
-      <DocumentFormPageSkeleton />
-    }
-  >
-    <NewInvoiceInner />
-  </Suspense>
-);
-
 export default function NewInvoicePage() {
   return (
     <DocumentDraft>
-      <NewInvoice />
+      <Suspense fallback={<DocumentFormPageSkeleton />}>
+        <NewInvoiceInner />
+      </Suspense>
     </DocumentDraft>
   );
 }

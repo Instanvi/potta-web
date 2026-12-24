@@ -48,7 +48,7 @@ export function DocumentPreviewToggle({
 
 /**
  * Editor and live preview side by side, with a drag handle between them.
- * Remounts when the preview opens or closes so panel sizes reset.
+ * The editor stays in place when the preview opens or closes, so nothing in it is lost.
  */
 export function DocumentEditorSplit({
   open,
@@ -87,12 +87,13 @@ export function DocumentEditorSplit({
   return (
     <div className={cn('flex h-full min-h-0 flex-1 flex-col bg-white', className)}>
       <ResizablePanelGroup
-        key={open ? 'with-preview' : 'editor-only'}
         direction="horizontal"
         className="min-h-0 flex-1 space-x-0"
       >
         <ResizablePanel
-          minSize={open ? 36 : 100}
+          id="editor"
+          order={1}
+          minSize={36}
           defaultSize={open ? 58 : 100}
           className="min-w-0"
         >
@@ -101,7 +102,7 @@ export function DocumentEditorSplit({
         {open ? (
           <>
             <ResizableHandle withHandle className="bg-transparent" />
-            <ResizablePanel minSize={24} defaultSize={42} className="min-w-0">
+            <ResizablePanel id="preview" order={2} minSize={24} defaultSize={42} className="min-w-0">
               <div className="h-full min-h-0 overflow-hidden border-l border-black/[0.06] bg-white">
                 {previewPane}
               </div>

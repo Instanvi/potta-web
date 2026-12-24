@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
-import FileExtractDropzone from '@potta/components/FileExtractDropzone';
 import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
 import DocumentWorkspace from '@potta/components/document-workspace';
 import {
@@ -15,14 +14,8 @@ import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 
 function NewCreditNotePage() {
   const [showPreview, setShowPreview] = useState(false);
-  const [extracting, setExtracting] = useState(false);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
   const togglePreview = () => setShowPreview((v) => !v);
-
-  const extractInvoiceData = async (_file: File) => {
-    setExtracting(true);
-    setTimeout(() => setExtracting(false), 1500);
-  };
 
   return (
     <DocumentWorkspace
@@ -36,16 +29,14 @@ function NewCreditNotePage() {
         </>
       }
     >
-      <FileExtractDropzone onExtract={extractInvoiceData} extracting={extracting}>
-        <DocumentEditorSplit
-          open={showPreview}
-          onOpenChange={setShowPreview}
-          downloadTitle="Credit note"
-          onDownloadPdf={onDownloadPdf}
-          editor={<Left onOpenPreview={() => setShowPreview(true)} />}
-          preview={<PdfView onRegisterDownload={registerDownload} />}
-        />
-      </FileExtractDropzone>
+      <DocumentEditorSplit
+        open={showPreview}
+        onOpenChange={setShowPreview}
+        downloadTitle="Credit note"
+        onDownloadPdf={onDownloadPdf}
+        editor={<Left onOpenPreview={() => setShowPreview(true)} />}
+        preview={<PdfView onRegisterDownload={registerDownload} />}
+      />
     </DocumentWorkspace>
   );
 }

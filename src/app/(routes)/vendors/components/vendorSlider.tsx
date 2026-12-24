@@ -18,6 +18,7 @@ import { PhoneInput } from '@potta/components/phoneInput';
 import { useOrganizationProfile } from '@/hooks/use-organization-profile';
 import { orgDefaultCallingCode } from '@/lib/org-phone-country';
 import { apiOptionalText, apiPaymentTerms } from '@/lib/document-api-fields';
+import type { ReadParty } from '@/lib/document-reading/types';
 
 interface VendorCreateProps {
   open?: boolean;
@@ -25,6 +26,8 @@ interface VendorCreateProps {
   /** When false, hide the default list-page trigger (use with external + button). */
   showTrigger?: boolean;
   onCreated?: (vendorId?: string) => void;
+  /** Details to start with, read from the supplier's invoice. */
+  prefill?: ReadParty;
 }
 
 type PhoneMetadata = {
@@ -38,6 +41,7 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
   setOpen: setControlledOpen,
   showTrigger = true,
   onCreated,
+  prefill,
 }) => {
   const [tabs, setTabs] = useState<string>('Address');
   const [localOpen, setLocalOpen] = useState(false);
@@ -143,6 +147,23 @@ const SliderVendor: React.FC<VendorCreateProps> = ({
       });
     }
   }, [isSliderOpen, reset, defaultCalling]);
+
+  // Runs when the panel opens; the person can change everything.
+  useEffect(() => {
+    if (!isSliderOpen || !prefill) return;
+    setValue('name', prefill.name);
+    setValue('type', 'company');
+    setValue('classification', 'Supplier');
+    if (prefill.email) setValue('email', prefill.email);
+    if (prefill.taxId) setValue('taxID', prefill.taxId);
+    if (prefill.phone) {
+      const local = prefill.phone.startsWith(defaultCalling) ? prefill.phone.slice(defaultCalling.length) : prefill.phone;
+      if (!local.startsWith('+')) {
+        setPhoneMetadata({ formattedValue: local, countryCode: defaultCalling, rawInput: local });
+        setValue('phone', `${defaultCalling}${local}`);
+      }
+    }
+  }, [isSliderOpen, prefill, setValue, defaultCalling]);
 
   const onSubmit = async (data: VendorPayload) => {
     // The API names the field taxId and rejects empty/short optional strings.

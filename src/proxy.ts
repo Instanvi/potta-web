@@ -30,5 +30,5 @@ export default auth((req: NextRequest & { auth: Session | null }) => {
 });
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images|icons|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images|icons|reading/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 };
