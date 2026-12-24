@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { DataTable } from '@potta/components/ui/data-table';
@@ -19,35 +19,41 @@ import { useCashAccounts, useCashbookDays, useCashbookEntries, useDeleteCashbook
 import { CashbookCurrency, CashbookDirection, CashbookEntry, CashbookFilter } from '../utils/types';
 import { CashbookCalendar, monthRange } from './CashbookCalendar';
 import CashbookEntrySheet from './CashbookEntrySheet';
-import { CalendarBlank } from '@phosphor-icons/react';
 import { formatMoney } from '@/lib/money';
 import { ValueSkeleton } from '@/components/skeletons/blocks';
 
-const CALENDAR_KEY = 'potta.cashbook.calendar';
-const calendarListeners = new Set<() => void>();
+type CashbookView = 'list' | 'calendar';
+const VIEW_KEY = 'potta.cashbook.view';
+const viewListeners = new Set<() => void>();
 
-/** Whether the calendar is shown. On until the user hides it; the choice is remembered. */
-function useCalendarShown() {
-  const shown = useSyncExternalStore(
+/** List or calendar. The list until the user picks the calendar; the choice is remembered. */
+function useCashbookView() {
+  const view = useSyncExternalStore<CashbookView>(
     (tell) => {
-      calendarListeners.add(tell);
-      return () => void calendarListeners.delete(tell);
+      viewListeners.add(tell);
+      return () => void viewListeners.delete(tell);
     },
-    () => localStorage.getItem(CALENDAR_KEY) !== 'hidden',
-    () => true,
+    () => (localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list'),
+    () => 'list',
   );
-  const setShown = (next: boolean) => {
-    if (next) localStorage.removeItem(CALENDAR_KEY);
-    else localStorage.setItem(CALENDAR_KEY, 'hidden');
-    calendarListeners.forEach((tell) => tell());
+  const setView = (next: CashbookView) => {
+    localStorage.setItem(VIEW_KEY, next);
+    viewListeners.forEach((tell) => tell());
   };
-  return [shown, setShown] as const;
+  return [view, setView] as const;
 }
 
 const CashbookTable = () => {
   const { canAccess } = useCan();
-  const [calendar, setCalendar] = useCalendarShown();
+  const [view, setView] = useCashbookView();
+  const calendar = view === 'calendar';
   const [month, setMonth] = useState(() => today().slice(0, 7));
+  const [day, setDay] = useState<string | null>(null);
+  const dayEntries = useRef<HTMLDivElement>(null);
+  // The entries of a day open under the calendar, often below the screen.
+  useEffect(() => {
+    if (day) dayEntries.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [day]);
   const [chosenCurrency, setCurrency] = useState<CashbookCurrency | null>(null);
   const [startDate, setStartDate] = useState(startOfMonth());
   const [endDate, setEndDate] = useState(() => monthRange(today().slice(0, 7)).to);
@@ -57,7 +63,7 @@ const CashbookTable = () => {
 
   const { page, limit, tableProps } = useServerPagination({
     pageSize: 20,
-    resetOn: [startDate, endDate, direction, cashAccountId, reference],
+    resetOn: [view, day, month, startDate, endDate, direction, cashAccountId, reference],
   });
 
   const common = {
@@ -69,17 +75,19 @@ const CashbookTable = () => {
     startDate: from || undefined,
     endDate: to ? `${to}T23:59:59.999Z` : undefined,
   });
-  const period: CashbookFilter = { ...between(startDate, endDate), ...common };
+  // The calendar covers its month, or the day chosen in it. The list covers the period picked above it.
+  const selectedDay = calendar ? day : startDate && startDate === endDate ? startDate : null;
+  const { from: monthStart, to: monthEnd } = monthRange(month);
+  const [from, to] = !calendar ? [startDate, endDate] : day ? [day, day] : [monthStart, monthEnd];
+  const period: CashbookFilter = { ...between(from, to), ...common };
   const filter: CashbookFilter = { page, limit, sortBy: 'transactionDate:DESC', ...period };
-  const selectedDay = startDate && startDate === endDate ? startDate : null;
-  const showRange = (from: string, to: string) => {
-    setStartDate(from);
-    setEndDate(to);
-  };
   const showMonth = (next: string) => {
     setMonth(next);
-    const { from, to } = monthRange(next);
-    showRange(from, to);
+    setDay(null);
+    // The list then opens on the same month.
+    const range = monthRange(next);
+    setStartDate(range.from);
+    setEndDate(range.to);
   };
   const { data, isLoading, error, refetch } = useCashbookEntries(filter);
   const { data: cashAccounts = [] } = useCashAccounts();
@@ -93,18 +101,17 @@ const CashbookTable = () => {
   const rows = data?.data ?? [];
   // Over the whole period, not only the page of the table that is open.
   const periodDays = useCashbookDays(period);
-  const { from: monthStart, to: monthEnd } = monthRange(month);
   const monthDays = useCashbookDays({ ...between(monthStart, monthEnd), ...common }, calendar);
   const currencies = [...new Set([...(periodDays.data ?? []), ...(monthDays.data ?? [])].map((d) => d.currency))].sort();
   const currency = chosenCurrency && currencies.includes(chosenCurrency) ? chosenCurrency : currencies.includes('XAF') ? 'XAF' : (currencies[0] ?? 'XAF');
   const totals = (periodDays.data ?? [])
     .filter((d) => d.currency === currency)
     .reduce((sum, d) => ({ in: sum.in + d.moneyIn, out: sum.out + d.moneyOut, count: sum.count + d.count }), { in: 0, out: 0, count: 0 });
-  const calendarDays = useMemo(() => (monthDays.data ?? []).filter((d) => d.currency === currency), [monthDays.data, currency]);
+  const calendarDays = (monthDays.data ?? []).filter((d) => d.currency === currency);
 
-  const openNew = (day?: string) => {
+  const openNew = (on?: string) => {
     setEditing(null);
-    setNewDay(day);
+    setNewDay(on);
     setSheetOpen(true);
   };
 
@@ -193,19 +200,32 @@ const CashbookTable = () => {
 
   return (
     <div className="flex flex-col gap-4">
+      <Tabs<CashbookView>
+        className="mb-0"
+        tabs={[
+          { id: 'list', label: 'List' },
+          { id: 'calendar', label: 'Calendar' },
+        ]}
+        value={view}
+        onChange={setView}
+      />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap">
-          <DateRangePicker
-            id="cashbookPeriod"
-            label="Period"
-            className="col-span-2 w-full sm:w-72"
-            clearable
-            value={{ from: startDate, to: endDate }}
-            onChange={({ from, to }) => {
-              showRange(from ?? '', to ?? '');
-              if (from) setMonth(from.slice(0, 7));
-            }}
-          />
+          {calendar ? null : (
+            <DateRangePicker
+              id="cashbookPeriod"
+              label="Period"
+              className="col-span-2 w-full sm:w-72"
+              clearable
+              value={{ from: startDate, to: endDate }}
+              onChange={(range) => {
+                setStartDate(range.from ?? '');
+                setEndDate(range.to ?? '');
+                setDay(null);
+                if (range.from) setMonth(range.from.slice(0, 7));
+              }}
+            />
+          )}
           <div className="min-w-0 sm:w-40">
             <Select
               label="Direction"
@@ -243,14 +263,6 @@ const CashbookTable = () => {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            text={calendar ? 'Hide calendar' : 'Show calendar'}
-            type="button"
-            theme="outline"
-            color
-            icon={<CalendarBlank size={16} />}
-            onClick={() => setCalendar(!calendar)}
-          />
           <ListActionsMenu>
           <ExportButton
             asItem
@@ -327,7 +339,7 @@ const CashbookTable = () => {
             label={label}
             value={periodDays.isLoading ? <ValueSkeleton /> : periodDays.error ? '—' : formatMoney(value, currency)}
             tone={tone}
-            hint={selectedDay ? formatDate(parseDateValue(selectedDay)) : `${formatAmount(totals.count)} ${totals.count === 1 ? 'entry' : 'entries'} in this period`}
+            hint={selectedDay ? formatDate(parseDateValue(selectedDay)) : `${formatAmount(totals.count)} ${totals.count === 1 ? 'entry' : 'entries'} in this ${calendar ? 'month' : 'period'}`}
           />
         ))}
       </div>
@@ -342,24 +354,24 @@ const CashbookTable = () => {
             days={calendarDays}
             isLoading={monthDays.isLoading}
             selected={selectedDay}
-            onSelect={(day) => (day ? showRange(day, day) : showMonth(month))}
+            onSelect={setDay}
             onAdd={canAccess('Cashbook', 'create') ? openNew : undefined}
           />
         )
       ) : null}
 
       {calendar && selectedDay ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div ref={dayEntries} className="scroll-mb-72 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-medium">
             Entries on {new Date(`${selectedDay}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
           </h2>
-          <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => showMonth(month)}>
-            Show the whole month
+          <button type="button" className="text-sm font-medium text-primary hover:underline" onClick={() => setDay(null)}>
+            Close this day
           </button>
         </div>
       ) : null}
 
-      {error ? (
+      {calendar && !day ? null : error ? (
         <ErrorState error={error} onRetry={() => refetch()} />
       ) : (
         <DataTable
