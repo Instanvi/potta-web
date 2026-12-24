@@ -15,9 +15,11 @@ import Input from '@potta/components/input';
 import { FormDatePicker } from '@potta/components/ui/date-picker';
 import SearchSelect, { type Option } from '@potta/components/search-select';
 import Select from '@potta/components/select';
+import { formatMoney } from '@/lib/money';
 import { today } from '../../../_shared/format';
 import {
   useCashAccounts,
+  useLastRates,
   useCreateCashbookEntry,
   useUpdateCashbookEntry,
 } from '../hooks';
@@ -37,6 +39,15 @@ const schema = yup.object({
     .mixed<CashbookEntryType>()
     .oneOf(['RECEIPT', 'PAYMENT', 'TRANSFER'])
     .required(),
+  /** What one unit of the currency is worth in FCFA. */
+  exchangeRate: yup
+    .number()
+    .transform((value, original) => (original === '' || original == null ? undefined : value))
+    .typeError('Enter the rate')
+    .when('currency', {
+      is: (currency: string) => currency !== 'XAF',
+      then: (rate) => rate.required('Enter the rate').moreThan(0, 'The rate must be more than 0'),
+    }),
   category: yup.string().default(''),
   amount: yup
     .number()
@@ -60,6 +71,7 @@ const defaults = (entry?: CashbookEntry | null, day?: string): FormValues => ({
   category: entry?.category ?? '',
   amount: entry ? Number(entry.amount) : (undefined as unknown as number),
   currency: entry?.currency ?? 'XAF',
+  exchangeRate: entry?.exchangeRate && entry.currency !== 'XAF' ? Number(entry.exchangeRate) : undefined,
   transactionDate: entry?.transactionDate
     ? String(entry.transactionDate).slice(0, 10)
     : (day ?? today()),
@@ -106,6 +118,14 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
   }, [open, entry, day, reset]);
 
   const direction = watch('direction');
+  const [amount, currency, rate] = watch(['amount', 'currency', 'exchangeRate']);
+  const foreign = currency !== 'XAF';
+  const { data: lastRates } = useLastRates(open && foreign);
+  const inFcfa = foreign && Number(amount) > 0 && Number(rate) > 0 ? Number(amount) * Number(rate) : null;
+  useEffect(() => {
+    const last = lastRates?.[currency];
+    if (last && foreign && !getValues('exchangeRate')) setValue('exchangeRate', last);
+  }, [lastRates, currency, foreign, getValues, setValue]);
   const keepsCategory = isEdit && direction === entry?.direction;
   const toOption = (a: ChartAccount): Option => ({ value: a.uuid, label: accountLabel(a) });
   const postingAccounts = (direction === 'OUT' ? expenseAccounts(chart) : incomeAccounts(chart)).map(toOption);
@@ -126,6 +146,7 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
     if (!hasCategory()) return;
     const payload = {
       ...values,
+      exchangeRate: foreign ? values.exchangeRate : undefined,
       category: (values.category || undefined) as CashbookCategory,
       cashAccountId: values.cashAccountId || undefined,
       categoryAccountId: values.categoryAccountId || undefined,
@@ -218,12 +239,32 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
                     { value: 'EUR', label: 'EUR' },
                   ]}
                   selectedValue={field.value}
-                  onChange={field.onChange}
+                  onChange={(next: string) => {
+                    field.onChange(next);
+                    setValue('exchangeRate', undefined);
+                  }}
                   bg="bg-white"
                 />
               )}
             />
           </div>
+
+          {foreign ? (
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
+              <Input
+                type="number"
+                name="exchangeRate"
+                label={`1 ${currency} in FCFA`}
+                required
+                register={register}
+                errors={errors.exchangeRate}
+                outlined
+              />
+              <p className="flex h-10 items-center text-sm text-muted-foreground" aria-live="polite">
+                {inFcfa ? <>In the books: <span className="ml-1 font-medium text-foreground">{formatMoney(inFcfa, 'XAF')}</span></> : 'Enter the amount and the rate'}
+              </p>
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormDatePicker
@@ -242,7 +283,8 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
                   options={[
                     { value: 'RECEIPT', label: 'Receipt' },
                     { value: 'PAYMENT', label: 'Payment' },
-                    { value: 'TRANSFER', label: 'Transfer' },
+                    // Only on old entries: a new transfer has its own form.
+                    ...(entry?.entryType === 'TRANSFER' ? [{ value: 'TRANSFER', label: 'Transfer (old)' }] : []),
                   ]}
                   selectedValue={field.value}
                   onChange={field.onChange}

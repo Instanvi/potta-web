@@ -20,22 +20,24 @@ import { useCashAccounts, useCashbookDays, useCashbookEntries, useDeleteCashbook
 import { CashbookCurrency, CashbookDirection, CashbookEntry, CashbookFilter } from '../utils/types';
 import { CashbookCalendar, monthRange } from './CashbookCalendar';
 import CashbookEntrySheet from './CashbookEntrySheet';
+import TransferList from './TransferList';
 import { formatMoney } from '@/lib/money';
 import { accountLabel } from '@/lib/chart-accounts';
 import { ValueSkeleton } from '@/components/skeletons/blocks';
 
-type CashbookView = 'list' | 'calendar';
+type CashbookView = 'list' | 'calendar' | 'transfers';
+const VIEWS: CashbookView[] = ['list', 'calendar', 'transfers'];
 const VIEW_KEY = 'potta.cashbook.view';
 const viewListeners = new Set<() => void>();
 
-/** List or calendar. The list until the user picks the calendar; the choice is remembered. */
+/** The list until the user picks another view; the choice is remembered. */
 function useCashbookView() {
   const view = useSyncExternalStore<CashbookView>(
     (tell) => {
       viewListeners.add(tell);
       return () => void viewListeners.delete(tell);
     },
-    () => (localStorage.getItem(VIEW_KEY) === 'calendar' ? 'calendar' : 'list'),
+    () => VIEWS.find((v) => v === localStorage.getItem(VIEW_KEY)) ?? 'list',
     () => 'list',
   );
   const setView = (next: CashbookView) => {
@@ -45,9 +47,28 @@ function useCashbookView() {
   return [view, setView] as const;
 }
 
-const CashbookTable = () => {
-  const { canAccess } = useCan();
+/** The cashbook: its entries as a list or a calendar, and the transfers between own accounts. */
+export default function Cashbook() {
   const [view, setView] = useCashbookView();
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs<CashbookView>
+        className="mb-0"
+        tabs={[
+          { id: 'list', label: 'List' },
+          { id: 'calendar', label: 'Calendar' },
+          { id: 'transfers', label: 'Transfers' },
+        ]}
+        value={view}
+        onChange={setView}
+      />
+      {view === 'transfers' ? <TransferList /> : <CashbookEntries view={view} />}
+    </div>
+  );
+}
+
+function CashbookEntries({ view }: { view: 'list' | 'calendar' }) {
+  const { canAccess } = useCan();
   const calendar = view === 'calendar';
   const [month, setMonth] = useState(() => today().slice(0, 7));
   const [day, setDay] = useState<string | null>(null);
@@ -63,9 +84,10 @@ const CashbookTable = () => {
   const [cashAccountId, setCashAccountId] = useState('');
   const [reference, setReference] = useState('');
 
+  const [review, setReview] = useState(false);
   const { page, limit, tableProps } = useServerPagination({
     pageSize: 20,
-    resetOn: [view, day, month, startDate, endDate, direction, cashAccountId, reference],
+    resetOn: [view, day, month, startDate, endDate, direction, cashAccountId, reference, review],
   });
 
   const common = {
@@ -81,8 +103,10 @@ const CashbookTable = () => {
   const selectedDay = calendar ? day : startDate && startDate === endDate ? startDate : null;
   const { from: monthStart, to: monthEnd } = monthRange(month);
   const [from, to] = !calendar ? [startDate, endDate] : day ? [day, day] : [monthStart, monthEnd];
+  const toReview = useCashbookEntries({ toReview: 'true', limit: 1 }).data?.meta.totalItems ?? 0;
+  const reviewing = review && toReview > 0;
   const period: CashbookFilter = { ...between(from, to), ...common };
-  const filter: CashbookFilter = { page, limit, sortBy: 'transactionDate:DESC', ...period };
+  const filter: CashbookFilter = { page, limit, sortBy: 'transactionDate:DESC', ...(reviewing ? { toReview: 'true' } : period) };
   const showMonth = (next: string) => {
     setMonth(next);
     setDay(null);
@@ -166,6 +190,9 @@ const CashbookTable = () => {
         <span className={`tabular-nums ${row.original.direction === 'IN' ? 'text-success' : 'text-destructive'}`}>
           {row.original.direction === 'IN' ? '+' : '−'}
           {formatAmount(row.original.amount, row.original.currency)}
+          {row.original.currency !== 'XAF' && row.original.baseAmount != null ? (
+            <span className="block text-xs text-muted-foreground">{formatMoney(row.original.baseAmount)}</span>
+          ) : null}
         </span>
       ),
     },
@@ -202,16 +229,7 @@ const CashbookTable = () => {
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <Tabs<CashbookView>
-        className="mb-0"
-        tabs={[
-          { id: 'list', label: 'List' },
-          { id: 'calendar', label: 'Calendar' },
-        ]}
-        value={view}
-        onChange={setView}
-      />
+    <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap">
           {calendar ? null : (
@@ -323,6 +341,18 @@ const CashbookTable = () => {
         </div>
       </div>
 
+      {!calendar && toReview > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[2px] bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <span>
+            {toReview === 1 ? '1 old entry needs' : `${toReview} old entries need`} your accountant: transfers booked as income or expense, or money in another
+            currency booked without a rate.
+          </span>
+          <button type="button" className="font-medium underline underline-offset-2" onClick={() => setReview(!review)}>
+            {reviewing ? 'Show all entries' : 'Show them'}
+          </button>
+        </div>
+      ) : null}
+
       {currencies.length > 1 ? (
         <Tabs<CashbookCurrency> variant="pills" tabs={currencies.map((c) => ({ id: c, label: c }))} value={currency} onChange={setCurrency} />
       ) : null}
@@ -407,8 +437,6 @@ const CashbookTable = () => {
           deleteMutation.mutate(toDelete.uuid, { onSuccess: () => setToDelete(null) })
         }
       />
-    </div>
+    </>
   );
-};
-
-export default CashbookTable;
+}

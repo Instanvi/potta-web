@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { cashAccounts, useChartAccounts } from '@/lib/chart-accounts';
 import { apiErrorMessage } from '../../../_shared/format';
-import { cashbookApi, cashbookKeys } from '../utils/api';
-import { CashbookEntryPayload, CashbookFilter } from '../utils/types';
+import { cashbookApi, cashbookKeys, cashTransferApi } from '../utils/api';
+import { CashbookEntryPayload, CashbookFilter, CashTransferPayload, CashTransferStatus, ReceiveTransferPayload } from '../utils/types';
 
 export const useCashbookEntries = (filter: CashbookFilter) =>
   useQuery({
@@ -68,3 +68,37 @@ export const useDeleteCashbookEntry = () => {
     onError: (error) => toast.error(apiErrorMessage(error, 'Failed to delete entry')),
   });
 };
+
+/** The last rate used for each currency. */
+export const useLastRates = (enabled: boolean) =>
+  useQuery({ queryKey: cashbookKeys.rates(), queryFn: cashbookApi.lastRates, enabled });
+
+export const useCashTransfers = (params: { page: number; limit: number; status?: CashTransferStatus }) =>
+  useQuery({ queryKey: cashbookKeys.transfers(params), queryFn: () => cashTransferApi.list(params) });
+
+export const useCashBalances = () => useQuery({ queryKey: cashbookKeys.balances(), queryFn: cashTransferApi.balances });
+
+const useTransferMutation = <T,>(run: (input: T) => Promise<unknown>, done: string, failed: string) => {
+  const invalidate = useInvalidateCashbook();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => {
+      invalidate();
+      toast.success(done);
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, failed)),
+  });
+};
+
+export const useCreateTransfer = () =>
+  useTransferMutation((data: CashTransferPayload) => cashTransferApi.create(data), 'Transfer recorded', 'Failed to record the transfer');
+
+export const useReceiveTransfer = () =>
+  useTransferMutation(
+    ({ id, data }: { id: string; data: ReceiveTransferPayload }) => cashTransferApi.receive(id, data),
+    'Transfer received',
+    'Failed to receive the transfer',
+  );
+
+export const useCancelTransfer = () =>
+  useTransferMutation((id: string) => cashTransferApi.cancel(id), 'Transfer cancelled and reversed', 'Failed to cancel the transfer');

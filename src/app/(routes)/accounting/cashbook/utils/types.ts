@@ -49,6 +49,9 @@ export interface CashbookEntry {
   direction: CashbookDirection;
   amount: number | string;
   currency: CashbookCurrency;
+  exchangeRate?: number | string | null;
+  /** The amount in FCFA, as posted to the ledger. */
+  baseAmount?: number | string | null;
   transactionDate: string;
   reference?: string | null;
   counterparty?: string | null;
@@ -86,6 +89,7 @@ export interface CashbookFilter {
   startDate?: string;
   endDate?: string;
   reference?: string;
+  toReview?: 'true';
   page?: number;
   limit?: number;
   sortBy?: string;
@@ -98,10 +102,57 @@ export interface CashbookEntryPayload {
   direction: CashbookDirection;
   amount: number;
   currency: CashbookCurrency;
+  exchangeRate?: number;
   transactionDate: string;
   reference?: string;
   counterparty?: string;
   narration?: string;
   category: CashbookCategory;
   categoryAccountId?: string;
+}
+
+export type CashTransferStatus = 'SENT' | 'RECEIVED' | 'CANCELLED';
+
+export interface CashTransfer {
+  uuid: string;
+  fromAccount: CashAccount;
+  toAccount: CashAccount;
+  amount: number | string;
+  receivedAmount?: number | string | null;
+  fee: number | string;
+  status: CashTransferStatus;
+  transferDate: string;
+  receivedDate?: string | null;
+  reference?: string | null;
+  note?: string | null;
+  differenceReason?: string | null;
+}
+
+export interface CashTransferPage {
+  data: CashTransfer[];
+  meta: CashbookPage['meta'];
+}
+
+export interface CashBalances {
+  accounts: Array<CashAccount & { currentBalance: number }>;
+  inTransit: number;
+}
+
+export interface CashTransferPayload {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  fee?: number;
+  transferDate: string;
+  inTransit?: boolean;
+  reference?: string;
+  note?: string;
+  /** The same for every try of one form, so a second click records nothing. */
+  requestKey: string;
+}
+
+export interface ReceiveTransferPayload {
+  receivedAmount: number;
+  receivedDate: string;
+  differenceReason?: string;
 }
