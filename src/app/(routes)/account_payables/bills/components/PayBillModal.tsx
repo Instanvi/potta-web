@@ -7,7 +7,8 @@ import PaymentMethodSelect from '@potta/components/payment-method-select';
 import { formatMoney } from '../../utils/format';
 import { usePayBill } from '../hooks';
 import { Bill } from '../utils/types';
-import { accountLabel, cashAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
+import { useInvalidateSettlements, useSettlement } from '@/hooks/use-settlements';
+import { accountLabel, cashAccounts, useChartAccounts } from '@/lib/chart-accounts';
 
 interface Props {
   bill: Bill | null;
@@ -19,28 +20,32 @@ const PayBillModal = ({ bill, onClose }: Props) => {
   const total = Number(bill?.invoiceTotal ?? 0);
   const [paymentMethod, setPaymentMethod] = useState('BANK_TRANSFER');
   const [paymentReference, setPaymentReference] = useState('');
-  const [amount, setAmount] = useState('');
+  /** Null until it is typed: all that is owed. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const [requestKey, setRequestKey] = useState('');
   const [paymentAccountId, setPaymentAccountId] = useState('');
-  const [accounts, setAccounts] = useState<ChartAccount[]>([]);
+  const { data: chart = [] } = useChartAccounts();
+  const accounts = cashAccounts(chart).filter((a) => a.code.length >= 3);
+  const { data: settlement, isLoading: owedLoading } = useSettlement(bill?.uuid ?? '', !!bill);
+  const invalidate = useInvalidateSettlements();
+  const open = settlement?.open ?? total;
+  const amount = typed ?? String(open);
 
   useEffect(() => {
     if (!bill) return;
     setPaymentMethod((bill.paymentMethod || 'BANK_TRANSFER').trim() || 'BANK_TRANSFER');
     setPaymentReference('');
-    setAmount(String(Number(bill.invoiceTotal ?? 0)));
+    setTyped(null);
+    setRequestKey(crypto.randomUUID());
     setPaymentAccountId('');
   }, [bill]);
 
-  useEffect(() => {
-    void loadChartAccounts().then((rows) => setAccounts(cashAccounts(rows))).catch(() => setAccounts([]));
-  }, []);
-
   const amountNumber = Number(amount);
   const amountError =
-    amount === '' || !Number.isFinite(amountNumber)
+    !(amountNumber > 0)
       ? 'Enter the amount paid'
-      : Math.abs(amountNumber - total) > 0.01
-        ? `Bills are settled in full: the amount must equal ${formatMoney(total, bill?.currency)}`
+      : amountNumber - open >= 0.01
+        ? `Only ${formatMoney(open, bill?.currency)} is still owed`
         : undefined;
 
   return (
@@ -52,8 +57,8 @@ const PayBillModal = ({ bill, onClose }: Props) => {
     >
       <div className="space-y-4 px-6 pb-6">
         <p className="text-sm text-gray-600">
-          Records a payment made outside Potta (bank, cash, mobile money) and settles the vendor payable
-          in the books.
+          Records a payment made outside Potta (bank, cash, mobile money) in the books. Enter less than what is owed for a
+          part payment.
         </p>
         <PaymentMethodSelect
           value={paymentMethod}
@@ -87,7 +92,7 @@ const PayBillModal = ({ bill, onClose }: Props) => {
           label={`Amount (${bill?.currency ?? 'XAF'})`}
           value={amount}
           min={0}
-          onchange={(e) => setAmount(e.target.value)}
+          onchange={(e) => setTyped(e.target.value)}
           errors={amountError}
         />
         <div className="flex justify-end gap-2 pt-2">
@@ -96,7 +101,7 @@ const PayBillModal = ({ bill, onClose }: Props) => {
             text="Record payment"
             type="button"
             isLoading={pay.isPending}
-            disabled={pay.isPending || !!amountError || !paymentMethod}
+            disabled={pay.isPending || owedLoading || !!amountError || !paymentMethod}
             onClick={() =>
               bill &&
               pay.mutate(
@@ -105,11 +110,17 @@ const PayBillModal = ({ bill, onClose }: Props) => {
                   data: {
                     paymentMethod,
                     amount: amountNumber,
+                    requestKey,
                     paymentReference: paymentReference.trim() || undefined,
                     paymentAccountId: paymentAccountId || undefined,
                   },
                 },
-                { onSuccess: onClose },
+                {
+                  onSuccess: () => {
+                    invalidate();
+                    onClose();
+                  },
+                },
               )
             }
           />

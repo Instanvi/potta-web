@@ -24,6 +24,8 @@ export const ROUTE_PERMISSIONS: { path: string; permission: PermissionCheck }[] 
   { path: '/pos', permission: { resource: 'Item', action: 'view-all' } },
   { path: '/pos/sales', permission: { resource: 'SalesReciept', action: ['view', 'view-all'] } },
   { path: '/pos/sales/new', permission: { resource: 'SalesReciept', action: 'create' } },
+  { path: '/account_receivables/deposits', permission: { resource: 'Invoice', action: 'view-all' } },
+  { path: '/account_payables/deposits', permission: { resource: 'Bill', action: 'view' } },
   { path: '/pos/till', permission: { resource: 'Cashbook', action: 'view' } },
   { path: '/account_receivables/customer-credit', permission: { resource: 'Invoice', action: 'view-all' } },
   { path: '/pos/inventory', permission: { resource: 'Item', action: ['view', 'view-all'] } },

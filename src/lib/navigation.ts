@@ -106,7 +106,15 @@ export const NAV_MODULES: NavModule[] = [
           { title: 'Credit notes', href: '/account_receivables/credit' },
         ],
       },
-      { title: 'Payments received', href: '/account_receivables/payments', icon: Wallet },
+      {
+        title: 'Payments received',
+        href: '/account_receivables/payments',
+        icon: Wallet,
+        tabs: [
+          { title: 'Payments', href: '/account_receivables/payments' },
+          { title: 'Deposits', href: '/account_receivables/deposits' },
+        ],
+      },
       {
         title: 'Quotes and orders',
         href: '/account_receivables/estimates',
@@ -153,6 +161,7 @@ export const NAV_MODULES: NavModule[] = [
         tabs: [
           { title: 'Bills', href: '/account_payables/bills' },
           { title: 'Supplier credits', href: '/account_payables/credits' },
+          { title: 'Deposits paid', href: '/account_payables/deposits' },
         ],
       },
       { title: 'Expenses', href: '/account_payables/expenses', icon: Receipt },

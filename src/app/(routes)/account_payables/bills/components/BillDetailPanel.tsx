@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentsSection } from '@/components/settlements/PaymentsSection';
 import React, { useState } from 'react';
 import Button from '@potta/components/button';
 import RecordHistory from '@potta/components/shared/RecordHistory';
@@ -313,6 +314,8 @@ export function BillDetailPanel({ billId }: { billId: string }) {
               ))}
             </ol>
           </section>
+
+          {bill.approvedAt ? <PaymentsSection documentId={bill.uuid} partyId={bill.vendor?.uuid} side="SUPPLIER" currency={bill.currency} /> : null}
 
           <section>
             <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">

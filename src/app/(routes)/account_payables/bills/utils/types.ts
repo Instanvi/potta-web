@@ -122,4 +122,6 @@ export interface PayBillPayload {
   amount?: number;
   paymentReference?: string;
   paymentAccountId?: string;
+  /** The same for every try of one payment. */
+  requestKey?: string;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentsSection } from '@/components/settlements/PaymentsSection';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import moment from 'moment';
@@ -308,6 +309,15 @@ export function InvoiceDetailPanel({ invoiceId, fallback }: InvoiceDetailPanelPr
               </div>
             ) : null}
           </section>
+
+          {isPosted ? (
+            <PaymentsSection
+              documentId={uuid}
+              partyId={(invoice.customer as { uuid?: string } | undefined)?.uuid}
+              side="CUSTOMER"
+              currency={invoice.currency}
+            />
+          ) : null}
 
           <section>
             <h3 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">

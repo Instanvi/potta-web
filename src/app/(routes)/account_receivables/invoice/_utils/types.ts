@@ -30,6 +30,8 @@ export const INVOICE_PAYMENT_METHODS = [
 export type InvoicePaymentMethod = (typeof INVOICE_PAYMENT_METHODS)[number];
 
 export type RecordInvoicePaymentPayload = {
+  /** The same for every try of one payment, so a second click records nothing. */
+  requestKey?: string;
   /** Org payment-method code from GET /payment-method. */
   paymentMethod: string;
   amount?: number;
