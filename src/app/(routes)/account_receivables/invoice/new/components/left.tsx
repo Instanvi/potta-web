@@ -39,6 +39,7 @@ import {
   withDocumentAcronym,
 } from '@potta/components/generated-number-field';
 import { formatPartyAddress } from '@/lib/party-address';
+import { CustomerCreditLine } from '@/components/customer-credit-line';
 import { useCustomerAddressFill } from '@/hooks/use-customer-address';
 import { today, toDateInput } from '@potta/app/(routes)/_shared/format';
 import { apiPaymentTerms, withOptionalDocumentFields } from '@/lib/document-api-fields';
@@ -210,6 +211,7 @@ const Left = ({
     isEditMode ? saved.paymentTerms || '' : 'Net 30 days',
   );
   const [paymentReference, setPaymentReference] = useState<string>(saved.paymentReference || '');
+  const [creditReason, setCreditReason] = useState('');
   const [customerEmail, setCustomerEmail] = useState(originalInvoice?.customer?.email || '');
   const [isAddCustomerDrawer, setIsAddCustomerDrawer] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
@@ -494,6 +496,7 @@ const Left = ({
       paymentMethod: selectedPaymentMethod || undefined,
       customerId: customerName,
       lineItems: linesForApi(),
+      creditOverrideReason: creditReason.trim() || undefined,
     };
 
     setSaving(andSend ? 'send' : 'save');
@@ -630,6 +633,7 @@ const Left = ({
   const chooseCustomer = (value: string) => {
     keepAddressOf.current = '';
     handleInputChange('customerName', value);
+    setCreditReason('');
     const customer = customers.find((c) => c.uuid === value);
     // Nothing from the customer chosen before may stay on the invoice.
     setCustomerEmail(customer?.email || '');
@@ -678,6 +682,19 @@ const Left = ({
                 {errors.customerName ? (
                   <p className="mt-1 text-sm text-red-500">{errors.customerName}</p>
                 ) : null}
+                <div className="mt-2">
+                  <CustomerCreditLine
+                    customerId={customerName}
+                    amount={totals.total}
+                    alreadyCounted={
+                      originalInvoice?.uuid && originalInvoice.status !== 'DRAFT' && originalInvoice.customer?.uuid === customerName
+                        ? Number(originalInvoice.invoiceTotal) || 0
+                        : 0
+                    }
+                    reason={creditReason}
+                    onReason={setCreditReason}
+                  />
+                </div>
               </div>
               <div className={errors.customerEmail ? 'error-field' : ''}>
                 <Input

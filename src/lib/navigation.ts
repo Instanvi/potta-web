@@ -84,6 +84,7 @@ export const NAV_MODULES: NavModule[] = [
     items: [
       { title: 'Register', href: '/pos', icon: Storefront, appIcon: APP_ICONS.shoppingCart, exact: true },
       { title: 'Sales', href: '/pos/sales', icon: ShoppingCart, appIcon: APP_ICONS.transactions },
+      { title: 'Till count', href: '/pos/till', icon: Coins, appIcon: APP_ICONS.money },
       { title: 'Till sync', href: '/pos/sync', icon: ArrowsClockwise },
     ],
   },
@@ -115,7 +116,16 @@ export const NAV_MODULES: NavModule[] = [
           { title: 'Sales orders', href: '/account_receivables/sales-orders' },
         ],
       },
-      { title: 'Customers', href: '/account_receivables/contacts', icon: Users, appIcon: APP_ICONS.people },
+      {
+        title: 'Customers',
+        href: '/account_receivables/contacts',
+        icon: Users,
+        appIcon: APP_ICONS.people,
+        tabs: [
+          { title: 'Customers', href: '/account_receivables/contacts' },
+          { title: 'Credit limits', href: '/account_receivables/customer-credit' },
+        ],
+      },
       {
         title: 'Deals',
         href: '/account_receivables/opportunities',
