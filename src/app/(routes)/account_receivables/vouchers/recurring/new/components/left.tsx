@@ -22,7 +22,6 @@ import { withOptionalDocumentFields } from '@/lib/document-api-fields';
 import { useCustomerAddressFill } from '@/hooks/use-customer-address';
 import {
   DocumentBalanceDue,
-  DocumentFooterLink,
   DocumentFormCard,
   DocumentFormFooter,
   DocumentFormShell,
@@ -34,6 +33,7 @@ import {
   orgDisplayName,
   useOrganizationProfile,
 } from '@/hooks/use-organization-profile';
+import { formatMoney } from '@/lib/money';
 
 // Define Option interface to match the one in SearchSelect component
 interface Option {
@@ -87,7 +87,7 @@ const frequencyOptions = [
   { label: 'Annually', value: 'Annually' },
 ];
 
-const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
+const Left = () => {
   const context = useContext(ContextData);
   const router = useRouter();
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
@@ -367,19 +367,15 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
   );
   const taxAmount = (lineSubtotal * (Number(taxRate) || 0)) / 100;
   const balanceDue = lineSubtotal + taxAmount;
-  const money = (n: number) =>
-    `${currency} ${n.toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+  const money = (n: number) => formatMoney(n, currency);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <DocumentFormShell className="pb-6">
           <DocumentFormCard flush>
-            <div className="flex flex-wrap items-start justify-between gap-6">
-              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-4 form-lg:flex-row form-lg:items-start form-lg:gap-8">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 form-md:grid-cols-2">
                 <div className={errors.customerName ? 'error-field' : ''}>
                   <div className="flex items-end gap-2">
                     <div className="min-w-0 flex-1">
@@ -432,7 +428,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
 
           <DocumentFormCard flush>
             <DocumentSectionTitle>Voucher details</DocumentSectionTitle>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 form-md:grid-cols-2 form-lg:grid-cols-4">
               <div className={errors.issueDate ? 'error-field' : ''}>
                 <DatePicker
                   label="Issued date"
@@ -486,7 +482,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
 
           <DocumentFormCard flush>
             <DocumentSectionTitle>Recurring schedule</DocumentSectionTitle>
-            <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 form-md:grid-cols-2 form-lg:grid-cols-4">
               <div className={errors.frequency ? 'error-field' : ''}>
                 <Select
                   label="Frequency"
@@ -509,7 +505,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
                   error={errors.startDate}
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div className="form-md:col-span-2">
                 <span className="mb-1 block text-sm font-normal text-foreground">Ends</span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -569,7 +565,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
 
           <DocumentFormCard flush>
             <DocumentSectionTitle>Addresses</DocumentSectionTitle>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 form-md:grid-cols-2">
               <TextArea
                 label="Billing address"
                 name="billing"
@@ -599,8 +595,8 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
           </DocumentFormCard>
 
           <DocumentFormCard flush>
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <div className="space-y-6 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-8 form-lg:grid-cols-12">
+              <div className="space-y-6 form-lg:col-span-7">
                 <TextArea
                   label="Message on voucher"
                   name="note"
@@ -628,7 +624,7 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
                   />
                 </div>
               </div>
-              <div className="lg:col-span-5">
+              <div className="form-lg:col-span-5">
                 <div className="ml-auto w-full max-w-sm space-y-2 text-sm">
                   <div className="flex justify-between text-black/70">
                     <span>Subtotal</span>
@@ -663,11 +659,6 @@ const Left = ({ onOpenPreview }: { onOpenPreview?: () => void }) => {
           >
             Cancel
           </ShadcnButton>
-        }
-        center={
-          onOpenPreview ? (
-            <DocumentFooterLink onClick={onOpenPreview}>Print or Preview</DocumentFooterLink>
-          ) : null
         }
         right={
           <ShadcnButton

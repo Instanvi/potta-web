@@ -1,7 +1,18 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Tabs } from '@/app/(routes)/_shared/states';
+import { ArrowSquareOut, FileArrowUp, FileText } from '@phosphor-icons/react';
+import { Skeleton } from '@/components/ui/loaders';
+import { picturesOf } from '@/lib/document-reading/read-file';
+import { cn } from '@/lib/utils';
+
+const MOST_PAGES = 8;
+
+/** Blue is the file the user brought, green is the document Potta makes from the form. */
+const TONES = {
+  source: { on: 'border-[#1D4ED8] bg-white text-[#1D4ED8]', page: 'bg-[#EAF1FE]', icon: FileArrowUp },
+  preview: { on: 'border-primary bg-white text-primary', page: 'bg-white', icon: FileText },
+} as const;
 
 /** The file that was read, to compare with the form. */
 function SourceFile({ file }: { file: File }) {
@@ -13,48 +24,90 @@ function SourceFile({ file }: { file: File }) {
     setUrl(next);
     return () => URL.revokeObjectURL(next);
   }, [file]);
-  if (!url) return null;
-  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-    // Most phones cannot show a PDF inside a page.
-    return navigator.pdfViewerEnabled === false ? (
-      <p className="p-6 text-center text-sm">
-        <a href={url} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
-          Open {file.name}
-        </a>
-      </p>
-    ) : (
-      <iframe title={`Your document: ${file.name}`} src={`${url}#navpanes=0&view=FitH`} className="h-full w-full border-0" />
-    );
-  }
+  const [drawn, setDrawn] = useState<{ pages: string[]; total: number } | 'failed'>();
+  useEffect(() => {
+    let left = false;
+    picturesOf(file, 1100, MOST_PAGES)
+      .then((next) => !left && setDrawn(next))
+      .catch(() => !left && setDrawn('failed'));
+    return () => {
+      left = true;
+    };
+  }, [file]);
+
   return (
-    <a href={url} target="_blank" rel="noreferrer" title="Open at full size" className="block h-full overflow-auto bg-[#F2F2F2] p-3">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a file on this device */}
-      <img src={url} alt={`Your document: ${file.name}`} className="mx-auto w-full max-w-3xl" />
-    </a>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#1D4ED8]/15 px-3 py-2 text-xs text-[#1E3A8A]">
+        <span className="min-w-0 truncate">
+          <span className="font-medium">Uploaded</span> · {file.name}
+        </span>
+        <a href={url} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 font-medium hover:underline">
+          <ArrowSquareOut size={14} />
+          Full size
+        </a>
+      </div>
+      <div className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
+        {!drawn ? (
+          <Skeleton className="mx-auto aspect-[1/1.41] w-full max-w-3xl" />
+        ) : drawn === 'failed' ? (
+          <p className="p-6 text-center text-sm">This file cannot be shown here. Open it at full size to compare it with the form.</p>
+        ) : (
+          <>
+            {drawn.pages.map((page, i) => (
+               
+              <img
+                key={i}
+                src={page}
+                alt={`Uploaded file ${file.name}, page ${i + 1}`}
+                className="mx-auto w-full max-w-3xl rounded-[2px] bg-white shadow-[0_2px_10px_rgba(30,58,138,0.18)]"
+              />
+            ))}
+            {drawn.total > drawn.pages.length ? (
+              <p className="pb-2 text-center text-xs text-[#1E3A8A]">
+                The first {drawn.pages.length} of {drawn.total} pages. Open it at full size to see the rest.
+              </p>
+            ) : null}
+          </>
+        )}
+      </div>
+    </div>
   );
 }
 
-/** The document that was read, with the usual preview behind a tab. Without a file, only the preview. */
+/** The uploaded file and the document Potta makes, one click apart. Without a file, only the document. */
 export function SourceOrPreview({ file, preview }: { file: File | null; preview: ReactNode }) {
-  const [tab, setTab] = useState<'source' | 'preview'>('source');
+  const [side, setSide] = useState<'source' | 'preview'>('source');
   if (!file) return <>{preview}</>;
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <Tabs
-        className="mb-0 shrink-0 rounded-none"
-        tabs={[
-          { id: 'source', label: 'Your document' },
-          { id: 'preview', label: 'Preview' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+    <div className={cn('flex h-full min-h-0 flex-col transition-colors', TONES[side].page)}>
+      <div role="tablist" aria-label="What to show" className="grid shrink-0 grid-cols-2 bg-black/[0.04]">
+        {(['source', 'preview'] as const).map((id) => {
+          const { on, icon: Icon } = TONES[id];
+          const selected = side === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setSide(id)}
+              className={cn(
+                'flex h-10 items-center justify-center gap-2 border-t-2 text-sm transition-colors',
+                selected ? cn(on, 'font-medium') : 'border-transparent text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Icon size={16} weight={selected ? 'fill' : 'regular'} />
+              {id === 'source' ? 'Uploaded file' : 'Potta document'}
+            </button>
+          );
+        })}
+      </div>
       <div className="min-h-0 flex-1">
-        <div className={tab === 'source' ? 'h-full' : 'hidden'}>
-          <SourceFile file={file} />
+        <div className={side === 'source' ? 'h-full' : 'hidden'}>
+          <SourceFile key={`${file.name}-${file.lastModified}`} file={file} />
         </div>
         {/* Stays in place behind the tab: "Download PDF" above needs it. */}
-        <div className={tab === 'preview' ? 'h-full' : 'hidden'}>{preview}</div>
+        <div className={side === 'preview' ? 'h-full' : 'hidden'}>{preview}</div>
       </div>
     </div>
   );

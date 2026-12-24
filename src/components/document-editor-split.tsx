@@ -27,20 +27,18 @@ export function usePreviewDownload() {
 }
 
 /** Header control that shows or hides the side-by-side document preview. */
-export function DocumentPreviewToggle({
-  open,
-  onToggle,
-}: {
-  open: boolean;
-  onToggle: () => void;
-}) {
+export function DocumentPreviewToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <button
       type="button"
       onClick={onToggle}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[2px] border border-black/10 bg-white px-3 text-sm text-foreground hover:bg-accent"
+      aria-pressed={open}
+      className={cn(
+        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[2px] border px-3 text-sm transition-colors',
+        open ? 'border-primary/30 bg-brand-subtle text-primary' : 'border-black/10 bg-white text-foreground hover:bg-accent',
+      )}
     >
-      <i className={open ? 'ri-eye-off-line' : 'ri-eye-line'} />
+      <i className={open ? 'ri-layout-right-2-line' : 'ri-eye-line'} />
       <span className="max-sm:sr-only">{open ? 'Hide preview' : 'Show preview'}</span>
     </button>
   );
@@ -78,7 +76,7 @@ export function DocumentEditorSplit({
   if (isMobile) {
     return (
       <div className={cn('flex h-full min-h-0 flex-1 flex-col bg-white', className)}>
-        <div className={cn('min-h-0 flex-1 overflow-y-auto', open && 'hidden')}>{editor}</div>
+        <div className={cn('min-h-0 flex-1 overflow-y-auto bg-[#F7F8F8]', open && 'hidden')}>{editor}</div>
         {open ? <div className="min-h-0 flex-1 overflow-hidden">{previewPane}</div> : null}
       </div>
     );
@@ -86,26 +84,15 @@ export function DocumentEditorSplit({
 
   return (
     <div className={cn('flex h-full min-h-0 flex-1 flex-col bg-white', className)}>
-      <ResizablePanelGroup
-        direction="horizontal"
-        className="min-h-0 flex-1 space-x-0"
-      >
-        <ResizablePanel
-          id="editor"
-          order={1}
-          minSize={36}
-          defaultSize={open ? 58 : 100}
-          className="min-w-0"
-        >
-          <div className="h-full min-h-0 overflow-y-auto bg-white">{editor}</div>
+      <ResizablePanelGroup direction="horizontal" className="min-h-0 flex-1 space-x-0">
+        <ResizablePanel id="editor" order={1} minSize={40} defaultSize={open ? 56 : 100} className="min-w-0">
+          <div className="h-full min-h-0 overflow-y-auto bg-[#F7F8F8]">{editor}</div>
         </ResizablePanel>
         {open ? (
           <>
             <ResizableHandle withHandle className="bg-transparent" />
-            <ResizablePanel id="preview" order={2} minSize={24} defaultSize={42} className="min-w-0">
-              <div className="h-full min-h-0 overflow-hidden border-l border-black/[0.06] bg-white">
-                {previewPane}
-              </div>
+            <ResizablePanel id="preview" order={2} minSize={26} defaultSize={44} className="min-w-0">
+              <div className="h-full min-h-0 overflow-hidden border-l border-black/[0.08] bg-white">{previewPane}</div>
             </ResizablePanel>
           </>
         ) : null}

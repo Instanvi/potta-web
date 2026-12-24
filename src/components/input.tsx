@@ -79,7 +79,6 @@ const Input: React.FC<Props> = ({
         placeholder={placeholder}
         className={cn(
           outlined ? SHEET_FIELD_INPUT : FIELD_INPUT,
-          'mt-2',
           height ? 'h-9' : 'h-10',
           errors ? 'border-destructive' : '',
           inputClass,

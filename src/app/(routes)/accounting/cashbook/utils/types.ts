@@ -60,6 +60,15 @@ export interface CashbookEntry {
   createdAt: string;
 }
 
+/** Totals of one day in one currency. */
+export interface CashbookDay {
+  date: string;
+  currency: CashbookCurrency;
+  moneyIn: number;
+  moneyOut: number;
+  count: number;
+}
+
 export interface CashbookPage {
   data: CashbookEntry[];
   meta: {

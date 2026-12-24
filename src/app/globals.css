@@ -528,3 +528,9 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The line that runs over a page while it is being read. */
+@keyframes reading {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(94px); }
+}

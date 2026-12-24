@@ -166,5 +166,12 @@ module.exports = {
   darkMode: 'class',
   plugins: [
     require('tailwindcss-animate'),
+    // `form-md:` and `form-lg:` follow the width of the form, not of the screen: a document form shares
+    // the screen with its preview. Needs a parent with the class `form-width`.
+    ({ addUtilities, addVariant }) => {
+      addUtilities({ '.form-width': { 'container-type': 'inline-size' } });
+      addVariant('form-md', '@container (min-width: 36rem)');
+      addVariant('form-lg', '@container (min-width: 50rem)');
+    },
   ],
 };

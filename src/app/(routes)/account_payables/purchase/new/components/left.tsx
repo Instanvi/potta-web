@@ -3,7 +3,6 @@ import Input from '@potta/components/input';
 import SearchSelect from '@potta/components/search-select';
 import { useContext, useState, useEffect } from 'react';
 import DynamicTable from './newtableInvoice';
-import Button from '@potta/components/button';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import useGetAllVendors from '@potta/app/(routes)/vendors/hooks/useGetAllVendors';
 import SliderVendor from '@potta/app/(routes)/vendors/components/vendorSlider';
@@ -13,11 +12,6 @@ import useCreatePurchaseOrder from '../hooks/useCreatePurchase';
 import { DatePicker } from '@potta/components/ui/date-picker';
 import { useRouter } from 'next/navigation';
 import PaymentMethodSelect from '@potta/components/payment-method-select';
-import { DocumentLetterheadControls } from '@/components/documents/document-letterhead-controls';
-import {
-  DocumentFormCard,
-  DocumentSectionTitle,
-} from '@potta/components/document-form-layout';
 import {
   validatePurchaseOrderForm,
   validateField,
@@ -26,6 +20,14 @@ import {
   getFirstErrorField,
 } from '../validations/purchaseOrderValidation';
 import { withOptionalDocumentFields } from '@/lib/document-api-fields';
+import {
+  DocumentFields,
+  DocumentFormCard,
+  DocumentFormFooter,
+  DocumentFormShell,
+  DocumentSectionTitle,
+} from '@potta/components/document-form-layout';
+import { Button as ShadcnButton } from '@/components/shadcn/button';
 
 // Define Option interface to match the one in SearchSelect component
 interface Option {
@@ -335,14 +337,13 @@ const Left = () => {
 
   return (
     <>
-      <div className="scroll mx-auto flex w-full max-w-6xl flex-col gap-3 overflow-y-auto bg-white px-3 pb-20 sm:px-5 md:px-8 lg:px-10">
-        <DocumentLetterheadControls flush />
-        <DocumentFormCard flush className="mb-3">
-          <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <DocumentFormShell>
+        <DocumentFormCard flush>
+          <DocumentFields>
             <div className={`${errors.orderDate ? 'error-field' : ''}`}>
               <DatePicker
                 valueType="date"
-                label={'Order Date'}
+                label={'Order date'}
                 name="orderDate"
                 value={orderDate ? new Date(orderDate) : null}
                 onChange={(date) =>
@@ -357,7 +358,7 @@ const Left = () => {
             <div className={`${errors.requiredDate ? 'error-field' : ''}`}>
               <DatePicker
                 valueType="date"
-                label={'Due Date'}
+                label={'Needed by'}
                 name="requiredDate"
                 value={requiredDate ? new Date(requiredDate) : null}
                 onChange={(date) =>
@@ -372,9 +373,7 @@ const Left = () => {
                 error={errors.requiredDate}
               />
             </div>
-          </div>
 
-          <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className={`${errors.vendorId ? 'error-field' : ''}`}>
               <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
@@ -423,7 +422,7 @@ const Left = () => {
                 type="text"
                 label={
                   <>
-                    Shipping Address
+                    Deliver to
                     <RequiredMark />
                   </>
                 }
@@ -437,90 +436,76 @@ const Left = () => {
                     ? { message: errors.shippingAddress }
                     : undefined
                 }
-                inputClass="!bg-white"
               />
             </div>
-          </div>
+          </DocumentFields>
         </DocumentFormCard>
 
-        <DocumentFormCard flush className="mb-3">
+        <DocumentFormCard flush>
           <DocumentSectionTitle>
-            Order Items
+            Items
             <RequiredMark />
           </DocumentSectionTitle>
-          <DynamicTable />
+          <DynamicTable buying />
           {errors.lineItems && (
             <p className="mt-1 text-sm text-red-500">{errors.lineItems}</p>
           )}
         </DocumentFormCard>
 
-        <DocumentFormCard flush className="mb-3">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <DocumentSectionTitle>
-                Payment Information
-                <RequiredMark />
-              </DocumentSectionTitle>
-              <div
-                className={`space-y-4 rounded-[2px] border border-black/[0.08] bg-white p-4 ${
-                  errors.paymentMethod ? 'error-field' : ''
-                }`}
-              >
-                <PaymentMethodSelect
-                  value={selectedPaymentMethod}
-                  onChange={handlePaymentMethodChange}
-                  error={
-                    formSubmitted && errors.paymentMethod
-                      ? errors.paymentMethod
-                      : undefined
-                  }
-                />
-                <div className={errors.paymentTerms ? 'error-field' : ''}>
-                  <TextArea
-                    label="Payment Terms"
-                    name="paymentTerms"
-                    value={paymentTerms}
-                    onchange={(e: any) =>
-                      handleInputChange('paymentTerms', e.target.value)
-                    }
-                    placeholder="Specify payment terms and conditions (minimum 10 characters)"
-                    errors={
-                      errors.paymentTerms ? errors.paymentTerms : undefined
-                    }
-                  />
-                </div>
-              </div>
-              <div className={errors.note ? 'error-field' : ''}>
-                <TextArea
-                  label="Additional Notes"
-                  name="note"
-                  value={note}
-                  onchange={(e: any) =>
-                    handleInputChange('note', e.target.value)
-                  }
-                  className="h-36"
-                  placeholder="Add any notes or special instructions for this purchase order"
-                  errors={errors.note ? errors.note : undefined}
-                />
-              </div>
+        <DocumentFormCard flush>
+          <DocumentFields>
+            <div className={errors.paymentMethod ? 'error-field' : ''}>
+              <PaymentMethodSelect
+                value={selectedPaymentMethod}
+                onChange={handlePaymentMethodChange}
+                error={formSubmitted && errors.paymentMethod ? errors.paymentMethod : undefined}
+              />
             </div>
-          </div>
+            <div className={errors.paymentTerms ? 'error-field' : ''}>
+              <TextArea
+                label="Payment terms"
+                name="paymentTerms"
+                value={paymentTerms}
+                onchange={(e: any) => handleInputChange('paymentTerms', e.target.value)}
+                placeholder="For example: 30 days after delivery"
+                errors={errors.paymentTerms ? errors.paymentTerms : undefined}
+              />
+            </div>
+            <div className={errors.note ? 'error-field' : ''}>
+              <TextArea
+                label="Notes"
+                name="note"
+                value={note}
+                onchange={(e: any) => handleInputChange('note', e.target.value)}
+                placeholder="Instructions for the supplier"
+                errors={errors.note ? errors.note : undefined}
+              />
+            </div>
+          </DocumentFields>
         </DocumentFormCard>
-
-        <div className="fixed bottom-0 left-0 right-0 flex justify-end space-x-3 border-t border-gray-200 bg-white p-2">
-          <Button
-            text={
-              mutation.isPending
-                ? 'Creating Purchase Order...'
-                : 'Create Purchase Order'
-            }
-            isLoading={mutation.isPending}
-            disabled={mutation.isPending}
-            onClick={handleSavePurchaseOrder}
+      </DocumentFormShell>
+      <DocumentFormFooter
+        left={
+          <ShadcnButton
             type="button"
-          />
-        </div>
-      </div>
+            variant="outline"
+            className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+            onClick={() => router.push('/account_payables/purchase')}
+          >
+            Cancel
+          </ShadcnButton>
+        }
+        right={
+          <ShadcnButton
+            type="button"
+            className="bg-white text-foreground hover:bg-white/90"
+            onClick={handleSavePurchaseOrder}
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? 'Saving…' : 'Save order'}
+          </ShadcnButton>
+        }
+      />
       <SliderVendor
         open={addVendorOpen}
         setOpen={setAddVendorOpen}

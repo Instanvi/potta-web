@@ -10,6 +10,7 @@ import {
 import Left from '../new/components/left';
 import PdfView from '../new/components/pdfview';
 import { invoiceToDraft, type SavedInvoice } from '../_utils/invoice-draft';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 interface EditInvoiceModalProps {
   open: boolean;
@@ -19,7 +20,7 @@ interface EditInvoiceModalProps {
 
 /** Starts from the saved invoice each time it is opened. */
 const EditInvoiceForm = ({ invoice, onClose }: { invoice: SavedInvoice; onClose: () => void }) => {
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview, show: showForNow } = useDocumentPreview();
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
   // The panel stays on the invoice it was opened with, also when the list behind it refreshes.
   const [original] = useState(invoice);
@@ -28,7 +29,7 @@ const EditInvoiceForm = ({ invoice, onClose }: { invoice: SavedInvoice; onClose:
     <DocumentDraft initial={invoiceToDraft(original)}>
       <div className="flex h-full min-h-0 w-full flex-col">
         <div className="flex shrink-0 items-center justify-end border-b border-black/[0.06] px-3 py-2">
-          <DocumentPreviewToggle open={showPreview} onToggle={() => setShowPreview((v) => !v)} />
+          <DocumentPreviewToggle open={showPreview} onToggle={togglePreview} />
         </div>
         <div className="min-h-0 flex-1">
           <DocumentEditorSplit
@@ -41,7 +42,7 @@ const EditInvoiceForm = ({ invoice, onClose }: { invoice: SavedInvoice; onClose:
                 isEditMode
                 originalInvoice={original}
                 onSave={onClose}
-                onOpenPreview={() => setShowPreview(true)}
+                onOpenPreview={showForNow}
               />
             }
             preview={<PdfView onRegisterDownload={registerDownload} />}

@@ -8,13 +8,7 @@ import {
   DocumentLinesEditor,
   DEFAULT_LINE_TAX_RATE,
 } from '@potta/components/product-lines/DocumentLinesEditor';
-
-const getCurrencySymbol = (currencyCode: string): string => {
-  if (currencyCode === 'USD') return '$';
-  if (currencyCode === 'EUR') return '€';
-  if (currencyCode === 'GBP') return '£';
-  return currencyCode || 'XAF';
-};
+import { DocumentTotals } from '@/components/document-form-layout';
 
 type TableRow = {
   id: number;
@@ -81,14 +75,16 @@ function linesToRows(lines: DocumentLine[], prev: TableRow[]): TableRow[] {
 
 export default function ProductLinesTable({
   showSummary = true,
+  buying = false,
 }: {
   /** Hide when the parent form already shows totals. */
   showSummary?: boolean;
+  /** Orders to suppliers: any product, whatever is in stock. */
+  buying?: boolean;
 } = {}) {
   const context = useContext(ContextData);
   const rows: TableRow[] = context?.data?.table || [];
   const currency = context?.data?.currency || 'XAF';
-  const currencySymbol = getCurrencySymbol(currency);
 
   const lines = useMemo(() => rowsToLines(rows), [rows]);
 
@@ -100,48 +96,16 @@ export default function ProductLinesTable({
     }));
   };
 
-  const { subtotal, discount, tax: taxAmount, total } = documentTotals(rows);
-  const money = (n: number) =>
-    new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
-
   return (
     <div className="space-y-5">
       <DocumentLinesEditor
         lines={lines}
         onChange={persist}
         defaultTaxRate={DEFAULT_LINE_TAX_RATE}
+        buying={buying}
       />
 
-      {showSummary ? (
-        <div className="ml-auto w-full max-w-xs space-y-1.5 text-sm">
-          <div className="flex justify-between text-muted-foreground">
-            <span>Subtotal</span>
-            <span className="tabular-nums text-foreground">
-              {currencySymbol} {money(subtotal)}
-            </span>
-          </div>
-          {discount > 0 ? (
-            <div className="flex justify-between text-muted-foreground">
-              <span>Discount</span>
-              <span className="tabular-nums text-foreground">
-                -{currencySymbol} {money(discount)}
-              </span>
-            </div>
-          ) : null}
-          <div className="flex justify-between text-muted-foreground">
-            <span>Tax</span>
-            <span className="tabular-nums text-foreground">
-              {currencySymbol} {money(taxAmount)}
-            </span>
-          </div>
-          <div className="flex justify-between border-t border-black/[0.08] pt-2 text-base font-medium text-foreground">
-            <span>Total</span>
-            <span className="tabular-nums">
-              {currencySymbol} {money(total)}
-            </span>
-          </div>
-        </div>
-      ) : null}
+      {showSummary ? <DocumentTotals {...documentTotals(rows)} currency={currency} /> : null}
     </div>
   );
 }

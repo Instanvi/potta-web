@@ -11,7 +11,6 @@ import {
   usePreviewDownload,
 } from '@/components/document-editor-split';
 import {
-  DocumentFooterLink,
   DocumentFormCard,
   DocumentFormFooter,
   DocumentFormShell,
@@ -28,6 +27,7 @@ import {
   type BooksField,
 } from '@/components/books/books-form-fields';
 import { booksApi, rowId } from '@/lib/books-api';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 /** Party + related-document pickers shown in the first card. */
 const PARTY_TYPES = new Set([
@@ -74,7 +74,7 @@ function CreatePage({
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
 
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview } = useDocumentPreview();
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
 
   const { partyFields, dateFields, lineFields, noteFields, attachmentFields, detailFields } =
@@ -172,7 +172,7 @@ function CreatePage({
           <LocationSwitcher />
           <DocumentPreviewToggle
             open={showPreview}
-            onToggle={() => setShowPreview((open) => !open)}
+            onToggle={togglePreview}
           />
         </>
       }
@@ -183,12 +183,12 @@ function CreatePage({
         downloadTitle={title}
         onDownloadPdf={onDownloadPdf}
         editor={
-          <div className="flex min-h-full flex-col bg-white">
-            <DocumentFormShell className="flex-1 bg-white">
+          <div className="flex min-h-full flex-col">
+            <DocumentFormShell className="flex-1">
               {partyFields.length > 0 ? (
                 <DocumentFormCard flush>
                   <DocumentSectionTitle>Who it&apos;s for</DocumentSectionTitle>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 form-md:grid-cols-2">
                     <BooksFormFields
                       fields={partyFields}
                       values={form}
@@ -199,7 +199,7 @@ function CreatePage({
                     {customerId ? <SelectedParty kind="customer" id={customerId} /> : null}
                     {vendorId ? <SelectedParty kind="vendor" id={vendorId} /> : null}
                     {asksForParty && !customerId && !vendorId ? (
-                      <p className="text-sm text-muted-foreground md:col-span-2">
+                      <p className="text-sm text-muted-foreground form-md:col-span-2">
                         Select a customer or vendor to see their contact details.
                       </p>
                     ) : null}
@@ -210,7 +210,7 @@ function CreatePage({
               {dateFields.length > 0 ? (
                 <DocumentFormCard flush>
                   <DocumentSectionTitle>Dates</DocumentSectionTitle>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 form-md:grid-cols-2 form-lg:grid-cols-3">
                     <BooksFormFields
                       fields={dateFields}
                       values={form}
@@ -225,7 +225,7 @@ function CreatePage({
               {detailFields.length > 0 ? (
                 <DocumentFormCard flush>
                   <DocumentSectionTitle>Details</DocumentSectionTitle>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 form-md:grid-cols-2">
                     <BooksFormFields
                       fields={detailFields}
                       values={form}
@@ -239,7 +239,6 @@ function CreatePage({
 
               {lineFields.length > 0 ? (
                 <DocumentFormCard flush>
-                  <DocumentSectionTitle>Line items</DocumentSectionTitle>
                   <BooksFormFields
                     fields={lineFields}
                     values={form}
@@ -252,7 +251,6 @@ function CreatePage({
 
               {noteFields.length > 0 ? (
                 <DocumentFormCard flush>
-                  <DocumentSectionTitle>Additional notes</DocumentSectionTitle>
                   <BooksFormFields
                     fields={noteFields}
                     values={form}
@@ -265,7 +263,6 @@ function CreatePage({
 
               {attachmentFields.length > 0 ? (
                 <DocumentFormCard flush>
-                  <DocumentSectionTitle>Attachments</DocumentSectionTitle>
                   <BooksFormFields
                     fields={attachmentFields}
                     values={form}
@@ -287,11 +284,6 @@ function CreatePage({
                 >
                   Cancel
                 </Button>
-              }
-              center={
-                <DocumentFooterLink onClick={() => setShowPreview(true)}>
-                  Print or Preview
-                </DocumentFooterLink>
               }
               right={
                 <>

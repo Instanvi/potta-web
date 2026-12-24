@@ -1,6 +1,7 @@
 import axios from 'config/axios.config';
 import {
   CashAccount,
+  CashbookDay,
   CashbookEntry,
   CashbookEntryPayload,
   CashbookFilter,
@@ -20,6 +21,11 @@ const clean = <T extends object>(obj: T) =>
 export const cashbookApi = {
   list: async (filter: CashbookFilter = {}): Promise<CashbookPage> => {
     const res = await axios.get('/cashbook/entries', { params: clean(filter) });
+    return res.data;
+  },
+  /** Money in and out per day, over every entry the filters match. */
+  dailyTotals: async (filter: CashbookFilter = {}): Promise<CashbookDay[]> => {
+    const res = await axios.get('/cashbook/daily-totals', { params: clean(filter) });
     return res.data;
   },
   getOne: async (entryId: string): Promise<CashbookEntry> => {
@@ -59,6 +65,7 @@ export const cashbookApi = {
 export const cashbookKeys = {
   all: ['cashbook'] as const,
   list: (filter: CashbookFilter) => ['cashbook', 'entries', filter] as const,
+  days: (filter: CashbookFilter) => ['cashbook', 'days', filter] as const,
   detail: (id: string) => ['cashbook', 'entry', id] as const,
   cashAccounts: () => ['cashbook', 'cash-accounts'] as const,
 };

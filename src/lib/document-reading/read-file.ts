@@ -119,6 +119,34 @@ async function readPdf(file: File, onProgress: (p: ReadingProgress) => void): Pr
 
 /* ---------- Any file ---------- */
 
+/** The pages of a file as pictures, for on screen, and how many pages it has. Throws when it cannot be drawn. */
+export async function picturesOf(file: File, width: number, most = 1): Promise<{ pages: string[]; total: number }> {
+  const canvas = document.createElement('canvas');
+  if (!isPdf(file)) {
+    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    canvas.width = Math.min(width, picture.width);
+    canvas.height = Math.round((canvas.width * picture.height) / picture.width);
+    canvas.getContext('2d')?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    picture.close();
+    return { pages: [canvas.toDataURL('image/jpeg', 0.8)], total: 1 };
+  }
+  const { loading, pdf } = await openPdf(file);
+  try {
+    const pages: string[] = [];
+    for (let n = 1; n <= Math.min(pdf.numPages, most); n++) {
+      const sheet = await pdf.getPage(n);
+      const view = sheet.getViewport({ scale: width / sheet.getViewport({ scale: 1 }).width });
+      canvas.width = Math.round(view.width);
+      canvas.height = Math.round(view.height);
+      await sheet.render({ canvas, viewport: view, background: '#fff' }).promise;
+      pages.push(canvas.toDataURL('image/jpeg', 0.8));
+    }
+    return { pages, total: pdf.numPages };
+  } finally {
+    void loading.destroy();
+  }
+}
+
 const isPdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
 /**

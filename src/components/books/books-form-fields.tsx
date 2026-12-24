@@ -183,6 +183,7 @@ export function BooksFormFields({
           field={f}
           value={values[f.key] ?? ''}
           confirmQuantities={confirmQuantities && f.type === 'lines'}
+          buying={/supplier-credit|item-receipt/.test(resourcePath ?? '')}
           onChange={(v) => void handleFieldChange(f, v)}
         />
       ))}
@@ -195,11 +196,14 @@ export function FieldInput({
   value,
   onChange,
   confirmQuantities = false,
+  buying = false,
 }: {
   field: BooksField;
   value: string;
   onChange: (v: string) => void;
   confirmQuantities?: boolean;
+  /** A document of a supplier: products do not have to be in stock. */
+  buying?: boolean;
 }) {
   const type = field.type || 'text';
   if (type === 'lines') {
@@ -209,6 +213,7 @@ export function FieldInput({
         value={value}
         onChange={onChange}
         confirmQuantities={confirmQuantities}
+        buying={buying}
       />
     );
   }

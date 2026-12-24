@@ -1,6 +1,6 @@
 'use client'; // For Next.js 13+ App Directory
 import Input from '@potta/components/input';
-import { useContext, useState, useEffect, useRef, useCallback } from 'react';
+import { useContext, useState, useEffect, useRef } from 'react';
 import DynamicTable from './newtableInvoice';
 import { ContextData } from '@potta/components/providers/DataProvider';
 import useGetAllCustomers from '@potta/app/(routes)/customers/hooks/useGetAllCustomers';
@@ -23,6 +23,9 @@ import {
 } from '../validations/invoiceValidation';
 import {
   DocumentBalanceDue,
+  DocumentFields,
+  DocumentMoreFields,
+  DocumentTotals,
   DocumentFormCard,
   DocumentFormFooter,
   DocumentFormShell,
@@ -35,11 +38,6 @@ import {
   generateDocumentNumber,
   withDocumentAcronym,
 } from '@potta/components/generated-number-field';
-import {
-  formatOrgAddress,
-  orgDisplayName,
-  useOrganizationProfile,
-} from '@/hooks/use-organization-profile';
 import { formatPartyAddress } from '@/lib/party-address';
 import { useCustomerAddressFill } from '@/hooks/use-customer-address';
 import { today, toDateInput } from '@potta/app/(routes)/_shared/format';
@@ -53,6 +51,7 @@ import { readingChecks } from '@/components/document-reading/checks';
 import { DEFAULT_LINE_TAX_RATE } from '@/components/product-lines/DocumentLinesEditor';
 import { bestMatch } from '@/lib/document-reading/match';
 import type { ReadDocument } from '@/lib/document-reading/types';
+import { formatMoney } from '@/lib/money';
 
 const termsToDays = (terms: string) => {
   if (/due on receipt/i.test(terms)) return 0;
@@ -165,8 +164,6 @@ interface LeftProps {
   originalInvoice?: SavedInvoice;
   onSave?: () => void;
   onOpenPreview?: () => void;
-  /** @deprecated Prefer onOpenPreview */
-  onTogglePreview?: () => void;
   showPreview?: boolean;
   /** The file the form was filled in from, to show beside it. */
   onSource?: (file: File | null) => void;
@@ -178,7 +175,6 @@ const Left = ({
   originalInvoice,
   onSave,
   onOpenPreview,
-  onTogglePreview,
   onSource,
 }: LeftProps) => {
   const context = useContext(ContextData);
@@ -218,9 +214,6 @@ const Left = ({
   const [isAddCustomerDrawer, setIsAddCustomerDrawer] = useState(false);
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [saving, setSaving] = useState<'save' | 'send' | null>(null);
-  const { data: org } = useOrganizationProfile();
-  const sellerName = orgDisplayName(org) || 'Your organization';
-  const sellerAddressLines = formatOrgAddress(org);
 
   /** While editing, the saved addresses stay until another customer is chosen. */
   const keepAddressOf = useRef(originalInvoice?.customer?.uuid ?? '');
@@ -620,9 +613,6 @@ const Left = ({
   const RequiredMark = () => <span className="ml-1 text-red-500">*</span>;
 
   const totals = documentTotals(context?.data?.table || []);
-  const money = (n: number) =>
-    `${currency} ${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
   const resolvedEmail = customerEmail;
 
   const fillAddress = (address: string) => {
@@ -651,7 +641,7 @@ const Left = ({
       <DocumentFormShell>
         {isEditMode ? null : (
           <DocumentReader
-            what="an invoice you already have"
+            what="this invoice as a file"
             onRead={fillFrom}
             onSource={(file) => {
               onSource?.(file);
@@ -661,8 +651,8 @@ const Left = ({
         )}
         {/* Party + balance due */}
         <DocumentFormCard flush>
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-4 form-lg:flex-row form-lg:items-start form-lg:gap-8">
+            <DocumentFields className="order-last min-w-0 flex-1 form-lg:order-none">
               <div className={errors.customerName ? 'error-field' : ''}>
                 <div className="flex items-end gap-2">
                   <div className="min-w-0 flex-1">
@@ -704,28 +694,24 @@ const Left = ({
                   <p className="mt-1 text-sm text-red-500">{errors.customerEmail}</p>
                 ) : null}
               </div>
-            </div>
-            <DocumentBalanceDue amount={money(totals.total)} />
+            </DocumentFields>
+            <DocumentBalanceDue amount={formatMoney(totals.total, currency)} />
           </div>
-          {(sellerName || sellerAddressLines.length > 0) && (
-            <div className="mt-4 border-t border-black/[0.06] pt-4 text-sm text-muted-foreground">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-black/45">
-                From (your organization)
-              </p>
-              <p className="mt-1 font-medium text-foreground">{sellerName}</p>
-              {sellerAddressLines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              {org?.businessPhone ? <p>{org.businessPhone}</p> : null}
-              {org?.businessEmail ? <p>{org.businessEmail}</p> : null}
-            </div>
-          )}
         </DocumentFormCard>
 
         {/* Dates / terms / number — two rows so fields breathe */}
         <DocumentFormCard flush>
           <DocumentSectionTitle>Invoice details</DocumentSectionTitle>
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          <DocumentFields columns={3}>
+            <div>
+              <GeneratedNumberField
+                label="Invoice no."
+                name="invoiceNumber"
+                acronym="INV"
+                value={invoiceNumber}
+                onChange={(value) => handleInputChange('invoiceNumber', value)}
+              />
+            </div>
             <div className={errors.paymentTerms ? 'error-field' : ''}>
               <Select
                 label="Terms"
@@ -762,15 +748,6 @@ const Left = ({
                 error={errors.dueDate}
               />
             </div>
-            <div>
-              <GeneratedNumberField
-                label="Invoice no."
-                name="invoiceNumber"
-                acronym="INV"
-                value={invoiceNumber}
-                onChange={(value) => handleInputChange('invoiceNumber', value)}
-              />
-            </div>
             <div className={errors.currency ? 'error-field' : ''}>
               <Select
                 label="Currency"
@@ -785,13 +762,43 @@ const Left = ({
                 error={errors.currency}
               />
             </div>
-          </div>
+          </DocumentFields>
         </DocumentFormCard>
 
-        {/* Addresses */}
+        {/* Line items */}
         <DocumentFormCard flush>
-          <DocumentSectionTitle>Addresses</DocumentSectionTitle>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <DocumentSectionTitle>
+            Product / service lines <RequiredMark />
+          </DocumentSectionTitle>
+          <DynamicTable showSummary={false} />
+          {errors.lineItems && (
+            <p className="mt-2 text-sm text-red-500">{errors.lineItems}</p>
+          )}
+        </DocumentFormCard>
+
+        {/* Message and totals */}
+        <DocumentFormCard flush>
+          <DocumentFields className="gap-x-8">
+            <div className={errors.notes ? 'error-field' : ''}>
+              <TextArea
+                label="Message on invoice"
+                name="note"
+                value={note}
+                placeholder="Thank you for your business"
+                onchange={(e: any) => handleInputChange('note', e.target.value)}
+                errors={errors.notes}
+              />
+            </div>
+            <DocumentTotals {...totals} currency={currency} totalLabel="Balance due" />
+          </DocumentFields>
+        </DocumentFormCard>
+
+        <DocumentMoreFields
+          title="Addresses and payment"
+          hint={[billingAddress.split('\n')[0], paymentReference].filter(Boolean).join(' · ') || 'Billing and shipping address, payment method'}
+          invalid={Boolean(errors.billingAddress || errors.shippingAddress || errors.paymentMethod || errors.paymentReference)}
+        >
+          <DocumentFields>
             <div className={errors.billingAddress ? 'error-field' : ''}>
               <TextArea
                 label="Billing address"
@@ -810,79 +817,23 @@ const Left = ({
                 errors={errors.shippingAddress}
               />
             </div>
-          </div>
-        </DocumentFormCard>
-
-        {/* Line items */}
-        <DocumentFormCard flush>
-          <DocumentSectionTitle>
-            Product / service lines <RequiredMark />
-          </DocumentSectionTitle>
-          <DynamicTable showSummary={false} />
-          {errors.lineItems && (
-            <p className="mt-2 text-sm text-red-500">{errors.lineItems}</p>
-          )}
-        </DocumentFormCard>
-
-        {/* Message + payments + totals */}
-        <DocumentFormCard flush>
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              <div className={errors.notes ? 'error-field' : ''}>
-                <TextArea
-                  label="Message on invoice"
-                  name="note"
-                  value={note}
-                  onchange={(e: any) => handleInputChange('note', e.target.value)}
-                  errors={errors.notes}
-                />
-              </div>
-              <div className="space-y-4 rounded-[2px] border border-black/[0.08] bg-main-bg/40 p-4">
-                <PaymentMethodSelect
-                  value={selectedPaymentMethod}
-                  onChange={handlePaymentMethodChange}
-                  error={errors.paymentMethod}
-                  required={false}
-                />
-                <div className={errors.paymentReference ? 'error-field' : ''}>
-                  <GeneratedNumberField
-                    label="Payment reference"
-                    name="paymentReference"
-                    value={paymentReference}
-                    onChange={(value) => handleInputChange('paymentReference', value)}
-                    errors={errors.paymentReference}
-                  />
-                </div>
-              </div>
+            <PaymentMethodSelect
+              value={selectedPaymentMethod}
+              onChange={handlePaymentMethodChange}
+              error={errors.paymentMethod}
+              required={false}
+            />
+            <div className={errors.paymentReference ? 'error-field' : ''}>
+              <GeneratedNumberField
+                label="Payment reference"
+                name="paymentReference"
+                value={paymentReference}
+                onChange={(value) => handleInputChange('paymentReference', value)}
+                errors={errors.paymentReference}
+              />
             </div>
-            <div className="lg:col-span-5">
-              <div className="ml-auto w-full max-w-sm space-y-2 text-sm">
-                <div className="flex justify-between text-black/70">
-                  <span>Subtotal</span>
-                  <span className="tabular-nums text-foreground">{money(totals.subtotal)}</span>
-                </div>
-                {totals.discount > 0 ? (
-                  <div className="flex justify-between text-black/70">
-                    <span>Discount</span>
-                    <span className="tabular-nums text-foreground">-{money(totals.discount)}</span>
-                  </div>
-                ) : null}
-                <div className="flex justify-between text-black/70">
-                  <span>Tax</span>
-                  <span className="tabular-nums text-foreground">{money(totals.tax)}</span>
-                </div>
-                <div className="flex justify-between border-t border-black/[0.08] pt-3 text-base font-medium">
-                  <span>Total</span>
-                  <span className="tabular-nums">{money(totals.total)}</span>
-                </div>
-                <div className="flex justify-between pt-1 text-base font-medium">
-                  <span>Balance due</span>
-                  <span className="tabular-nums text-primary">{money(totals.total)}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </DocumentFormCard>
+          </DocumentFields>
+        </DocumentMoreFields>
       </DocumentFormShell>
 
       <DocumentFormFooter
@@ -897,20 +848,9 @@ const Left = ({
           </ShadcnButton>
         }
         center={
-          <>
-            <DocumentFooterLink
-              onClick={() => {
-                if (onOpenPreview) onOpenPreview();
-                else if (onTogglePreview) onTogglePreview();
-                else toast.info('Preview is available from the header.');
-              }}
-            >
-              Print or Preview
-            </DocumentFooterLink>
             <DocumentFooterLink href="/account_receivables/recurring">
               Make recurring
             </DocumentFooterLink>
-          </>
         }
         right={
           <>

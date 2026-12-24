@@ -58,7 +58,7 @@ function serializeLines(lines: DocumentLine[]): string {
         description: line.description?.trim() || undefined,
         quantity,
         unitPrice,
-        taxRate: taxRate || undefined,
+        taxRate,
         taxAmount: taxAmount || undefined,
         discountAmount: discountAmount || undefined,
         totalAmount,
@@ -79,11 +79,13 @@ export function BooksLinesEditor({
   value,
   onChange,
   confirmQuantities = false,
+  buying = false,
 }: {
   label?: string;
   value: string;
   onChange: (next: string) => void;
   confirmQuantities?: boolean;
+  buying?: boolean;
 }) {
   const lines = parseLines(value);
 
@@ -93,6 +95,7 @@ export function BooksLinesEditor({
       <DocumentLinesEditor
         lines={lines.length > 0 ? lines : []}
         confirmQuantities={confirmQuantities}
+        buying={buying}
         onChange={(next) => onChange(serializeLines(next))}
         defaultTaxRate={0}
       />

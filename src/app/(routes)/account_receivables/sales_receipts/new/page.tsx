@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
 
@@ -11,12 +11,12 @@ import {
   DocumentPreviewToggle,
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 const NewSalesReciept = () => {
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview } = useDocumentPreview();
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
 
-  const togglePreview = () => setShowPreview((v) => !v);
 
   return (
     <DocumentWorkspace
@@ -36,7 +36,7 @@ const NewSalesReciept = () => {
         onOpenChange={setShowPreview}
         downloadTitle="Sales receipt"
         onDownloadPdf={onDownloadPdf}
-        editor={<Left onOpenPreview={() => setShowPreview(true)} />}
+        editor={<Left />}
         preview={<PdfView onRegisterDownload={registerDownload} />}
       />
     </DocumentWorkspace>

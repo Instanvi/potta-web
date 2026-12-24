@@ -10,6 +10,13 @@ export const useCashbookEntries = (filter: CashbookFilter) =>
     queryFn: () => cashbookApi.list(filter),
   });
 
+export const useCashbookDays = (filter: CashbookFilter, enabled = true) =>
+  useQuery({
+    queryKey: cashbookKeys.days(filter),
+    queryFn: () => cashbookApi.dailyTotals(filter),
+    enabled,
+  });
+
 export const useCashAccounts = () =>
   useQuery({
     queryKey: cashbookKeys.cashAccounts(),

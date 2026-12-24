@@ -14,7 +14,6 @@ import SliderCustomer from '@potta/app/(routes)/customers/components/customerSli
 import { Customer } from '@potta/app/(routes)/customers/utils/types';
 import {
   DocumentBalanceDue,
-  DocumentFooterLink,
   DocumentFormCard,
   DocumentFormFooter,
   DocumentFormShell,
@@ -31,6 +30,7 @@ import {
   invoiceLinesToTableRows,
   serializeLineItems,
 } from '../../_utils/lines';
+import { formatMoney } from '@/lib/money';
 
 interface ValidationErrors {
   customerName?: string;
@@ -39,16 +39,12 @@ interface ValidationErrors {
   lineItems?: string;
 }
 
-interface LeftProps {
-  onOpenPreview?: () => void;
-}
-
 const DEFAULT_CURRENCY = 'XAF';
 
 /** Blank document state shared with the invoice/bill forms (they all use ContextData.data). */
 const freshDocumentState = () => ({ currency: DEFAULT_CURRENCY, table: [] });
 
-const Left = ({ onOpenPreview }: LeftProps) => {
+const Left = () => {
   const context = useContext(ContextData);
   const router = useRouter();
   const setContextData = context?.setData;
@@ -187,11 +183,7 @@ const Left = ({ onOpenPreview }: LeftProps) => {
 
   const tableRows = context?.data?.table || [];
   const creditAmount = computeCreditAmount(tableRows);
-  const money = (n: number) =>
-    `${currency} ${n.toLocaleString(undefined, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+  const money = (n: number) => formatMoney(n, currency);
 
   useEffect(() => {
     setContextData?.((prev: any) =>
@@ -260,12 +252,12 @@ const Left = ({ onOpenPreview }: LeftProps) => {
 
   return (
     <>
-      <div className="flex min-h-full flex-col bg-white">
-      <DocumentFormShell className="flex-1 bg-white">
+      <div className="flex min-h-full flex-col">
+      <DocumentFormShell className="flex-1">
           {/* Customer + invoice + amount */}
           <DocumentFormCard flush>
-            <div className="flex flex-wrap items-start justify-between gap-6">
-              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-4 form-lg:flex-row form-lg:items-start form-lg:gap-8">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 form-md:grid-cols-2">
                 <div className={errors.customerName ? 'error-field' : ''}>
                   <div className="flex items-end gap-2">
                     <div className="min-w-0 flex-1">
@@ -318,7 +310,7 @@ const Left = ({ onOpenPreview }: LeftProps) => {
 
           {/* Credit meta */}
           <DocumentFormCard flush>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 form-md:grid-cols-2">
               <div className={errors.issueDate ? 'error-field' : ''}>
                 <DatePicker
                   label="Issue date"
@@ -389,11 +381,6 @@ const Left = ({ onOpenPreview }: LeftProps) => {
           >
             Cancel
           </ShadcnButton>
-        }
-        center={
-          <DocumentFooterLink onClick={() => onOpenPreview?.()}>
-            Print or Preview
-          </DocumentFooterLink>
         }
         right={
           <Can resource="CreditNote" action="create">

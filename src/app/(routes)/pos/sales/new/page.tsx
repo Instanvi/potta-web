@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
 
@@ -12,11 +12,11 @@ import {
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
 import { DataProvider } from '@potta/components/providers/DataProvider';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 const NewSalesReciept = () => {
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview } = useDocumentPreview();
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
-  const togglePreview = () => setShowPreview((v) => !v);
 
   // Own provider: this form keeps its state in `data`, which would otherwise clobber the till's cart.
   return (

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Can } from '@/components/auth/can';
 import { FreshOnReturn } from '@potta/components/providers/FreshOnReturn';
 import DocumentWorkspace from '@potta/components/document-workspace';
@@ -11,10 +10,10 @@ import {
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import BillForm from './components/BillForm';
 import { DocumentFormSkeleton } from '@/components/skeletons/pages';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 function NewBillForm() {
-  const [showPreview, setShowPreview] = useState(false);
-  const togglePreview = () => setShowPreview((v) => !v);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview, show: showForNow } = useDocumentPreview();
 
   return (
     <DocumentWorkspace
@@ -40,8 +39,7 @@ function NewBillForm() {
         }
       >
         <BillForm
-          onOpenPreview={() => setShowPreview(true)}
-          onTogglePreview={togglePreview}
+          onOpenPreview={showForNow}
           renderSplit={(form, preview, actions) => (
             <DocumentEditorSplit
               open={showPreview}

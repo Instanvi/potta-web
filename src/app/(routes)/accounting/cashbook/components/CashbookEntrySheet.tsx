@@ -53,7 +53,7 @@ const schema = yup.object({
 
 type FormValues = yup.InferType<typeof schema>;
 
-const defaults = (entry?: CashbookEntry | null): FormValues => ({
+const defaults = (entry?: CashbookEntry | null, day?: string): FormValues => ({
   direction: entry?.direction ?? 'OUT',
   entryType: entry?.entryType ?? 'PAYMENT',
   category: entry?.category ?? '',
@@ -61,7 +61,7 @@ const defaults = (entry?: CashbookEntry | null): FormValues => ({
   currency: entry?.currency ?? 'XAF',
   transactionDate: entry?.transactionDate
     ? String(entry.transactionDate).slice(0, 10)
-    : today(),
+    : (day ?? today()),
   cashAccountId: entry?.cashAccountId ?? '',
   reference: entry?.reference ?? '',
   counterparty: entry?.counterparty ?? '',
@@ -71,11 +71,13 @@ const defaults = (entry?: CashbookEntry | null): FormValues => ({
 
 interface Props {
   open: boolean;
+  /** The day a new entry starts with, chosen in the calendar. */
+  day?: string;
   entry: CashbookEntry | null;
   onClose: () => void;
 }
 
-const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
+const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
   const isEdit = !!entry;
   const { data: cashAccounts = [], isLoading: accountsLoading } = useCashAccounts();
   const [chart, setChart] = useState<ChartAccount[]>([]);
@@ -97,12 +99,12 @@ const CashbookEntrySheet = ({ open, entry, onClose }: Props) => {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
-    defaultValues: defaults(entry),
+    defaultValues: defaults(entry, day),
   });
 
   useEffect(() => {
-    if (open) reset(defaults(entry));
-  }, [open, entry, reset]);
+    if (open) reset(defaults(entry, day));
+  }, [open, entry, day, reset]);
 
   const direction = watch('direction');
   const categoryOptions = categoriesFor(direction).map((c) => ({

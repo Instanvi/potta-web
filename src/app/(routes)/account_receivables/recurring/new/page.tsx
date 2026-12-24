@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Left from './components/left';
 import PdfView from './components/pdfview';
 import { DocumentDraft } from '@potta/components/providers/DocumentDraft';
@@ -11,11 +11,11 @@ import {
   usePreviewDownload,
 } from '@potta/components/document-editor-split';
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 function NewRecurringInvoicePage() {
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview } = useDocumentPreview();
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
-  const togglePreview = () => setShowPreview((v) => !v);
 
   return (
     <DocumentWorkspace

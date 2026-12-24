@@ -13,9 +13,10 @@ import {
 import { LocationSwitcher } from '@potta/components/shell/location-switcher';
 import { SourceOrPreview } from '@/components/document-reading/SourceOrPreview';
 import { DocumentFormPageSkeleton } from '@/components/skeletons/pages';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 const NewInvoiceInner = () => {
-  const [showPreview, setShowPreview] = useState(false);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview, show: showForNow } = useDocumentPreview();
   const [source, setSource] = useState<File | null>(null);
   const { registerDownload, onDownloadPdf } = usePreviewDownload();
   const initialInvoiceType = useSearchParams().get('type');
@@ -28,7 +29,7 @@ const NewInvoiceInner = () => {
       headerActions={
         <>
           <LocationSwitcher />
-          <DocumentPreviewToggle open={showPreview} onToggle={() => setShowPreview((v) => !v)} />
+          <DocumentPreviewToggle open={showPreview} onToggle={togglePreview} />
         </>
       }
     >
@@ -40,7 +41,7 @@ const NewInvoiceInner = () => {
         editor={
           <Left
             initialInvoiceType={initialInvoiceType}
-            onOpenPreview={() => setShowPreview(true)}
+            onOpenPreview={showForNow}
             showPreview={showPreview}
             onSource={setSource}
           />

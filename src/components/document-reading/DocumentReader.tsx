@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Camera, CheckCircle, FileArrowUp, WarningCircle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Camera, CheckCircle, FileArrowUp, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Button } from '@/components/shadcn/button';
-import { AppSpinner } from '@/components/ui/loaders';
-import { MAX_FILE_MB, ReadingError, readDocumentFile, type ReadingProgress } from '@/lib/document-reading/read-file';
+import { FilePicture } from './FilePicture';
+import { MAX_FILE_MB, picturesOf, ReadingError, readDocumentFile, type ReadingProgress } from '@/lib/document-reading/read-file';
 import type { ReadDocument } from '@/lib/document-reading/types';
+import { cn } from '@/lib/utils';
 
 /** What the form did with the document. */
 export type AppliedReading = {
@@ -32,7 +33,7 @@ type State =
   | { status: 'idle' }
   | { status: 'reading'; name: string; progress: ReadingProgress }
   | { status: 'done'; name: string; applied: AppliedReading }
-  | { status: 'error'; message: string };
+  | { status: 'error'; name: string; message: string };
 
 /**
  * Fills in a form from a PDF or a photo, on this device. A file can be chosen, photographed, or dropped
@@ -53,6 +54,7 @@ export function DocumentReader({
   const [dragging, setDragging] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  const [picture, setPicture] = useState<string | null>(null);
   const run = useRef(0);
   /** Puts back the form from before the last file that was read. */
   const undoLast = useRef<(() => void) | null>(null);
@@ -69,6 +71,10 @@ export function DocumentReader({
     if (!file) return;
     const mine = ++run.current;
     setState({ status: 'reading', name: file.name, progress: { step: 'opening' } });
+    setPicture(null);
+    void picturesOf(file, 260)
+      .then(({ pages }) => run.current === mine && setPicture(pages[0]))
+      .catch(() => undefined); // the drawn sheet of paper stays
     try {
       const document = await readDocumentFile(file, (progress) => {
         if (run.current === mine) setState({ status: 'reading', name: file.name, progress });
@@ -87,7 +93,7 @@ export function DocumentReader({
     } catch (error) {
       if (run.current !== mine) return;
       if (!(error instanceof ReadingError)) console.error('Reading a document failed:', error);
-      setState({ status: 'error', message: error instanceof ReadingError ? error.message : 'This file could not be read. Fill in the form by hand, or try another file.' });
+      setState({ status: 'error', name: file.name, message: error instanceof ReadingError ? error.message : 'This file could not be read. Fill in the form by hand, or try another file.' });
     }
   }, []);
 
@@ -128,21 +134,20 @@ export function DocumentReader({
     };
   }, [read]);
 
-  const chooser = (
-    <>
-      <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => picker.current?.click()}>
-        <FileArrowUp size={16} />
-        {state.status === 'idle' ? 'Choose a file' : 'Another file'}
-      </Button>
-      <Button type="button" variant="outline" size="sm" className="[@media(pointer:fine)]:hidden" disabled={busy} onClick={() => camera.current?.click()}>
-        <Camera size={16} />
-        Take a photo
-      </Button>
-    </>
-  );
+  const start = () => {
+    setState({ status: 'idle' });
+    setPicture(null);
+  };
+  const idle = state.status === 'idle';
 
   return (
-    <section aria-label="Read from a file" className="rounded-[2px] border border-dashed border-primary/40 bg-brand-subtle/40 px-4 py-3 md:px-5">
+    <section
+      aria-label="Read from a file"
+      className={cn(
+        'relative overflow-hidden rounded-[2px] border bg-white',
+        idle ? 'border-dashed border-primary/40 bg-gradient-to-r from-brand-subtle to-white' : 'border-black/[0.08]',
+      )}
+    >
       {[picker, camera].map((input, i) => (
         <input
           key={i}
@@ -159,86 +164,109 @@ export function DocumentReader({
         />
       ))}
 
-      <div aria-live="polite" className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 basis-64 text-sm">
-          {state.status === 'idle' ? (
-            <>
-              <p className="font-medium">Fill in from {what}</p>
-              <p className="mt-0.5 text-muted-foreground">
-                PDF or photo, up to {MAX_FILE_MB} MB. It is read on this device and not sent anywhere.
-              </p>
-            </>
-          ) : null}
-          {state.status === 'reading' ? (
-            <p className="flex items-center gap-2.5 py-1.5">
-              <AppSpinner size={18} />
-              <span>
-                <span className="font-medium">{STEPS[state.progress.step]}</span>
+      <div className="flex gap-4 px-4 py-4 sm:gap-5 sm:px-5">
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          disabled={busy}
+          onClick={() => picker.current?.click()}
+          className="shrink-0 self-start transition-transform enabled:hover:-translate-y-0.5"
+        >
+          <FilePicture picture={idle ? null : picture} name={idle ? undefined : state.name} reading={busy} />
+        </button>
+
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
+          <div aria-live="polite" className="text-sm">
+            {state.status === 'idle' ? (
+              <>
+                <p className="text-base font-medium">Have {what}?</p>
+                <p className="mt-0.5 text-muted-foreground">Drop it here and Potta fills in the form for you. PDF or photo, up to {MAX_FILE_MB} MB.</p>
+              </>
+            ) : (
+              <p className="truncate text-xs text-muted-foreground">{state.name}</p>
+            )}
+            {state.status === 'reading' ? (
+              <p className="mt-0.5 text-base font-medium">
+                {STEPS[state.progress.step]}
                 {state.progress.pages && state.progress.pages > 1 ? ` Page ${state.progress.page} of ${state.progress.pages}.` : ''}
-              </span>
-            </p>
-          ) : null}
-          {state.status === 'error' ? (
-            <p role="alert" className="flex items-start gap-2 py-1.5 text-destructive">
-              <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" />
-              {state.message}
-            </p>
-          ) : null}
-          {state.status === 'done' ? (
-            <>
-              <p className="flex items-start gap-2">
-                <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0 text-success" />
-                <span className="min-w-0">
-                  <span className="font-medium">
-                    {state.applied.filled.length ? `Filled in: ${state.applied.filled.join(', ')}.` : 'Nothing could be filled in.'}
-                  </span>{' '}
-                  <span className="text-muted-foreground">Compare it with the document before you save.</span>
-                </span>
               </p>
-              {state.applied.check.length ? (
-                <ul className="mt-2 space-y-1.5">
-                  {state.applied.check.map((note, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[#92400E]">
-                      <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0 text-[#B45309]" />
-                      <span className="min-w-0">{note}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {busy ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                run.current++;
-                setState({ status: 'idle' });
-              }}
-            >
-              Stop
-            </Button>
-          ) : (
-            chooser
-          )}
-          {state.status === 'done' || (state.status === 'error' && undoLast.current) ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                undoLast.current?.();
-                undoLast.current = null;
-                onSource?.(null);
-                setState({ status: 'idle' });
-              }}
-            >
-              Undo
-            </Button>
-          ) : null}
+            ) : null}
+            {state.status === 'error' ? (
+              <p role="alert" className="mt-1 flex items-start gap-2 text-destructive">
+                <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0" />
+                {state.message}
+              </p>
+            ) : null}
+            {state.status === 'done' ? (
+              <>
+                <p className="mt-1 flex items-start gap-2">
+                  <CheckCircle size={18} weight="fill" className="mt-0.5 shrink-0 text-success" />
+                  <span className="min-w-0">
+                    <span className="font-medium">
+                      {state.applied.filled.length ? `Filled in: ${state.applied.filled.join(', ')}.` : 'Nothing could be filled in.'}
+                    </span>{' '}
+                    <span className="text-muted-foreground">Compare it with the document before you save.</span>
+                  </span>
+                </p>
+                {state.applied.check.map((note, i) => (
+                  <p key={i} className="mt-1.5 flex items-start gap-2 text-[#92400E]">
+                    <WarningCircle size={18} weight="fill" className="mt-0.5 shrink-0 text-[#B45309]" />
+                    <span className="min-w-0">{note}</span>
+                  </p>
+                ))}
+              </>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {busy ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  run.current++;
+                  start();
+                }}
+              >
+                Stop
+              </Button>
+            ) : (
+              <>
+                <Button type="button" variant={idle ? 'default' : 'outline'} size="sm" onClick={() => picker.current?.click()}>
+                  <FileArrowUp size={16} />
+                  {idle ? 'Choose a file' : 'Another file'}
+                </Button>
+                <Button type="button" variant="outline" size="sm" className="bg-white [@media(pointer:fine)]:hidden" onClick={() => camera.current?.click()}>
+                  <Camera size={16} />
+                  Take a photo
+                </Button>
+              </>
+            )}
+            {state.status === 'done' || (state.status === 'error' && undoLast.current) ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  undoLast.current?.();
+                  undoLast.current = null;
+                  onSource?.(null);
+                  start();
+                }}
+              >
+                <ArrowCounterClockwise size={16} />
+                Undo
+              </Button>
+            ) : null}
+            {idle ? (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <ShieldCheck size={15} className="shrink-0 text-primary" />
+                Read on this device, not sent anywhere
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -246,7 +274,7 @@ export function DocumentReader({
         ? createPortal(
             <div className="pointer-events-none fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-6">
               <p className="rounded-[2px] border-2 border-dashed border-primary bg-white px-10 py-8 text-center text-base font-medium">
-                <FileArrowUp size={32} className="mx-auto mb-2 text-primary" />
+                <FilePicture className="mx-auto mb-4" />
                 Drop {what} to fill in the form
               </p>
             </div>,

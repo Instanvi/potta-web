@@ -10,8 +10,6 @@ import {
 } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { toast } from 'sonner';
-import Button from '@potta/components/button';
-import Input from '@potta/components/input';
 import Select from '@potta/components/select';
 import SearchableSelect from '@potta/components/searchableSelect';
 import TextArea from '@potta/components/textArea';
@@ -21,8 +19,8 @@ import SliderVendor from '@potta/app/(routes)/vendors/components/vendorSlider';
 import { apiErrorMessage, formatDate, today, toDateInput } from '../../../../_shared/format';
 import { usePurchaseOrderOptions, useVendorOptions } from '../../../hooks';
 import { apLookupsApi } from '../../../utils/api';
-import { formatMoney } from '../../../utils/format';
-import { GenerateNumberButton, withDocumentAcronym } from '@potta/components/generated-number-field';
+import { formatMoney } from '@/lib/money';
+import { GeneratedNumberField, withDocumentAcronym } from '@potta/components/generated-number-field';
 import { useCreateBill } from '../../hooks';
 import { BillCurrency, PaymentMethod } from '../../utils/types';
 import { BillFormValues, billSchema, lineTotals } from '../validations/billValidation';
@@ -30,10 +28,11 @@ import LineItemsEditor, { DEFAULT_TAX_RATE } from './LineItemsEditor';
 import BillDraftPreview from './BillDraftPreview';
 import {
   DocumentBalanceDue,
+  DocumentFields,
+  DocumentTotals,
   DocumentFormCard,
   DocumentFormFooter,
   DocumentFormShell,
-  DocumentFooterLink,
   DocumentSectionTitle,
 } from '@potta/components/document-form-layout';
 import { usePreviewDownload } from '@potta/components/document-editor-split';
@@ -61,13 +60,9 @@ const addDays = (date: string, days: number) => {
 };
 
 interface BillFormProps {
-  /** `sheet`: rendered inside the half-screen slide-over (stacked layout, sheet-relative footer). */
-  variant?: 'page' | 'sheet';
   /** Called after save (with the new bill id) or cancel; defaults to navigating back to the bills list. */
   onDone?: (billId?: string) => void;
   onOpenPreview?: () => void;
-  /** @deprecated Prefer onOpenPreview — kept for older callers that toggle. */
-  onTogglePreview?: () => void;
   /**
    * Side-by-side editor + live preview. Callers that show a bill preview must pass this
    * (full page and New bill sheet) so the modal dialog path cannot regress.
@@ -80,14 +75,11 @@ interface BillFormProps {
 }
 
 const BillForm = ({
-  variant = 'page',
   onDone,
   onOpenPreview,
-  onTogglePreview,
   renderSplit,
 }: BillFormProps) => {
   const router = useRouter();
-  const inSheet = variant === 'sheet';
   const createBill = useCreateBill();
   const { data: vendors = [], isLoading: vendorsLoading, refetch: refetchVendors } =
     useVendorOptions();
@@ -285,9 +277,9 @@ const BillForm = ({
           if (file && window.matchMedia('(min-width: 1024px)').matches) onOpenPreview?.();
         }}
       />
-      <DocumentFormCard flush={!inSheet}>
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
+      <DocumentFormCard flush>
+        <div className="flex flex-col gap-4 form-lg:flex-row form-lg:items-start form-lg:gap-8">
+          <DocumentFields className="order-last min-w-0 flex-1 form-lg:order-none">
             <Controller
               control={control}
               name="vendorId"
@@ -366,31 +358,28 @@ const BillForm = ({
                 </div>
               )}
             />
-          </div>
+          </DocumentFields>
           <DocumentBalanceDue amount={formatMoney(summary.total, currency)} />
         </div>
       </DocumentFormCard>
 
-      <DocumentFormCard flush={!inSheet}>
+      <DocumentFormCard flush>
         <DocumentSectionTitle>Bill details</DocumentSectionTitle>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Input
-              type="text"
-              name="vendorInvoiceNumber"
-              label="Bill no."
-              placeholder="BILL-"
-              register={register}
-              errors={errors.vendorInvoiceNumber}
-              inputClass="!bg-white"
-            />
-            <GenerateNumberButton
-              acronym="BILL"
-              onGenerate={(value) =>
-                setValue('vendorInvoiceNumber', value, { shouldDirty: true, shouldValidate: true })
-              }
-            />
-          </div>
+        <DocumentFields columns={3}>
+          <Controller
+            control={control}
+            name="vendorInvoiceNumber"
+            render={({ field }) => (
+              <GeneratedNumberField
+                label="Bill no."
+                name="vendorInvoiceNumber"
+                acronym="BILL"
+                value={field.value ?? ''}
+                onChange={(value) => setValue('vendorInvoiceNumber', value, { shouldDirty: true, shouldValidate: true })}
+                errors={errors.vendorInvoiceNumber?.message}
+              />
+            )}
+          />
           <FormDatePicker control={control} name="issueDate" label="Bill date" />
           <FormDatePicker control={control} name="dueDate" label="Due date" min={issueDate} />
           <Controller
@@ -420,7 +409,7 @@ const BillForm = ({
               />
             )}
           />
-          <div className="sm:col-span-2 lg:col-span-3">
+          <div className="min-w-0">
             <Controller
               control={control}
               name="paymentMethod"
@@ -434,19 +423,19 @@ const BillForm = ({
               )}
             />
           </div>
-        </div>
+        </DocumentFields>
       </DocumentFormCard>
 
-      <DocumentFormCard flush={!inSheet}>
+      <DocumentFormCard flush>
         <DocumentSectionTitle>
           Product / service lines <RequiredMark />
         </DocumentSectionTitle>
         <LineItemsEditor control={control} errors={errors} currency={currency} />
       </DocumentFormCard>
 
-      <DocumentFormCard flush={!inSheet}>
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+      <DocumentFormCard flush>
+        <DocumentFields className="gap-x-8">
+          <div>
             <TextArea
               name="notes"
               label="Message on bill"
@@ -454,70 +443,15 @@ const BillForm = ({
               register={register}
               errors={errors.notes}
             />
-            <p className="mt-3 text-xs text-black/60">
-              Saved as a draft. Approving posts Dr {expenseAccountCode || '601'} expense + Dr 445 VAT /
-              Cr vendor payable.
+            <p className="mt-2 text-xs text-muted-foreground">
+              Saved as a draft. Approving it books {expenseAccountCode || '601'} and VAT against the supplier.
             </p>
           </div>
-          <div className="lg:col-span-5">
-            <div className="ml-auto w-full max-w-sm space-y-2 text-sm">
-              <div className="flex justify-between text-black/70">
-                <span>Subtotal</span>
-                <span className="tabular-nums text-foreground">
-                  {formatMoney(summary.subtotal, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-black/70">
-                <span>Discounts</span>
-                <span className="tabular-nums text-foreground">
-                  −{formatMoney(summary.discount, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between text-black/70">
-                <span>VAT</span>
-                <span className="tabular-nums text-foreground">
-                  {formatMoney(summary.tax, currency)}
-                </span>
-              </div>
-              <div className="flex justify-between border-t border-black/[0.08] pt-3 text-base font-medium">
-                <span>Total</span>
-                <span className="tabular-nums">{formatMoney(summary.total, currency)}</span>
-              </div>
-              <div className="flex justify-between pt-1 text-base font-medium">
-                <span>Balance due</span>
-                <span className="tabular-nums text-primary">
-                  {formatMoney(summary.total, currency)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+          <DocumentTotals {...summary} currency={currency} totalLabel="Balance due" />
+        </DocumentFields>
       </DocumentFormCard>
     </>
   );
-
-  if (inSheet) {
-    return (
-      <form onSubmit={handleSubmit(onSubmit)} className="flex w-full flex-col gap-4 pb-2">
-        {fields}
-        <div className="sticky bottom-0 z-20 -mx-4 flex justify-between gap-3 border-t border-black/10 bg-white p-3 sm:-mx-6">
-          <Button
-            text="Cancel"
-            type="button"
-            theme="gray"
-            color
-            onClick={() => (onDone ? onDone() : router.push('/account_payables/bills'))}
-          />
-          <Button
-            text="Save bill"
-            type="submit"
-            isLoading={createBill.isPending}
-            disabled={createBill.isPending}
-          />
-        </div>
-      </form>
-    );
-  }
 
   const formColumn = (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -533,35 +467,10 @@ const BillForm = ({
             Cancel
           </ShadcnButton>
         }
-        center={
-          <DocumentFooterLink
-            onClick={() => {
-              if (onOpenPreview) onOpenPreview();
-              else if (onTogglePreview) onTogglePreview();
-              else toast.info('Preview is available from the header.');
-            }}
-          >
-            Print or Preview
-          </DocumentFooterLink>
-        }
         right={
-          <>
-            <ShadcnButton
-              type="submit"
-              variant="outline"
-              className="border-white/30 bg-white text-foreground hover:bg-white/90"
-              disabled={createBill.isPending}
-            >
-              {createBill.isPending ? 'Saving…' : 'Save'}
-            </ShadcnButton>
-            <ShadcnButton
-              type="submit"
-              className="bg-white/15 text-white hover:bg-white/25"
-              disabled={createBill.isPending}
-            >
-              {createBill.isPending ? 'Saving…' : 'Save and close'}
-            </ShadcnButton>
-          </>
+          <ShadcnButton type="submit" className="bg-white text-foreground hover:bg-white/90" disabled={createBill.isPending}>
+            {createBill.isPending ? 'Saving…' : 'Save bill'}
+          </ShadcnButton>
         }
       />
     </form>

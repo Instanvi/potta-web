@@ -43,7 +43,7 @@ export function GenerateNumberButton({
     <button
       type="button"
       onClick={() => onGenerate(generateDocumentNumber(acronym))}
-      className="mt-1 text-sm font-medium text-primary hover:underline"
+      className="text-xs font-medium text-primary hover:underline"
     >
       Generate
     </button>
@@ -75,9 +75,16 @@ export function GeneratedNumberField({
 }: GeneratedNumberFieldProps) {
   return (
     <div className="w-full">
+      {/* The button shares the row of the label, so the field lines up with the ones beside it. */}
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <span className="truncate text-sm text-foreground">
+          {label}
+          {required ? <span className="text-red-500">*</span> : null}
+        </span>
+        <GenerateNumberButton acronym={acronym} onGenerate={onChange} />
+      </div>
       <Input
         type="text"
-        label={label}
         name={name}
         value={value}
         onchange={(e) => onChange(e.target.value)}
@@ -85,10 +92,8 @@ export function GeneratedNumberField({
           if (acronym && String(value).trim()) onChange(withDocumentAcronym(String(value), acronym));
         }}
         placeholder={placeholder || (acronym ? `${acronym.toUpperCase()}-` : undefined)}
-        required={required}
         errors={typeof errors === 'string' ? { message: errors } : errors}
       />
-      <GenerateNumberButton acronym={acronym} onGenerate={onChange} />
     </div>
   );
 }

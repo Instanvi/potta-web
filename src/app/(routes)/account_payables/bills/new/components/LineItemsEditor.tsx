@@ -48,7 +48,7 @@ const fromDocumentLines = (lines: DocumentLine[]): BillLineFormValues[] =>
     description: l.description ?? '',
     quantity: Number(l.quantity) || 0,
     unitPrice: Number(l.unitPrice) || 0,
-    taxRate: Number(l.taxRate) || DEFAULT_TAX_RATE,
+    taxRate: Number(l.taxRate ?? DEFAULT_TAX_RATE),
     discountAmount: Number(l.discountAmount) || 0,
     variationId: l.variationId,
     packagePriceId: l.packagePriceId,
@@ -66,6 +66,7 @@ const LineItemsEditor = ({ control, errors }: Props) => {
         lines={toDocumentLines(lines)}
         onChange={(next) => replace(fromDocumentLines(next))}
         defaultTaxRate={DEFAULT_TAX_RATE}
+        buying
       />
       {!Array.isArray(lineErrors) && lineErrors?.message ? (
         <p className="text-sm text-red-500">{lineErrors.message}</p>

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Slider from '@potta/components/slideover';
 import {
@@ -8,12 +7,12 @@ import {
   DocumentPreviewToggle,
 } from '@potta/components/document-editor-split';
 import BillForm from '../new/components/BillForm';
+import { useDocumentPreview } from '@/hooks/use-document-preview';
 
 /** "New bill" slide-over with the same side-by-side resizable preview as the full-page editor. */
 const NewBillSheet = ({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) => {
   const router = useRouter();
-  const [showPreview, setShowPreview] = useState(false);
-  const togglePreview = () => setShowPreview((v) => !v);
+  const { open: showPreview, setOpen: setShowPreview, toggle: togglePreview, show: showForNow } = useDocumentPreview();
 
   return (
     <Slider
@@ -31,9 +30,7 @@ const NewBillSheet = ({ open, setOpen }: { open: boolean; setOpen: (open: boolea
           </div>
           <div className="min-h-0 flex-1">
             <BillForm
-              variant="sheet"
-              onOpenPreview={() => setShowPreview(true)}
-              onTogglePreview={togglePreview}
+              onOpenPreview={showForNow}
               onDone={(billId) => {
                 setOpen(false);
                 if (billId) router.replace(`/account_payables/bills?id=${billId}`);
