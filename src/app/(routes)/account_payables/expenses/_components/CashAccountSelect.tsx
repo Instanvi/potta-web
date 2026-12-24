@@ -1,6 +1,6 @@
 'use client';
 
-import { FIELD_LABEL, FIELD_SELECT } from '@/lib/field-styles';
+import SearchableSelect from '@/components/searchableSelect';
 import { accountLabel, cashAccounts } from '@/lib/chart-accounts';
 import { useChartAccounts } from '../_hooks';
 
@@ -16,18 +16,14 @@ export function CashAccountSelect({
 }) {
   const { data = [], isLoading } = useChartAccounts();
   return (
-    <label className="block">
-      <span className={FIELD_LABEL}>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={FIELD_SELECT}>
-        <option value="">{isLoading ? 'Loading accounts…' : 'Cash (571)'}</option>
-        {cashAccounts(data)
-          .filter((a) => a.code !== '571')
-          .map((a) => (
-            <option key={a.uuid} value={a.uuid}>
-              {accountLabel(a)}
-            </option>
-          ))}
-      </select>
-    </label>
+    <SearchableSelect
+      label={label}
+      options={cashAccounts(data)
+        .filter((a) => a.code !== '571')
+        .map((a) => ({ value: a.uuid, label: accountLabel(a) }))}
+      selectedValue={value}
+      onChange={onChange}
+      placeholder={isLoading ? 'Loading accounts…' : 'Cash (571)'}
+    />
   );
 }

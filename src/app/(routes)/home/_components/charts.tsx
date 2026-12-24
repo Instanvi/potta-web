@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { DataTable } from '@/components/ui/data-table';
 import { Panel } from '@/app/(routes)/_shared/states';
 import { formatAmount } from '@/app/(routes)/_shared/format';
 
@@ -72,30 +73,25 @@ export function ChartCard({
         <p className="flex min-h-[220px] flex-1 items-center justify-center text-center text-sm text-muted-foreground">{empty}</p>
       ) : asTable ? (
         <div className="mt-3 max-h-[280px] overflow-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-table-head text-left text-xs text-muted-foreground">
-              <tr>
-                <th className="px-3 py-2 font-normal">{labelTitle}</th>
-                {series.map((s) => (
-                  <th key={s.key} className="px-3 py-2 text-right font-normal">
-                    {s.label}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={String(r[labelKey])} className="border-b border-[#EEEEEE]">
-                  <td className="whitespace-nowrap px-3 py-2">{r[labelKey]}</td>
-                  {series.map((s) => (
-                    <td key={s.key} className="whitespace-nowrap px-3 py-2 text-right tabular-nums">
-                      {formatAmount(r[s.key])}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            className="mt-0"
+            columns={[
+              { accessorKey: labelKey, header: labelTitle },
+              ...series.map((s) => ({
+                accessorKey: s.key,
+                header: s.label,
+                cell: ({ row }: { row: { original: (typeof rows)[number] } }) => (
+                  <span className="whitespace-nowrap tabular-nums">{formatAmount(row.original[s.key])}</span>
+                ),
+              })),
+            ]}
+            data={rows}
+            // Every row at once: the box around it scrolls.
+            pageSize={Math.max(rows.length, 1)}
+            withRowSelection={false}
+            withRowNumbers={false}
+            showPagination={false}
+          />
         </div>
       ) : (
         <>

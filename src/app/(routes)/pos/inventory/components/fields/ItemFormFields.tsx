@@ -77,7 +77,6 @@ const InlineCreate = ({
 );
 
 const inlineInput = FIELD_INPUT;
-const inlineSelect = FIELD_SELECT;
 
 const AddLink = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
   <button type="button" onClick={onClick} className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
@@ -207,14 +206,15 @@ export const TaxField = ({
         <InlineCreate label="New tax" onCancel={() => setAdding(false)} onSave={save} saving={createTax.isPending}>
           <input className={inlineInput} placeholder="Name, e.g. VAT" value={name} onChange={(e) => setName(e.target.value)} />
           <div className="flex gap-2">
-            <select
-              className={`${inlineSelect} w-40`}
-              value={type}
-              onChange={(e) => setType(e.target.value as 'PERCENTAGE' | 'FIXED')}
-            >
-              <option value="PERCENTAGE">Percentage</option>
-              <option value="FIXED">Fixed amount</option>
-            </select>
+            <Select
+              SelectClass="w-40 shrink-0"
+              options={[
+                { value: 'PERCENTAGE', label: 'Percentage' },
+                { value: 'FIXED', label: 'Fixed amount' },
+              ]}
+              selectedValue={type}
+              onChange={(next) => setType(next as 'PERCENTAGE' | 'FIXED')}
+            />
             <input
               className={inlineInput}
               type="number"

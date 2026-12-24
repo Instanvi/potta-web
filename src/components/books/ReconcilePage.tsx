@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import RootLayout from '@/app/(routes)/layout';
-import { EmptyState, ListToolbar, PageContainer, Panel, StatCard } from '@/app/(routes)/_shared/states';
+import { EmptyState, ListToolbar, PageContainer, StatCard } from '@/app/(routes)/_shared/states';
 import { Button } from '@/components/shadcn/button';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { DataTable } from '@/components/ui/data-table';
 import { FIELD_INPUT } from '@/lib/field-styles';
 import Select from '@potta/components/select';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -194,40 +196,28 @@ export function ReconcilePage() {
           ) : lines.length === 0 ? (
             <EmptyState title="No bank lines" description="No transactions for this account." />
           ) : (
-            <Panel className="overflow-hidden rounded-[2px] border border-black/[0.08] p-0 shadow-none">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#EEEEEE] bg-table-head">
-                    <th className="h-11 w-10 bg-table-head px-4" />
-                    <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Date</th>
-                    <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Description</th>
-                    <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Amount</th>
-                    <th className="h-11 bg-table-head px-4 text-sm font-normal text-black">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {lines.map((row) => {
-                    const id = rowId(row);
-                    return (
-                      <tr key={id} className="border-b border-[#EEEEEE]">
-                        <td className="px-4 py-3">
-                          <input
-                            type="checkbox"
-                            checked={selected.has(id)}
-                            onChange={() => toggle(id)}
-                            className="size-4 rounded-[2px]"
-                          />
-                        </td>
-                        <td className="px-4 py-3">{cellValue(row, 'transactionDate')}</td>
-                        <td className="px-4 py-3">{cellValue(row, 'description')}</td>
-                        <td className="px-4 py-3">{cellValue(row, 'amount')}</td>
-                        <td className="px-4 py-3">{cellValue(row, 'status')}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </Panel>
+            <DataTable
+              className="mt-0"
+              columns={[
+                {
+                  id: 'clear',
+                  header: '',
+                  enableSorting: false,
+                  cell: ({ row }) => {
+                    const id = rowId(row.original);
+                    return <Checkbox aria-label="Clear this line" checked={selected.has(id)} onCheckedChange={() => toggle(id)} />;
+                  },
+                },
+                { accessorKey: 'transactionDate', header: 'Date', cell: ({ row }) => cellValue(row.original, 'transactionDate') },
+                { accessorKey: 'description', header: 'Description', cell: ({ row }) => cellValue(row.original, 'description') },
+                { accessorKey: 'amount', header: 'Amount', cell: ({ row }) => cellValue(row.original, 'amount') },
+                { accessorKey: 'status', header: 'Status', cell: ({ row }) => cellValue(row.original, 'status') },
+              ]}
+              data={lines}
+              pageSize={20}
+              withRowSelection={false}
+              withRowNumbers={false}
+            />
           )}
         </div>
       </PageContainer>

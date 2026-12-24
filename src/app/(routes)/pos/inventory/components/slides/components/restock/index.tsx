@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import Button from '@potta/components/button';
 import Slider from '@potta/components/slideover';
+import Select from '@potta/components/select';
 import SearchableSelect from '@potta/components/searchableSelect';
 import { apiErrorMessage } from '@potta/app/(routes)/pos/utils/sale';
 import { Product, ProductVariation } from '../../../../_utils/types';
@@ -9,7 +10,7 @@ import { productApi } from '../../../../_utils/api';
 import { useInventory } from '../../../../_utils/context';
 import useGetAllProducts from '../../../../_hooks/useGetAllProducts';
 import useRestockProduct from '../../../../_hooks/useRestockProduct';
-import { FIELD_INPUT, FIELD_SELECT } from '@/lib/field-styles';
+import { FIELD_INPUT } from '@/lib/field-styles';
 import { FieldHint } from '../../../fields/ItemFormFields';
 
 interface RestockModalProps {
@@ -18,7 +19,6 @@ interface RestockModalProps {
 }
 
 const inputClass = `mt-2 ${FIELD_INPUT}`;
-const selectClass = `mt-2 ${FIELD_SELECT}`;
 
 /** Records stock received: quantity plus the unit cost paid, which updates the weighted average cost. */
 const RestockModal: React.FC<RestockModalProps> = ({ open, setOpen }) => {
@@ -94,19 +94,18 @@ const RestockModal: React.FC<RestockModalProps> = ({ open, setOpen }) => {
             </div>
             {(detail?.variations?.length ?? 0) > 0 && (
               <div>
-                <label className="text-sm font-medium">Variation</label>
-                <select
-                  className={selectClass}
-                  value={variationId}
-                  onChange={(e) => setVariationId(e.target.value)}
-                >
-                  <option value="">Product stock</option>
-                  {detail!.variations!.map((v: ProductVariation) => (
-                    <option key={v.uuid} value={v.uuid}>
-                      {v.name || v.sku} ({v.inventoryLevel})
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  label="Variation"
+                  options={[
+                    { value: '', label: 'Product stock' },
+                    ...detail!.variations!.map((v: ProductVariation) => ({
+                      value: v.uuid,
+                      label: `${v.name || v.sku} (${v.inventoryLevel})`,
+                    })),
+                  ]}
+                  selectedValue={variationId}
+                  onChange={setVariationId}
+                />
               </div>
             )}
 

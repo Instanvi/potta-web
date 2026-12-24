@@ -1,8 +1,10 @@
 'use client';
 import Link from 'next/link';
+import type { ColumnDef } from '@tanstack/react-table';
+import { DataTable } from '@potta/components/ui/data-table';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useDashboardSummary } from '../account_payables/hooks';
-import { DashboardSide } from '../account_payables/utils/types';
+import type { DashboardSide, PayablesReceivablesDashboard } from '../account_payables/utils/types';
 import { formatCompact } from '../account_payables/utils/format';
 import { formatXaf } from './EntityOverview';
 import { formatDate } from './format';
@@ -30,6 +32,28 @@ const statusTone = (status: string) => {
   if (s === 'DRAFT') return 'neutral';
   return 'warning';
 };
+
+type TopRow = PayablesReceivablesDashboard['top'][number];
+type RecentRow = PayablesReceivablesDashboard['recent'][number];
+
+const topColumns = (party: string): ColumnDef<TopRow>[] => [
+  { accessorKey: 'name', header: party },
+  { accessorKey: 'balance', header: 'Owes', cell: ({ row }) => <span className="tabular-nums">{formatXaf(row.original.balance)}</span> },
+];
+const recentColumns = (party: string): ColumnDef<RecentRow>[] => [
+  { accessorKey: 'code', header: 'Number' },
+  { accessorKey: 'party', header: party, cell: ({ row }) => row.original.party ?? '—' },
+  { accessorKey: 'issuedDate', header: 'Issued', cell: ({ row }) => formatDate(row.original.issuedDate) },
+  { accessorKey: 'dueDate', header: 'Due', cell: ({ row }) => formatDate(row.original.dueDate) },
+  {
+    accessorKey: 'status',
+    header: 'Status',
+    cell: ({ row }) => <StatusBadge tone={statusTone(row.original.status)}>{row.original.status}</StatusBadge>,
+  },
+  { accessorKey: 'total', header: 'Total', cell: ({ row }) => <span className="tabular-nums">{formatXaf(row.original.total)}</span> },
+];
+const TOP_COLUMNS = { ar: topColumns(COPY.ar.party), ap: topColumns(COPY.ap.party) };
+const RECENT_COLUMNS = { ar: recentColumns(COPY.ar.party), ap: recentColumns(COPY.ap.party) };
 
 /** Receivables / payables overview from GET /accounting/dashboard/{ar|ap}. */
 const ArApDashboard = ({ side }: { side: DashboardSide }) => {
@@ -147,59 +171,35 @@ const ArApDashboard = ({ side }: { side: DashboardSide }) => {
 
             <Panel className="p-4">
               <p className="mb-3 text-sm font-medium">{copy.topTitle}</p>
-              {top.length === 0 ? (
-                <p className="py-16 text-center text-sm text-muted-foreground">No open balances.</p>
-              ) : (
-                <ul className="divide-y divide-black/[0.06]">
-                  {top.map((t) => (
-                    <li key={t.referenceId} className="flex justify-between gap-3 py-2 text-sm">
-                      <span className="truncate">{t.name}</span>
-                      <span className="tabular-nums">{formatXaf(t.balance)}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <DataTable
+                className="mt-0"
+                columns={TOP_COLUMNS[side]}
+                data={top}
+                emptyMessage="No open balances"
+                withRowSelection={false}
+                withRowNumbers={false}
+                showPagination={false}
+              />
             </Panel>
           </div>
 
-          <Panel className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3">
+          <section aria-label={`Recent ${copy.docs}`}>
+            <div className="flex items-center justify-between">
               <p className="text-sm font-medium">Recent {copy.docs}</p>
               <Link href={copy.listHref} className="text-sm text-primary hover:underline">
                 View all
               </Link>
             </div>
-            {recent.length === 0 ? (
-              <EmptyState title={`No ${copy.docs} yet`} />
-            ) : (
-              <table className="w-full text-sm">
-                <thead className="bg-table-head text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-4 py-2 font-normal">Number</th>
-                    <th className="px-4 py-2 font-normal">{copy.party}</th>
-                    <th className="px-4 py-2 font-normal">Issued</th>
-                    <th className="px-4 py-2 font-normal">Due</th>
-                    <th className="px-4 py-2 font-normal">Status</th>
-                    <th className="px-4 py-2 text-right font-normal">Total</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EEEEEE]">
-                  {recent.map((r) => (
-                    <tr key={r.uuid}>
-                      <td className="px-4 py-2">{r.code}</td>
-                      <td className="px-4 py-2">{r.party ?? '—'}</td>
-                      <td className="px-4 py-2">{formatDate(r.issuedDate)}</td>
-                      <td className="px-4 py-2">{formatDate(r.dueDate)}</td>
-                      <td className="px-4 py-2">
-                        <StatusBadge tone={statusTone(r.status)}>{r.status}</StatusBadge>
-                      </td>
-                      <td className="px-4 py-2 text-right tabular-nums">{formatXaf(r.total)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </Panel>
+            <DataTable
+              className="mt-3"
+              columns={RECENT_COLUMNS[side]}
+              data={recent}
+              emptyMessage={`No ${copy.docs} yet`}
+              withRowSelection={false}
+              showPagination={false}
+              storageKey={`${side}-overview-recent`}
+            />
+          </section>
         </div>
       )}
     </div>

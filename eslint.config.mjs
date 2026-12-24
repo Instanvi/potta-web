@@ -15,6 +15,23 @@ const eslintConfig = defineConfig([
       'react/no-unescaped-entities': 'off',
     },
   },
+  {
+    // One look for every dropdown and date: the shared controls built on shadcn.
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXOpeningElement[name.name=/^(select|datalist)$/]',
+          message: 'Use components/select, components/searchableSelect or components/ui/suggest-input.',
+        },
+        {
+          selector: 'JSXAttribute[name.name="type"][value.value=/^(date|datetime-local|month|week|time)$/]',
+          message: 'Use DatePicker or DateRangePicker from components/ui/date-picker.',
+        },
+      ],
+    },
+  },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/**']),
 ]);
 

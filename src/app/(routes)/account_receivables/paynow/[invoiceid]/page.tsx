@@ -1,4 +1,5 @@
 'use client';
+import SearchableSelect from '@potta/components/searchableSelect';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -123,19 +124,13 @@ const PayNowPage = () => {
                       onChange={setPaymentMethod}
                       label="Payment method"
                     />
-                    <label className="block text-sm">
-                      Cash / bank account
-                      <select
-                        className="mt-1 w-full rounded border px-3 py-2"
-                        value={paymentAccountId}
-                        onChange={(e) => setPaymentAccountId(e.target.value)}
-                      >
-                        <option value="">Default from payment method</option>
-                        {accounts.map((a) => (
-                          <option key={a.uuid} value={a.uuid}>{accountLabel(a)}</option>
-                        ))}
-                      </select>
-                    </label>
+                    <SearchableSelect
+                      label="Cash / bank account"
+                      options={accounts.map((a) => ({ value: a.uuid, label: accountLabel(a) }))}
+                      selectedValue={paymentAccountId}
+                      onChange={setPaymentAccountId}
+                      placeholder="Default from payment method"
+                    />
                     <Input
                       type="text"
                       name="paymentReference"

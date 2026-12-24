@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import type { ColumnDef } from '@tanstack/react-table';
+import { DataTable } from '@/components/ui/data-table';
 import { CheckCircle, Info, Warning, WarningOctagon } from '@phosphor-icons/react';
 import { formatAmount } from '@/app/(routes)/_shared/format';
 import { ErrorState, Panel, StatCard } from '@/app/(routes)/_shared/states';
@@ -11,6 +13,15 @@ import { cn } from '@/lib/utils';
 import { fetchInsights, type Insight, type InsightsParams, type Metric } from '../_utils/insights';
 import { ChartCard, CHART_COLORS, Columns, TrendLines } from './charts';
 import { ChartSkeleton, HintSkeleton, RankRowsSkeleton, ValueSkeleton } from '@/components/skeletons/blocks';
+
+type LocationRow = NonNullable<Awaited<ReturnType<typeof fetchInsights>>['locations']>[number];
+const amountCell = (value: number, className?: string) => <span className={cn('whitespace-nowrap tabular-nums', className)}>{formatAmount(value)}</span>;
+const LOCATION_COLUMNS: ColumnDef<LocationRow>[] = [
+  { accessorKey: 'name', header: 'Location' },
+  { accessorKey: 'income', header: 'Income', cell: ({ row }) => amountCell(row.original.income) },
+  { accessorKey: 'expenses', header: 'Expenses', cell: ({ row }) => amountCell(row.original.expenses) },
+  { accessorKey: 'profit', header: 'Profit', cell: ({ row }) => amountCell(row.original.profit, row.original.profit < 0 ? 'text-destructive' : undefined) },
+];
 
 const xaf = (n: number) => `XAF ${formatAmount(Math.round(n))}`;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -377,34 +388,15 @@ export function OverviewTab(params: InsightsParams) {
         </Section>
         {data.locations ? (
           <Section title="Locations">
-            {data.locations.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-table-head text-left text-xs text-muted-foreground">
-                    <tr>
-                      <th className="px-4 py-2 font-normal">Location</th>
-                      <th className="px-4 py-2 text-right font-normal">Income</th>
-                      <th className="px-4 py-2 text-right font-normal">Expenses</th>
-                      <th className="px-4 py-2 text-right font-normal">Profit</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.locations.map((l) => (
-                      <tr key={l.id} className="border-t border-black/[0.06]">
-                        <td className="px-4 py-2.5">{l.name}</td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">{formatAmount(l.income)}</td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-right tabular-nums">{formatAmount(l.expenses)}</td>
-                        <td className={cn('whitespace-nowrap px-4 py-2.5 text-right tabular-nums', l.profit < 0 && 'text-destructive')}>
-                          {formatAmount(l.profit)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <Empty>No location has income or expenses in this period.</Empty>
-            )}
+            <DataTable
+              className="mt-0 [&>div]:border-x-0 [&>div]:border-b-0"
+              columns={LOCATION_COLUMNS}
+              data={data.locations}
+              emptyMessage="No location has income or expenses in this period"
+              withRowSelection={false}
+              withRowNumbers={false}
+              showPagination={false}
+            />
           </Section>
         ) : null}
       </div>

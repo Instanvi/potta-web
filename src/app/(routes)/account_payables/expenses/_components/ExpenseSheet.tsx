@@ -5,10 +5,12 @@ import { toast } from 'sonner';
 import { toDateInput } from '@/app/(routes)/_shared/format';
 import useGetAllVendors from '@/app/(routes)/vendors/hooks/useGetAllVendors';
 import { Button } from '@/components/shadcn/button';
+import SearchableSelect from '@/components/searchableSelect';
+import { SuggestInput } from '@/components/ui/suggest-input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { accountLabel, expenseAccounts } from '@/lib/chart-accounts';
-import { FIELD_INPUT, FIELD_LABEL, FIELD_NO_SPIN, FIELD_SELECT, FIELD_TEXTAREA } from '@/lib/field-styles';
+import { FIELD_INPUT, FIELD_LABEL, FIELD_NO_SPIN, FIELD_TEXTAREA } from '@/lib/field-styles';
 import { cn } from '@/lib/utils';
 import { useChartAccounts, useCreateExpense, useUpdateExpense } from '../_hooks';
 import { EXPENSE_CATEGORIES, type Expense, type ExpenseInput } from '../_utils/types';
@@ -94,35 +96,21 @@ export function ExpenseSheet({ expense, onClose }: { expense?: Expense; onClose:
             </div>
             <label className="block">
               <span className={FIELD_LABEL}>{form.refund ? 'Received from' : 'Paid to'}</span>
-              <input
-                list="expense-suppliers"
+              <SuggestInput
                 value={form.merchant}
-                onChange={(e) => set('merchant', e.target.value)}
+                onChange={(merchant) => set('merchant', merchant)}
+                suggestions={(vendors?.data ?? []).map((v) => v.name)}
                 placeholder="Supplier, shop or person"
                 maxLength={150}
-                className={FIELD_INPUT}
               />
-              <datalist id="expense-suppliers">
-                {(vendors?.data ?? []).map((v) => (
-                  <option key={v.uuid} value={v.name} />
-                ))}
-              </datalist>
             </label>
-            <label className="block">
-              <span className={FIELD_LABEL}>Category</span>
-              <select
-                value={form.category}
-                onChange={(e) => setForm((f) => ({ ...f, category: e.target.value, expenseAccountId: '' }))}
-                className={FIELD_SELECT}
-              >
-                <option value="">Choose a category</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SearchableSelect
+              label="Category"
+              options={categories.map((c) => ({ value: c, label: c }))}
+              selectedValue={form.category}
+              onChange={(category) => setForm((f) => ({ ...f, category, expenseAccountId: '' }))}
+              placeholder="Choose a category"
+            />
 
             {!form.refund ? (
               <fieldset>
@@ -182,21 +170,13 @@ export function ExpenseSheet({ expense, onClose }: { expense?: Expense; onClose:
             <details className="group">
               <summary className="cursor-pointer text-sm text-primary">More options</summary>
               <div className="mt-3 space-y-4">
-                <label className="block">
-                  <span className={FIELD_LABEL}>Expense account</span>
-                  <select
-                    value={form.expenseAccountId}
-                    onChange={(e) => set('expenseAccountId', e.target.value)}
-                    className={FIELD_SELECT}
-                  >
-                    <option value="">Chosen from the category</option>
-                    {expenseAccounts(chart).map((a) => (
-                      <option key={a.uuid} value={a.uuid}>
-                        {accountLabel(a)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <SearchableSelect
+                  label="Expense account"
+                  options={expenseAccounts(chart).map((a) => ({ value: a.uuid, label: accountLabel(a) }))}
+                  selectedValue={form.expenseAccountId}
+                  onChange={(id) => set('expenseAccountId', id)}
+                  placeholder="Chosen from the category"
+                />
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={form.refund} onChange={(e) => set('refund', e.target.checked)} />
                   This is a refund we received

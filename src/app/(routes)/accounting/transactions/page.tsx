@@ -23,6 +23,7 @@ import SearchSelect, {
 import DynamicFilter from '@potta/components/dynamic-filter';
 import { DataTable, useDataTableHandle } from '@potta/components/ui/data-table';
 import {
+  DatePicker,
   DateRangePicker,
   type DateRangeValue,
 } from '@potta/components/ui/date-picker';
@@ -185,15 +186,12 @@ function RecordTransactionSheet({
         </SheetHeader>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              type="date"
-              name="transactionDate"
+            <DatePicker
               label="Date"
               required
               value={form.transactionDate}
-              onchange={(e) =>
-                setForm({ ...form, transactionDate: e.target.value })
-              }
+              onChange={(transactionDate) => setForm({ ...form, transactionDate })}
+              outlined
             />
             <Input
               type="number"

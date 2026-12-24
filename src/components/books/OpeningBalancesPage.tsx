@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@potta/components/select';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import RootLayout from '@/app/(routes)/layout';
@@ -11,7 +12,7 @@ import { Button } from '@/components/shadcn/button';
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { DatePicker } from '@/components/ui/date-picker';
 import SearchableSelect from '@/components/searchableSelect';
-import { FIELD_INPUT, FIELD_LABEL, FIELD_NO_SPIN, FIELD_SELECT } from '@/lib/field-styles';
+import { FIELD_INPUT, FIELD_LABEL, FIELD_NO_SPIN } from '@/lib/field-styles';
 import { StatementFilePicker } from '@/components/statement-file-picker';
 import { booksApi, extractBooksMeta, extractBooksRows, rowId } from '@/lib/books-api';
 import { loadBooksEntityOptions, type BooksEntityOption } from '@/lib/books-entities';
@@ -383,17 +384,15 @@ export function OpeningBalancesPage() {
                     className={cn(FIELD_INPUT, FIELD_NO_SPIN)}
                   />
                 </label>
-                <label className="block space-y-1">
-                  <span className={FIELD_LABEL}>Side</span>
-                  <select
-                    value={side}
-                    onChange={(e) => setSide(e.target.value as 'debit' | 'credit')}
-                    className={FIELD_SELECT}
-                  >
-                    <option value="debit">Debit</option>
-                    <option value="credit">Credit</option>
-                  </select>
-                </label>
+                <Select
+                  label="Side"
+                  options={[
+                    { value: 'debit', label: 'Debit' },
+                    { value: 'credit', label: 'Credit' },
+                  ]}
+                  selectedValue={side}
+                  onChange={(next) => setSide(next as 'debit' | 'credit')}
+                />
               </div>
               <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={addLine}>
                 Add line

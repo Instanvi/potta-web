@@ -1,13 +1,41 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker } from "react-day-picker"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { DayPicker, type DropdownProps } from "react-day-picker"
 
 import { cn } from "@potta/lib/utils"
 import { buttonVariants } from "./button"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
+
+/** The month and year of the caption. DayPicker gives them as the options of a browser select. */
+function CaptionSelect({ value, onChange, children, "aria-label": label }: DropdownProps) {
+  const options = React.Children.toArray(children).filter(
+    (child): child is React.ReactElement<{ value: string | number; children: React.ReactNode }> => React.isValidElement(child),
+  )
+  return (
+    <Select
+      value={String(value)}
+      onValueChange={(next) => onChange?.({ target: { value: next } } as React.ChangeEvent<HTMLSelectElement>)}
+    >
+      <SelectTrigger
+        aria-label={label}
+        className="h-8 w-auto gap-1 rounded-[2px] border border-input bg-background px-2 text-sm font-medium"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent className="max-h-64">
+        {options.map((option) => (
+          <SelectItem key={String(option.props.value)} value={String(option.props.value)}>
+            {option.props.children}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 function Calendar({
   className,
@@ -25,10 +53,6 @@ function Calendar({
         caption: "relative flex items-center justify-center pt-1",
         caption_label: "inline-flex items-center gap-1 text-sm font-medium",
         caption_dropdowns: "flex items-center gap-2",
-        dropdown_month: "relative inline-flex items-center rounded-[2px] border border-input px-2 py-1 hover:bg-accent",
-        dropdown_year: "relative inline-flex items-center rounded-[2px] border border-input px-2 py-1 hover:bg-accent",
-        dropdown: "absolute inset-0 z-10 w-full cursor-pointer appearance-none opacity-0",
-        dropdown_icon: "h-3.5 w-3.5 opacity-60",
         vhidden: "hidden",
         nav: "flex items-center gap-1",
         nav_button: cn(
@@ -71,9 +95,7 @@ function Calendar({
         IconRight: ({ className, ...props }) => (
           <ChevronRight className={cn("h-4 w-4", className)} {...props} />
         ),
-        IconDropdown: ({ className, ...props }) => (
-          <ChevronDown className={cn("h-3.5 w-3.5 opacity-60", className)} {...props} />
-        ),
+        Dropdown: CaptionSelect,
       }}
       {...props}
     />
