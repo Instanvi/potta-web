@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -13,6 +13,7 @@ import Button from '@potta/components/button';
 import { GenerateNumberButton } from '@potta/components/generated-number-field';
 import Input from '@potta/components/input';
 import { FormDatePicker } from '@potta/components/ui/date-picker';
+import SearchSelect, { type Option } from '@potta/components/search-select';
 import Select from '@potta/components/select';
 import { today } from '../../../_shared/format';
 import {
@@ -20,7 +21,7 @@ import {
   useCreateCashbookEntry,
   useUpdateCashbookEntry,
 } from '../hooks';
-import { accountLabel, expenseAccounts, incomeAccounts, loadChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
+import { accountLabel, expenseAccounts, incomeAccounts, useChartAccounts, type ChartAccount } from '@/lib/chart-accounts';
 import {
   CashbookCategory,
   CashbookCurrency,
@@ -80,10 +81,7 @@ interface Props {
 const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
   const isEdit = !!entry;
   const { data: cashAccounts = [], isLoading: accountsLoading } = useCashAccounts();
-  const [chart, setChart] = useState<ChartAccount[]>([]);
-  useEffect(() => {
-    void loadChartAccounts().then(setChart).catch(() => setChart([]));
-  }, []);
+  const { data: chart = [] } = useChartAccounts();
   const createMutation = useCreateCashbookEntry();
   const updateMutation = useUpdateCashbookEntry();
   const pending = createMutation.isPending || updateMutation.isPending;
@@ -96,6 +94,7 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
     watch,
     setValue,
     setError,
+    getValues,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: yupResolver(schema),
@@ -107,24 +106,29 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
   }, [open, entry, day, reset]);
 
   const direction = watch('direction');
+  const keepsCategory = isEdit && direction === entry?.direction;
+  const toOption = (a: ChartAccount): Option => ({ value: a.uuid, label: accountLabel(a) });
+  const postingAccounts = (direction === 'OUT' ? expenseAccounts(chart) : incomeAccounts(chart)).map(toOption);
+  const cashOptions = cashAccounts.map(toOption);
   const categoryOptions = categoriesFor(direction).map((c) => ({
     value: c.value as string,
     label: c.label,
   }));
 
+  // An edit keeps the account it was posted to, unless money in becomes money out or the other way round.
+  const hasCategory = () => {
+    if (keepsCategory || getValues('category')) return true;
+    setError('category', { message: 'Category is required' });
+    return false;
+  };
+
   const onSubmit = (values: FormValues) => {
-    if (!isEdit && !values.category) {
-      setError('category', { message: 'Category is required' });
-      return;
-    }
+    if (!hasCategory()) return;
     const payload = {
       ...values,
       category: (values.category || undefined) as CashbookCategory,
       cashAccountId: values.cashAccountId || undefined,
       categoryAccountId: values.categoryAccountId || undefined,
-      reference: values.reference || undefined,
-      counterparty: values.counterparty || undefined,
-      narration: values.narration || undefined,
     };
     if (isEdit) {
       updateMutation.mutate({ id: entry!.uuid, data: payload }, { onSuccess: onClose });
@@ -139,7 +143,7 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
         <SheetHeader>
           <SheetTitle>{isEdit ? 'Edit cashbook entry' : 'New cashbook entry'}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit(onSubmit, () => void hasCategory())} className="mt-6 space-y-4">
           <div className="flex gap-1 rounded-[2px] bg-brand-subtle p-1">
             {(['IN', 'OUT'] as CashbookDirection[]).map((d) => (
               <button
@@ -149,6 +153,7 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
                   setValue('direction', d);
                   setValue('entryType', d === 'IN' ? 'RECEIPT' : 'PAYMENT');
                   setValue('category', '');
+                  setValue('categoryAccountId', '');
                 }}
                 className={`h-9 flex-1 rounded-[2px] text-sm font-medium transition-colors ${
                   direction === d
@@ -166,8 +171,8 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
             control={control}
             render={({ field }) => (
               <Select
-                label={isEdit ? 'Category (leave empty to keep)' : 'Category'}
-                required={!isEdit}
+                label={keepsCategory ? 'Category (leave empty to keep)' : 'Category'}
+                required={!keepsCategory}
                 options={categoryOptions}
                 selectedValue={field.value ?? ''}
                 onChange={field.onChange}
@@ -182,19 +187,12 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
             name="categoryAccountId"
             control={control}
             render={({ field }) => (
-              <Select
-                label="Post to account (optional override)"
-                options={[
-                  { value: '', label: 'Use category default' },
-                  ...(direction === 'OUT' ? expenseAccounts(chart) : incomeAccounts(chart)).map((a) => ({
-                    value: a.uuid,
-                    label: accountLabel(a),
-                  })),
-                ]}
-                selectedValue={field.value ?? ''}
-                onChange={field.onChange}
-                bg="bg-white"
-                name="Select posting account"
+              <SearchSelect
+                label="Post to account (optional)"
+                options={postingAccounts}
+                placeholder="Use the category's account"
+                value={postingAccounts.find((o) => o.value === field.value)}
+                onChange={(o) => field.onChange(o?.value ?? '')}
               />
             )}
           />
@@ -258,19 +256,12 @@ const CashbookEntrySheet = ({ open, entry, day, onClose }: Props) => {
             name="cashAccountId"
             control={control}
             render={({ field }) => (
-              <Select
+              <SearchSelect
                 label="Cash / bank account"
-                options={[
-                  { value: '', label: 'Default cash account (571)' },
-                  ...cashAccounts.map((a) => ({
-                    value: a.uuid,
-                    label: `${a.code} · ${a.name}`,
-                  })),
-                ]}
-                selectedValue={field.value ?? ''}
-                onChange={field.onChange}
-                bg="bg-white"
-                name={accountsLoading ? 'Loading accounts...' : 'Default cash account (571)'}
+                options={cashOptions}
+                value={cashOptions.find((o) => o.value === field.value)}
+                onChange={(o) => field.onChange(o?.value ?? '')}
+                placeholder={accountsLoading ? 'Loading accounts…' : 'Default cash account'}
               />
             )}
           />

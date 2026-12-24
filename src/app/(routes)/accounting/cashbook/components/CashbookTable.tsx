@@ -7,6 +7,7 @@ import { useServerPagination } from '@/hooks/use-server-pagination';
 import Button from '@potta/components/button';
 import Input from '@potta/components/input';
 import { DateRangePicker, parseDateValue } from '@potta/components/ui/date-picker';
+import SearchSelect, { type Option } from '@potta/components/search-select';
 import Select from '@potta/components/select';
 import { Can, useCan } from '@/components/auth/can';
 import ConfirmModal from '../../../_shared/ConfirmModal';
@@ -20,6 +21,7 @@ import { CashbookCurrency, CashbookDirection, CashbookEntry, CashbookFilter } fr
 import { CashbookCalendar, monthRange } from './CashbookCalendar';
 import CashbookEntrySheet from './CashbookEntrySheet';
 import { formatMoney } from '@/lib/money';
+import { accountLabel } from '@/lib/chart-accounts';
 import { ValueSkeleton } from '@/components/skeletons/blocks';
 
 type CashbookView = 'list' | 'calendar';
@@ -91,6 +93,7 @@ const CashbookTable = () => {
   };
   const { data, isLoading, error, refetch } = useCashbookEntries(filter);
   const { data: cashAccounts = [] } = useCashAccounts();
+  const accountOptions: Option[] = cashAccounts.map((a) => ({ value: a.uuid, label: accountLabel(a) }));
   const deleteMutation = useDeleteCashbookEntry();
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -240,15 +243,12 @@ const CashbookTable = () => {
             />
           </div>
           <div className="min-w-0 sm:w-56">
-            <Select
+            <SearchSelect
               label="Account"
-              options={[
-                { value: '', label: 'All accounts' },
-                ...cashAccounts.map((a) => ({ value: a.uuid, label: `${a.code} · ${a.name}` })),
-              ]}
-              selectedValue={cashAccountId}
-              onChange={(v: string) => setCashAccountId(v)}
-              bg="bg-white"
+              options={accountOptions}
+              value={accountOptions.find((o) => o.value === cashAccountId)}
+              placeholder="All accounts"
+              onChange={(o) => setCashAccountId(String(o?.value ?? ''))}
             />
           </div>
           <div className="col-span-2 sm:w-44">

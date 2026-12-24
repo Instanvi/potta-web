@@ -83,23 +83,8 @@ export async function loadBooksEntityOptions(
   }
 
   if (entity === 'account') {
-    // Chart of accounts is org-scoped via location headers on GET tree.
-    const { default: axios } = await import('config/axios.config');
-    const result = await axios.get('/accounting/accounts/tree');
-    const flatten = (nodes: any[], acc: BooksEntityOption[] = []): BooksEntityOption[] => {
-      for (const n of nodes ?? []) {
-        if (n?.uuid) {
-          acc.push({
-            value: String(n.uuid),
-            label: `${String(n.code ?? '')} ${String(n.name ?? '')}`.trim() || String(n.uuid),
-          });
-        }
-        if (Array.isArray(n?.children) && n.children.length) flatten(n.children, acc);
-      }
-      return acc;
-    };
-    const tree = Array.isArray(result?.data) ? result.data : result?.data?.data ?? [];
-    return flatten(tree);
+    const { loadChartAccounts } = await import('@/lib/chart-accounts');
+    return (await loadChartAccounts()).map((a) => ({ value: a.uuid, label: `${a.code} ${a.name}` }));
   }
 
   const path = ENTITY_API_PATH[entity];

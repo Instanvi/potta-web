@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import axios from 'config/axios.config';
 
 export type ChartAccount = {
@@ -5,20 +6,18 @@ export type ChartAccount = {
   code: string;
   name: string;
   type?: string;
-  children?: ChartAccount[];
 };
 
 const CASH_PREFIXES = ['52', '53', '55', '57'];
 
-export function flattenAccounts(nodes: ChartAccount[]): ChartAccount[] {
-  return nodes.flatMap((n) => [n, ...flattenAccounts(n.children ?? [])]);
+/** Every account once, sorted by code. */
+export async function loadChartAccounts(): Promise<ChartAccount[]> {
+  const res = await axios.get<ChartAccount[]>('/accounting/accounts/options');
+  return res.data.filter((a) => a.uuid && a.code);
 }
 
-export async function loadChartAccounts(): Promise<ChartAccount[]> {
-  const res = await axios.get('/accounting/accounts/tree');
-  const tree: ChartAccount[] = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
-  return flattenAccounts(tree).filter((a) => a.uuid && a.code);
-}
+/** The accounts, loaded once and shared by every dropdown. */
+export const useChartAccounts = () => useQuery({ queryKey: ['chart-accounts'], queryFn: loadChartAccounts });
 
 export function expenseAccounts(accounts: ChartAccount[]) {
   return accounts.filter((a) => a.type === 'EXPENSE' || String(a.code).startsWith('6'));

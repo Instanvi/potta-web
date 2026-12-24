@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { cashAccounts, useChartAccounts } from '@/lib/chart-accounts';
 import { apiErrorMessage } from '../../../_shared/format';
 import { cashbookApi, cashbookKeys } from '../utils/api';
 import { CashbookEntryPayload, CashbookFilter } from '../utils/types';
@@ -17,12 +18,11 @@ export const useCashbookDays = (filter: CashbookFilter, enabled = true) =>
     enabled,
   });
 
-export const useCashAccounts = () =>
-  useQuery({
-    queryKey: cashbookKeys.cashAccounts(),
-    queryFn: () => cashbookApi.cashAccounts(),
-    staleTime: 5 * 60 * 1000,
-  });
+/** The cash and bank accounts an entry can use, without the group accounts above them (52, 57). */
+export const useCashAccounts = () => {
+  const { data = [], isLoading } = useChartAccounts();
+  return { data: cashAccounts(data).filter((a) => a.code.length >= 3), isLoading };
+};
 
 const useInvalidateCashbook = () => {
   const queryClient = useQueryClient();
